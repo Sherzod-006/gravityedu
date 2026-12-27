@@ -213,6 +213,7 @@ Tokenlar manbasi — `Code/frontend/src/styles/tokens.css`, quyida asosiylari. K
 }
 ```
 
+- Ma’nosi tushunarli amalda yozuv o‘rniga belgi afzal: `IconButton`, `label` majburiy. Asosiy va ma’nosi noaniq amalda matn qoladi.
 - Shrift o‘lchami `rem` da, matnli blokka qat’iy balandlik berma.
 - Maktab rangi faqat banner va aksentda. Tugma, holat ranglari va navigatsiya platformaniki bo‘lib qoladi.
 
@@ -308,7 +309,6 @@ Bularni o‘zing hal qilib yuborma. Ish shu joyga yetganda variant taklif qilib,
 
 | Bo‘shliq | Nega muhim |
 |---|---|
-| Kirish (auth) usuli, hisob va sessiya modellari yo‘q | 3-bosqich va har bir himoyalangan endpoint shunga bog‘liq |
 | Platforma rollari qayerda saqlanadi: `SchoolMembership.schoolId` majburiy, Super Admin yoki Platform Admin maktabga bog‘lanmaydi | Ruxsat tizimi |
 | Rol so‘rovi hujjatlarida `WITHDRAWN` va `REVOKED` bor, `ReviewStatus` enumida yo‘q | Migratsiya |
 | Fayl modeli, yuklash API’si va saqlash joyi yo‘q, lekin `documentReferences` UUID kutadi | Maktab arizasi |

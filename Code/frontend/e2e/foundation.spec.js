@@ -5,9 +5,10 @@ const WIDTHS = [320, 375, 768, 1024, 1440, 1920]
 const PAGES = ['/', '/schools', '/me', '/platform', '/school/demo/students', '/design', '/yoq']
 
 // Bu testlar backendsiz ishlaydi.
-test.beforeEach(({ page }) =>
-  page.route('**/api/health', (route) => route.fulfill({ json: { status: 'ok' } })),
-)
+test.beforeEach(async ({ page }) => {
+  await page.route('**/api/health', (route) => route.fulfill({ json: { status: 'ok' } }))
+  await page.route('**/api/auth/session', (route) => route.fulfill({ json: { user: null } }))
+})
 
 const overflow = (page) =>
   page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)

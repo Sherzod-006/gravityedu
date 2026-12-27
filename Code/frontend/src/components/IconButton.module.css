@@ -1,0 +1,26 @@
+.button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--control-size);
+  height: var(--control-size);
+  padding: 0;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  color: var(--text);
+  cursor: pointer;
+  transition: background-color var(--motion);
+}
+
+.button:hover {
+  background: var(--surface-hover);
+}
+
+.button[aria-disabled='true'] {
+  cursor: progress;
+}
+
+.outlined {
+  border-color: var(--border-control);
+}

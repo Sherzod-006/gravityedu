@@ -1,0 +1,117 @@
+import { createHash, randomBytes } from 'node:crypto';
+import { HttpStatus, Injectable } from '@nestjs/common';
+import { Prisma } from '../../../generated/prisma/client.js';
+import { AppException } from '../../common/errors/app.exception.js';
+import { PrismaService } from '../../prisma/prisma.service.js';
+import { PeopleService } from '../people/people.service.js';
+import type { LoginDto, RegisterDto, UserDto } from './auth.dto.js';
+import { hashPassword, verifyPassword } from './password.js';
+
+export const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+
+export interface OpenedSession {
+  token: string;
+  user: UserDto;
+}
+
+type AccountWithPerson = Prisma.AccountGetPayload<{
+  include: { person: true };
+}>;
+
+const hashToken = (token: string) =>
+  createHash('sha256').update(token).digest('hex');
+
+const toUser = ({ email, person }: AccountWithPerson): UserDto => ({
+  personId: person.id,
+  fullName: person.fullName,
+  email,
+});
+
+@Injectable()
+export class AuthService {
+  // Hisob topilmaganda ham parol tekshiriladi: javob vaqti email borligini oshkor qilmaydi.
+  private readonly dummyHash = hashPassword(randomBytes(16).toString('hex'));
+
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly people: PeopleService,
+  ) {}
+
+  async register(dto: RegisterDto): Promise<OpenedSession> {
+    const passwordHash = await hashPassword(dto.password);
+    try {
+      return await this.prisma.$transaction(async (tx) => {
+        const person = await this.people.create(tx, dto.fullName);
+        const account = await tx.account.create({
+          data: { personId: person.id, email: dto.email, passwordHash },
+          include: { person: true },
+        });
+        return this.openSession(tx, account);
+      });
+    } catch (error) {
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === 'P2002'
+      ) {
+        const message = 'Bu email bilan hisob ochilgan. Tizimga kiring.';
+        throw new AppException(HttpStatus.CONFLICT, 'EMAIL_TAKEN', message, {
+          email: [message],
+        });
+      }
+      throw error;
+    }
+  }
+
+  async login(dto: LoginDto): Promise<OpenedSession> {
+    const account = await this.prisma.account.findUnique({
+      where: { email: dto.email },
+      include: { person: true },
+    });
+    const valid = await verifyPassword(
+      dto.password,
+      account?.passwordHash ?? (await this.dummyHash),
+    );
+    if (!account || !valid) {
+      throw new AppException(
+        HttpStatus.UNAUTHORIZED,
+        'INVALID_CREDENTIALS',
+        'Email yoki parol noto‘g‘ri.',
+      );
+    }
+    await this.prisma.session.deleteMany({
+      where: { accountId: account.id, expiresAt: { lte: new Date() } },
+    });
+    return this.openSession(this.prisma, account);
+  }
+
+  async logout(token: string | undefined): Promise<void> {
+    if (!token) return;
+    await this.prisma.session.deleteMany({
+      where: { tokenHash: hashToken(token) },
+    });
+  }
+
+  async findUser(token: string | undefined): Promise<UserDto | null> {
+    if (!token) return null;
+    const session = await this.prisma.session.findUnique({
+      where: { tokenHash: hashToken(token), expiresAt: { gt: new Date() } },
+      include: { account: { include: { person: true } } },
+    });
+    return session && toUser(session.account);
+  }
+
+  private async openSession(
+    db: Prisma.TransactionClient,
+    account: AccountWithPerson,
+  ): Promise<OpenedSession> {
+    const token = randomBytes(32).toString('base64url');
+    await db.session.create({
+      data: {
+        accountId: account.id,
+        tokenHash: hashToken(token),
+        expiresAt: new Date(Date.now() + SESSION_TTL_MS),
+      },
+    });
+    return { token, user: toUser(account) };
+  }
+}

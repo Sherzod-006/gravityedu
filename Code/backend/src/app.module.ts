@@ -5,12 +5,14 @@ import { ErrorFilter } from './common/errors/error.filter.js';
 import { createValidationPipe } from './common/validation/validation.pipe.js';
 import { validateEnv } from './config/env.js';
 import { HealthController } from './health/health.controller.js';
+import { AuthModule } from './modules/auth/auth.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true, validate: validateEnv }),
     PrismaModule,
+    AuthModule,
   ],
   controllers: [HealthController],
   providers: [

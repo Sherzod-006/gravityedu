@@ -1,45 +1,17 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useState } from 'react'
-import { useController, useForm, useWatch } from 'react-hook-form'
+import { useForm, useWatch } from 'react-hook-form'
 import { Button } from '../../../components/Button.jsx'
 import { TextField } from '../../../components/Field.jsx'
 import { Icon } from '../../../components/Icon.jsx'
+import { IconButton } from '../../../components/IconButton.jsx'
 import { cx } from '../../../lib/cx.js'
-import { formatPhone, phoneDigits } from '../phone.js'
+import { useEnter } from '../api.js'
 import { PASSWORD_MIN, schemas } from '../schema.js'
 import { authTexts as t } from '../texts.js'
 import styles from './AuthForm.module.css'
 
 const MODES = ['login', 'register']
-
-function PhoneField({ control }) {
-  const { field, fieldState } = useController({ name: 'phone', control })
-  const complete = phoneDigits(field.value).length === 9
-
-  return (
-    <TextField
-      {...field}
-      type="tel"
-      label={t.phone}
-      prefix="+998"
-      suffix={complete && <Icon name="success" className={styles.valid} />}
-      autoComplete="tel"
-      placeholder="90 123 45 67"
-      data-autofocus
-      error={fieldState.error?.message}
-      onChange={({ target }) => {
-        // O‘rtasini tahrirlaganda kursor sakramasligi uchun faqat oxirida yozilganda ajratiladi.
-        const atEnd = target.selectionStart === target.value.length
-        field.onChange(atEnd ? formatPhone(target.value) : target.value)
-      }}
-      onBlur={() => {
-        const formatted = formatPhone(field.value)
-        if (formatted !== field.value) field.onChange(formatted)
-        field.onBlur()
-      }}
-    />
-  )
-}
 
 function PasswordProgress({ control }) {
   const left = PASSWORD_MIN - useWatch({ control, name: 'password' }).length
@@ -52,30 +24,38 @@ function PasswordProgress({ control }) {
   )
 }
 
-export function AuthForm() {
+/** Muvaffaqiyatda `onEntered(user)` chaqiriladi. */
+export function AuthForm({ onEntered }) {
   const [mode, setMode] = useState('login')
   const [visible, setVisible] = useState(false)
-  const [checked, setChecked] = useState(false)
-  const { register, control, handleSubmit, clearErrors, formState } = useForm({
+  const enter = useEnter()
+  const { register, control, handleSubmit, clearErrors, setError, formState } = useForm({
     resolver: zodResolver(schemas[mode]),
-    defaultValues: { fullName: '', phone: '', password: '' },
+    defaultValues: { fullName: '', email: '', password: '' },
   })
-  const { errors } = formState
+  const { errors, isSubmitting } = formState
   const registering = mode === 'register'
 
   const switchTo = (next) => {
     setMode(next)
-    setChecked(false)
     clearErrors()
   }
 
+  const submit = async (values) => {
+    try {
+      const { user } = await enter.mutateAsync({ mode, values })
+      onEntered(user)
+    } catch (error) {
+      const fields = Object.entries(error.fieldErrors ?? {}).filter(([name]) => name in values)
+      fields.forEach(([name, [message]], index) =>
+        setError(name, { message }, { shouldFocus: index === 0 }),
+      )
+      if (fields.length === 0) setError('root', { message: error.message })
+    }
+  }
+
   return (
-    <form
-      className={styles.form}
-      onSubmit={handleSubmit(() => setChecked(true))}
-      onChange={() => setChecked(false)}
-      noValidate
-    >
+    <form className={styles.form} onSubmit={handleSubmit(submit)} noValidate>
       <div role="group" aria-label={t.modeLabel} className={styles.modes}>
         {MODES.map((value) => (
           <button
@@ -83,6 +63,7 @@ export function AuthForm() {
             type="button"
             className={styles.mode}
             aria-pressed={mode === value}
+            disabled={isSubmitting}
             onClick={() => switchTo(value)}
           >
             {t[value].tab}
@@ -98,7 +79,17 @@ export function AuthForm() {
           {...register('fullName')}
         />
       )}
-      <PhoneField control={control} />
+      <TextField
+        type="email"
+        label={t.email}
+        autoComplete={registering ? 'email' : 'username'}
+        autoCapitalize="none"
+        spellCheck={false}
+        placeholder="ism@example.com"
+        data-autofocus
+        error={errors.email?.message}
+        {...register('email')}
+      />
       <div className={styles.password}>
         <TextField
           label={t.password}
@@ -108,24 +99,28 @@ export function AuthForm() {
           spellCheck={false}
           error={errors.password?.message}
           suffix={
-            <button
-              type="button"
-              className={styles.reveal}
-              aria-label={visible ? t.hidePassword : t.showPassword}
+            <IconButton
+              icon={visible ? 'hide' : 'show'}
+              label={visible ? t.hidePassword : t.showPassword}
               onClick={() => setVisible(!visible)}
-            >
-              {visible ? t.hide : t.show}
-            </button>
+            />
           }
           {...register('password')}
         />
         {registering && !errors.password && <PasswordProgress control={control} />}
       </div>
 
-      <Button type="submit" variant="primary">
-        {t[mode].submit}
+      <div role="alert">
+        {errors.root && (
+          <p className={styles.failure}>
+            <Icon name="error" />
+            {errors.root.message}
+          </p>
+        )}
+      </div>
+      <Button type="submit" variant="primary" loading={isSubmitting}>
+        {isSubmitting ? t[mode].submitting : t[mode].submit}
       </Button>
-      <div role="status">{checked && <p className={styles.notice}>{t.notReady}</p>}</div>
     </form>
   )
 }

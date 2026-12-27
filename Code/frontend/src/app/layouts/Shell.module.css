@@ -75,21 +75,7 @@
 }
 
 .menuButton {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-height: var(--control-size);
   margin-inline-start: auto;
-  padding: var(--space-1) var(--space-3);
-  background: none;
-  border: 1px solid var(--border-control);
-  border-radius: var(--radius-control);
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.menuButton:hover {
-  background: var(--surface-hover);
 }
 
 .sidebar {
@@ -176,7 +162,7 @@
 }
 
 @media (min-width: 1024px) {
-  .menuButton {
+  .header .menuButton {
     display: none;
   }
 

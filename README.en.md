@@ -17,7 +17,7 @@
 <p align="center"><a href="#features">Features</a> · <a href="#screenshots">Screenshots</a> · <a href="#start">Getting started</a> · <a href="#architecture">Architecture</a> · <a href="#roadmap">Roadmap</a></p>
 
 > [!NOTE]
-> **This project is in development.** The technical and design foundation is ready. The modules below are planned and not built yet. There is no login, so do not expose the app to the internet.
+> **This project is in development.** The technical and design foundation and email sign-in are ready. The modules below are planned and not built yet. Sign-in works, but the workspaces are not protected yet, so do not expose the app to the internet.
 
 <a id="features"></a>
 
@@ -135,6 +135,7 @@ docker compose up -d --wait
 cd Code/backend
 cp .env.example .env
 npm install
+npm run db:migrate
 npm run start:dev
 ```
 

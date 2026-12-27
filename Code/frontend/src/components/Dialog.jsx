@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef } from 'react'
 import { texts } from '../lib/texts.js'
 import styles from './Dialog.module.css'
-import { Icon } from './Icon.jsx'
+import { IconButton } from './IconButton.jsx'
 
 /**
  * Brauzerning modal `<dialog>` elementi: fokusni ichida ushlaydi, Esc bilan yopiladi
@@ -39,14 +39,7 @@ export function Dialog({ open, title, onClose, actions, children }) {
     >
       <div className={styles.header}>
         <h2 id={titleId}>{title}</h2>
-        <button
-          type="button"
-          className={styles.close}
-          aria-label={texts.common.close}
-          onClick={onClose}
-        >
-          <Icon name="close" />
-        </button>
+        <IconButton icon="close" label={texts.common.close} className={styles.close} onClick={onClose} />
       </div>
       <div className={styles.body}>{children}</div>
       {actions && <div className={styles.actions}>{actions}</div>}

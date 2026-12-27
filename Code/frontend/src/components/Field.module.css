@@ -51,7 +51,7 @@ textarea.control {
   cursor: not-allowed;
 }
 
-/* Oldida yoki oxirida qo‘shimchasi bor maydon: chegara va fokus butun guruhga tegishli. */
+/* Oxirida qo‘shimchasi bor maydon: chegara va fokus butun guruhga tegishli. */
 .group {
   display: flex;
   align-items: center;
@@ -82,12 +82,6 @@ textarea.control {
   border: 0;
   box-shadow: none;
   outline: none;
-}
-
-.prefix {
-  flex: none;
-  padding-inline-start: var(--space-3);
-  color: var(--muted);
 }
 
 .error {

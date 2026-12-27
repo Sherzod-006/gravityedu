@@ -17,7 +17,7 @@
 <p align="center"><a href="#features">Imkoniyatlar</a> · <a href="#screenshots">Ko‘rinishi</a> · <a href="#start">Ishga tushirish</a> · <a href="#architecture">Arxitektura</a> · <a href="#roadmap">Yo‘l xaritasi</a></p>
 
 > [!NOTE]
-> **Loyiha ishlab chiqilmoqda.** Hozir texnik va dizayn poydevori tayyor. Quyidagi modullar rejalashtirilgan, hali qurilmagan. Tizimda login yo‘q, uni internetga ochiq holda ishga tushirmang.
+> **Loyiha ishlab chiqilmoqda.** Hozir texnik va dizayn poydevori hamda email orqali kirish tayyor. Quyidagi modullar rejalashtirilgan, hali qurilmagan. Kirish oynasi ishlaydi, lekin kabinetlar hali himoyalanmagan, shuning uchun ilovani internetga chiqarmang.
 
 <a id="features"></a>
 
@@ -135,6 +135,7 @@ docker compose up -d --wait
 cd Code/backend
 cp .env.example .env
 npm install
+npm run db:migrate
 npm run start:dev
 ```
 

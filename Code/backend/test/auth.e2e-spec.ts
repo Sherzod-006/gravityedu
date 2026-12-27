@@ -1,0 +1,132 @@
+import type { INestApplication } from '@nestjs/common';
+import { Test } from '@nestjs/testing';
+import request from 'supertest';
+import type { App } from 'supertest/types.js';
+import { AppModule } from '../src/app.module.js';
+import { PrismaService } from '../src/prisma/prisma.service.js';
+
+const USER = {
+  fullName: 'Sinov Shaxs',
+  email: 'sinov@example.com',
+  password: 'sinov-parol',
+};
+
+describe('Kirish (e2e)', () => {
+  let app: INestApplication<App>;
+  let prisma: PrismaService;
+
+  beforeAll(async () => {
+    const moduleRef = await Test.createTestingModule({
+      imports: [AppModule],
+    }).compile();
+    app = moduleRef.createNestApplication({ logger: false });
+    await app.init();
+    prisma = app.get(PrismaService);
+  });
+
+  beforeEach(async () => {
+    await prisma.account.deleteMany();
+    await prisma.person.deleteMany();
+  });
+
+  afterAll(async () => {
+    await app?.close();
+  });
+
+  const post = (path: string, body: object = {}) =>
+    request(app.getHttpServer()).post(path).send(body);
+  const session = async (cookie = '') => {
+    const { body } = await request(app.getHttpServer())
+      .get('/auth/session')
+      .set('Cookie', cookie)
+      .expect(200);
+    return body.user;
+  };
+  const cookieOf = (res: request.Response) =>
+    (res.get('Set-Cookie') ?? [])[0].split(';')[0];
+
+  it('ro‘yxatdan o‘tkazadi va sessiya ochadi', async () => {
+    const res = await post('/auth/register', {
+      ...USER,
+      fullName: '  Sinov Shaxs ',
+      email: ' Sinov@Example.com',
+    }).expect(201);
+    expect(res.body.user).toEqual({
+      personId: expect.any(String),
+      fullName: USER.fullName,
+      email: USER.email,
+    });
+    expect(res.get('Set-Cookie')?.[0]).toMatch(/HttpOnly.*SameSite=Lax/);
+    expect(await session(cookieOf(res))).toEqual(res.body.user);
+
+    const account = await prisma.account.findFirstOrThrow({
+      include: { sessions: true },
+    });
+    expect(account.passwordHash).not.toContain(USER.password);
+    expect(cookieOf(res)).not.toContain(account.sessions[0].tokenHash);
+  });
+
+  it('parallel takroriy ro‘yxatdan o‘tishda bitta hisob ochadi', async () => {
+    const results = await Promise.all([
+      post('/auth/register', USER),
+      post('/auth/register', { ...USER, email: 'SINOV@example.com' }),
+    ]);
+    expect(results.map((r) => r.status).toSorted()).toEqual([201, 409]);
+    const conflict = results.find((r) => r.status === 409);
+    expect(conflict?.body.code).toBe('EMAIL_TAKEN');
+    expect(conflict?.body.fieldErrors.email).toHaveLength(1);
+    // Rad etilgan so‘rovdan egasiz shaxs qolmaydi.
+    expect(await prisma.person.count()).toBe(1);
+  });
+
+  it('noto‘g‘ri kirishni maydonlar bo‘yicha qaytaradi', async () => {
+    const { body } = await post('/auth/register', {
+      fullName: ' ',
+      email: 'xato',
+      password: 'qisqa',
+    }).expect(400);
+    expect(Object.keys(body.fieldErrors).toSorted()).toEqual([
+      'email',
+      'fullName',
+      'password',
+    ]);
+    await post('/auth/login', { email: { a: 1 }, password: 1 }).expect(400);
+  });
+
+  it('noto‘g‘ri parol va yo‘q hisob bir xil javob beradi', async () => {
+    await post('/auth/register', USER).expect(201);
+    const wrong = await post('/auth/login', {
+      email: USER.email,
+      password: 'boshqa-parol',
+    }).expect(401);
+    const missing = await post('/auth/login', {
+      email: 'yoq@example.com',
+      password: USER.password,
+    }).expect(401);
+    expect(wrong.body.code).toBe('INVALID_CREDENTIALS');
+    expect(missing.body).toEqual(wrong.body);
+    expect(wrong.get('Set-Cookie')).toBeUndefined();
+  });
+
+  it('chiqish faqat shu qurilma sessiyasini yopadi', async () => {
+    const first = cookieOf(await post('/auth/register', USER));
+    const second = cookieOf(
+      await post('/auth/login', {
+        email: 'SINOV@example.com',
+        password: USER.password,
+      }).expect(200),
+    );
+    await post('/auth/logout').set('Cookie', first).expect(200);
+    expect(await session(first)).toBeNull();
+    expect(await session(second)).not.toBeNull();
+    await post('/auth/logout').expect(200);
+  });
+
+  it('muddati o‘tgan yoki soxta sessiya qabul qilinmaydi', async () => {
+    const cookie = cookieOf(await post('/auth/register', USER));
+    await prisma.session.updateMany({ data: { expiresAt: new Date(0) } });
+    expect(await session(cookie)).toBeNull();
+    expect(await session('gravityedu_session=soxta')).toBeNull();
+    expect(await session()).toBeNull();
+  });
+});

@@ -1,0 +1,51 @@
+import { Transform } from 'class-transformer';
+import {
+  IsEmail,
+  IsNotEmpty,
+  IsString,
+  MaxLength,
+  MinLength,
+} from 'class-validator';
+
+const trim = ({ value }: { value: unknown }) =>
+  typeof value === 'string' ? value.trim() : value;
+const normalizeEmail = ({ value }: { value: unknown }) =>
+  typeof value === 'string' ? value.trim().toLowerCase() : value;
+
+export class LoginDto {
+  @Transform(normalizeEmail)
+  @IsEmail({}, { message: 'Email manzilini to‘g‘ri kiriting.' })
+  email: string;
+
+  @IsString({ message: 'Parolni kiriting.' })
+  @IsNotEmpty({ message: 'Parolni kiriting.' })
+  @MaxLength(128, { message: 'Parol 128 ta belgidan oshmasin.' })
+  password: string;
+}
+
+export class RegisterDto {
+  @Transform(trim)
+  @IsString({ message: 'Ism va familiyangizni kiriting.' })
+  @IsNotEmpty({ message: 'Ism va familiyangizni kiriting.' })
+  @MaxLength(200, { message: 'Ism va familiya 200 ta belgidan oshmasin.' })
+  fullName: string;
+
+  @Transform(normalizeEmail)
+  @IsEmail({}, { message: 'Email manzilini to‘g‘ri kiriting.' })
+  email: string;
+
+  @IsString({ message: 'Parolni kiriting.' })
+  @MinLength(8, { message: 'Parol kamida 8 ta belgidan iborat bo‘lsin.' })
+  @MaxLength(128, { message: 'Parol 128 ta belgidan oshmasin.' })
+  password: string;
+}
+
+export interface UserDto {
+  personId: string;
+  fullName: string;
+  email: string;
+}
+
+export interface SessionDto {
+  user: UserDto | null;
+}

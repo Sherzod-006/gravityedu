@@ -1,5 +1,5 @@
 import { Link } from 'react-router'
-import { Icon } from '../../components/Icon.jsx'
+import { IconButton } from '../../components/IconButton.jsx'
 import { texts } from '../../lib/texts.js'
 import styles from './Shell.module.css'
 
@@ -21,16 +21,15 @@ export function Brand() {
 
 export function MenuButton({ ref, open, onClick, controls }) {
   return (
-    <button
+    <IconButton
       ref={ref}
-      type="button"
+      icon={open ? 'close' : 'menu'}
+      label={texts.shell.menu}
+      variant="outlined"
       className={styles.menuButton}
       aria-expanded={open}
       aria-controls={controls}
       onClick={onClick}
-    >
-      <Icon name={open ? 'close' : 'menu'} />
-      {texts.shell.menu}
-    </button>
+    />
   )
 }

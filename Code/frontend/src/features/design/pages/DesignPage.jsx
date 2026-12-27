@@ -7,6 +7,7 @@ import { Button } from '../../../components/Button.jsx'
 import { Card } from '../../../components/Card.jsx'
 import { Dialog } from '../../../components/Dialog.jsx'
 import { SelectField, TextareaField, TextField } from '../../../components/Field.jsx'
+import { IconButton } from '../../../components/IconButton.jsx'
 import { PageHeader } from '../../../components/PageHeader.jsx'
 import { StateView } from '../../../components/StateView.jsx'
 import { Status } from '../../../components/Status.jsx'
@@ -115,7 +116,7 @@ function DemoForm() {
         {...register('region')}
       />
       <SelectField label="Tuman" options={[]} />
-      <TextField label="Telefon" optional prefix="+998" placeholder="90 123 45 67" />
+      <TextField label="Taklif kodi" optional suffix={<IconButton icon="info" label="Kod haqida" />} />
       <TextareaField label="Izoh" optional {...register('note')} />
       <TextField label="Ariza raqami" value="Yuborilgach beriladi" disabled readOnly />
       <div className={styles.row}>
@@ -244,6 +245,14 @@ export function DesignPage() {
           <Button variant="primary" disabled>
             Faol emas
           </Button>
+        </div>
+      </Section>
+
+      <Section title="Belgili tugmalar">
+        <div className={styles.row}>
+          <IconButton icon="show" label="Ko‘rsatish" />
+          <IconButton icon="logout" label="Chiqish" variant="outlined" />
+          <IconButton icon="menu" label="Yuklanmoqda" variant="outlined" loading />
         </div>
       </Section>
 

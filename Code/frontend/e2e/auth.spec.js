@@ -1,29 +1,56 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 
-test('kirish oynasi klaviatura bilan ishlaydi', async ({ page }) => {
+const USER = { personId: '1', fullName: 'Sinov Shaxs', email: 'sinov@example.com' }
+
+// Bu testlar backendsiz ishlaydi. Server tomoni Code/backend/test/auth.e2e-spec.ts da.
+test.beforeEach(async ({ page }) => {
+  let user = null
+  const reply = (route) => route.fulfill({ json: { user } })
+  await page.route('**/api/auth/session', reply)
+  await page.route('**/api/auth/login', (route) => {
+    user = USER
+    return reply(route)
+  })
+  await page.route('**/api/auth/logout', (route) => {
+    user = null
+    return reply(route)
+  })
+})
+
+test('klaviatura bilan kirish va chiqish', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 })
   await page.goto('/')
   const trigger = page.getByRole('banner').getByRole('button', { name: 'Kirish' })
   await trigger.focus()
   await page.keyboard.press('Enter')
   const dialog = page.getByRole('dialog', { name: 'GravityEdu hisobi' })
-  const phone = dialog.getByLabel('Telefon raqam')
-  await expect(phone).toBeFocused()
-
-  await page.keyboard.type('+998901234567')
-  await expect(phone).toHaveValue('90 123 45 67')
-  // O‘rtadagi raqamni almashtirganda kursor joyida qoladi.
-  await phone.evaluate((input) => input.setSelectionRange(4, 5))
-  await page.keyboard.type('99')
-  await page.keyboard.press('Backspace')
-  await expect(phone).toHaveValue('90 193 45 67')
-
-  await page.keyboard.press('Enter')
-  await expect(dialog.getByLabel('Parol', { exact: true })).toBeFocused()
-  await expect(dialog.getByText('Parolni kiriting.')).toBeVisible()
+  const email = dialog.getByLabel('Email')
+  await expect(email).toBeFocused()
   await page.keyboard.press('Escape')
   await expect(dialog).toBeHidden()
   await expect(trigger).toBeFocused()
+
+  await page.keyboard.press('Enter')
+  await page.keyboard.type(USER.email)
+  await page.keyboard.press('Enter')
+  await expect(dialog.getByLabel('Parol', { exact: true })).toBeFocused()
+  await expect(dialog.getByText('Parolni kiriting.')).toBeVisible()
+  await page.keyboard.type('sinov-parol')
+  await page.keyboard.press('Enter')
+  await expect(dialog).toBeHidden()
+
+  const account = page.getByRole('group', { name: 'Hisob' })
+  await expect(account).toContainText(USER.fullName)
+  await expect(account).toBeFocused()
+  await page.reload()
+  await expect(account).toContainText(USER.fullName)
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth),
+  ).toBeLessThanOrEqual(0)
+  await account.getByRole('button', { name: 'Chiqish' }).click()
+  await expect(trigger).toBeVisible()
+  await expect(account).toBeFocused()
 })
 
 for (const colorScheme of ['light', 'dark']) {
