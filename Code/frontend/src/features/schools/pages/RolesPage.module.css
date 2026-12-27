@@ -1,0 +1,110 @@
+.section {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+/* Daraxt: har pog‘ona chiziq bilan rahbariga ulanadi. */
+.branch {
+  --indent: var(--space-4);
+
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.branch .branch {
+  margin-block-start: var(--space-3);
+  margin-inline-start: var(--space-2);
+  padding-inline-start: var(--indent);
+  border-inline-start: 2px solid var(--border);
+}
+
+.branch .branch > li {
+  position: relative;
+  min-width: 0;
+}
+
+.branch .branch > li::before {
+  position: absolute;
+  inset-block-start: 1.75rem;
+  inset-inline-start: calc(-1 * var(--indent));
+  width: var(--indent);
+  border-block-start: 2px solid var(--border);
+  content: '';
+}
+
+.role {
+  position: relative;
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+  max-width: var(--reading-width);
+  padding: var(--space-3) var(--space-4);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-3);
+}
+
+.head h3 {
+  min-width: 0;
+  font-size: var(--text-body);
+  overflow-wrap: anywhere;
+}
+
+.buttons {
+  display: flex;
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  color: var(--muted);
+  font-size: var(--text-caption);
+}
+
+.muted {
+  color: var(--muted);
+  font-size: var(--text-caption);
+}
+
+.permissions summary {
+  width: fit-content;
+  padding-block: var(--space-1);
+  color: var(--primary);
+  font-size: var(--text-caption);
+  cursor: pointer;
+}
+
+.permissions ul {
+  display: grid;
+  gap: var(--space-1);
+  padding-block: var(--space-1);
+  font-size: var(--text-caption);
+}
+
+.permissions li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.permissions svg {
+  flex: none;
+  color: var(--success);
+}
+
+@media (min-width: 1024px) {
+  .branch {
+    --indent: var(--space-5);
+  }
+}

@@ -1,13 +1,11 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
-import { MEMBER, mockCabinet, SCHOOL, STATISTICS } from './support/mocks.js'
+import { MEMBER, enterAs, mockCabinet, STATISTICS } from './support/mocks.js'
 
 // Bu testlar backendsiz ishlaydi.
 test.beforeEach(({ page }) => mockCabinet(page))
 
-const enterAs = (page, ...roles) =>
-  page.route('**/api/schools/*/workspace', (route) => route.fulfill({ json: { ...SCHOOL, roles } }))
-const TEACHER = { id: 'm9', roleCode: 'TEACHER', startsOn: '2026-12-27' }
+const TEACHER = { id: 'm9', roleId: 'TEACHER', roleCode: 'TEACHER', name: null, startsOn: '2026-12-27', canEnd: true }
 const NEW_PERSON = { id: '9', publicId: '12345678', fullName: 'Yangi Ustoz', photoUrl: null, roles: [] }
 
 test('administrator ID orqali rol beradi va tugatadi', async ({ page }) => {
@@ -58,11 +56,11 @@ test('administrator ID orqali rol beradi va tugatadi', async ({ page }) => {
   await dialog.getByRole('button', { name: 'Rol berish' }).click()
   await expect(dialog).toBeHidden()
   await expect(page.getByText('Yangi Ustoz: rol berildi.')).toBeVisible()
-  expect(sent).toEqual({ publicId: '12345678', roleCode: 'TEACHER' })
+  expect(sent).toEqual({ publicId: '12345678', roleId: 'TEACHER' })
   await expect(main.locator('tbody')).toContainText('2026-yil 27-dekabrdan')
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
 
-  await main.getByRole('button', { name: 'Rolni tugatish: O‘qituvchi, Yangi Ustoz' }).click()
+  await main.getByRole('button', { name: 'Rolni tugatish: Fan o‘qituvchisi, Yangi Ustoz' }).click()
   const confirm = page.getByRole('dialog', { name: 'Rol tugatilsinmi?' })
   await confirm.getByRole('button', { name: 'Rolni tugatish' }).click()
   await expect(confirm).toBeHidden()

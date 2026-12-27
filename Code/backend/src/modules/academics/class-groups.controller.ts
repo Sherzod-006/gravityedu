@@ -16,10 +16,10 @@ import type { Page } from '../../common/pagination/pagination.js';
 import { ActivityService } from '../activity/activity.service.js';
 import type { UserDto } from '../auth/auth.dto.js';
 import { CurrentUser, SessionGuard } from '../auth/session.guard.js';
-import type { SchoolRoles } from '../people/memberships.service.js';
-import { LEADER_ROLES, type RoleCode, STAFF_ROLES } from '../people/roles.js';
+import type { SchoolAccess } from '../people/memberships.service.js';
+import type { Access } from '../people/permissions.js';
 import {
-  AllowRoles,
+  Allow,
   CurrentMembership,
   SchoolMemberGuard,
 } from '../schools/school-member.guard.js';
@@ -33,7 +33,9 @@ import {
   classLabel,
   ClassGroupsService,
   type ClassGroupSummary,
+  type ClassGroupView,
   type Teacher,
+  toView,
 } from './class-groups.service.js';
 import {
   type Candidate,
@@ -41,21 +43,10 @@ import {
   EnrollmentsService,
 } from './enrollments.service.js';
 
-type ClassGroupDetail = ClassGroupSummary & { students: ClassStudent[] };
-
-/** Rasmni faqat administrator va direktor ocha oladi (members.controller.ts, photo), boshqaga manzil berilmaydi. */
-const withPhotos = <T extends { photoUrl: string | null }>(
-  roles: readonly RoleCode[],
-  people: T[],
-): T[] =>
-  roles.some((role) => role === 'SCHOOL_ADMIN' || role === 'DIRECTOR')
-    ? people
-    : people.map((person) => ({ ...person, photoUrl: null }));
-
-/** Sinflar. Hamma xodim ko‘radi, faqat rahbarlar ochadi, o‘zgartiradi va o‘quvchi biriktiradi. */
+/** Sinflar. Ko‘rish va boshqarish alohida huquq, ikkalasi ham rolning sinflar doirasida. */
 @Controller('schools/:schoolId/class-groups')
 @UseGuards(SessionGuard, SchoolMemberGuard)
-@AllowRoles(...LEADER_ROLES)
+@Allow('CLASSES_MANAGE')
 export class ClassGroupsController {
   constructor(
     private readonly years: AcademicYearsService,
@@ -67,19 +58,27 @@ export class ClassGroupsController {
   /** Bitta maktabda sinf kam, shuning uchun sahifalanmaydi. */
   @Get()
   @Header('Cache-Control', 'no-store')
-  @AllowRoles(...STAFF_ROLES)
-  async list(@Param('schoolId') schoolId: string): Promise<{
+  @Allow('CLASSES_VIEW')
+  async list(@CurrentMembership() { school, access }: SchoolAccess): Promise<{
     academicYear: string;
     unassignedCount: number;
-    items: ClassGroupSummary[];
+    /** Yangi sinf ochish mumkin bo‘lgan darajalar. */
+    manageableGrades: number[];
+    items: ClassGroupView[];
     nextCursor: null;
   }> {
     const { name: academicYear } = await this.years.current();
     const [items, unassignedCount] = await Promise.all([
-      this.groups.list(schoolId),
-      this.enrollments.unassignedCount(schoolId),
+      this.groups.list(school.id, access),
+      this.enrollments.unassignedCount(school.id),
     ]);
-    return { academicYear, unassignedCount, items, nextCursor: null };
+    return {
+      academicYear,
+      unassignedCount,
+      manageableGrades: access.grades('CLASSES_MANAGE'),
+      items,
+      nextCursor: null,
+    };
   }
 
   @Get('teachers')
@@ -92,100 +91,117 @@ export class ClassGroupsController {
 
   @Get(':id')
   @Header('Cache-Control', 'no-store')
-  @AllowRoles(...STAFF_ROLES)
+  @Allow('CLASSES_VIEW')
   async one(
-    @CurrentMembership() { school, roles }: SchoolRoles,
+    @CurrentMembership() { school, access }: SchoolAccess,
     @Param('id', ParseUUIDPipe) id: string,
-  ): Promise<ClassGroupDetail> {
-    const group = await this.groups.find(school.id, id);
+  ): Promise<
+    ClassGroupView & { manageableGrades: number[]; students: ClassStudent[] }
+  > {
+    const group = await this.groups.open(school.id, id, access);
     const students = await this.enrollments.students(school.id, id);
-    return { ...group, students: withPhotos(roles, students) };
+    return {
+      ...group,
+      manageableGrades: access.grades('CLASSES_MANAGE'),
+      students: group.canOpenStudents
+        ? students
+        : students.map((student) => ({ ...student, photoUrl: null })),
+    };
   }
 
   @Post()
   async create(
     @CurrentUser() user: UserDto,
-    @Param('schoolId') schoolId: string,
+    @CurrentMembership() { school, access }: SchoolAccess,
     @Body() body: ClassGroupDto,
-  ): Promise<ClassGroupSummary> {
-    const group = await this.groups.create(schoolId, body);
-    await this.record(user, 'CLASS_CREATED', schoolId, group);
-    return group;
+  ): Promise<ClassGroupView> {
+    this.groups.assertGrade(body.grade, access);
+    const group = await this.groups.create(school.id, body);
+    await this.record(user, 'CLASS_CREATED', school.id, group);
+    return toView(group, access);
   }
 
   @Put(':id')
   async update(
     @CurrentUser() user: UserDto,
-    @Param('schoolId') schoolId: string,
+    @CurrentMembership() { school, access }: SchoolAccess,
     @Param('id', ParseUUIDPipe) id: string,
     @Body() body: ClassGroupDto,
-  ): Promise<ClassGroupSummary> {
-    const group = await this.groups.update(schoolId, id, body);
-    await this.record(user, 'CLASS_CHANGED', schoolId, group);
-    return group;
+  ): Promise<ClassGroupView> {
+    const { grade } = await this.manage(school.id, id, access);
+    if (body.grade !== grade) this.groups.assertGrade(body.grade, access);
+    const group = await this.groups.update(school.id, id, body);
+    await this.record(user, 'CLASS_CHANGED', school.id, group);
+    return toView(group, access);
   }
 
   @Delete(':id')
   async remove(
     @CurrentUser() user: UserDto,
-    @Param('schoolId') schoolId: string,
+    @CurrentMembership() { school, access }: SchoolAccess,
     @Param('id', ParseUUIDPipe) id: string,
   ): Promise<{ id: string }> {
-    const group = await this.groups.remove(schoolId, id);
-    await this.record(user, 'CLASS_DELETED', schoolId, group);
+    await this.manage(school.id, id, access);
+    const group = await this.groups.remove(school.id, id);
+    await this.record(user, 'CLASS_DELETED', school.id, group);
     return { id };
   }
 
   @Get(':id/candidates')
   @Header('Cache-Control', 'no-store')
   async candidates(
-    @CurrentMembership() { school, roles }: SchoolRoles,
+    @CurrentMembership() { school, access }: SchoolAccess,
     @Param('id', ParseUUIDPipe) id: string,
     @Query() query: CandidatesQueryDto,
   ): Promise<Page<Candidate>> {
-    await this.groups.find(school.id, id);
-    const page = await this.enrollments.candidates(school.id, id, query);
-    return { ...page, items: withPhotos(roles, page.items) };
+    await this.manage(school.id, id, access);
+    return this.enrollments.candidates(school.id, id, access, query);
   }
 
   @Post(':id/enrollments')
   @HttpCode(200)
   async enroll(
     @CurrentUser() user: UserDto,
-    @Param('schoolId') schoolId: string,
+    @CurrentMembership() { school, access }: SchoolAccess,
     @Param('id', ParseUUIDPipe) id: string,
     @Body() { studentIds, overCapacity }: EnrollDto,
-  ): Promise<ClassGroupSummary & { addedCount: number }> {
+  ): Promise<ClassGroupView & { addedCount: number }> {
+    await this.manage(school.id, id, access);
     const added = await this.enrollments.enroll(
-      schoolId,
+      school.id,
       id,
       studentIds,
+      access,
       overCapacity,
     );
-    const group = await this.groups.find(schoolId, id);
+    const group = await this.groups.find(school.id, id);
     for (const studentId of added) {
-      await this.record(user, 'STUDENT_ENROLLED', schoolId, group, studentId);
+      await this.record(user, 'STUDENT_ENROLLED', school.id, group, studentId);
     }
-    return { ...group, addedCount: added.length };
+    return { ...toView(group, access), addedCount: added.length };
   }
 
   @Delete(':id/enrollments/:enrollmentId')
   async withdraw(
     @CurrentUser() user: UserDto,
-    @Param('schoolId') schoolId: string,
+    @CurrentMembership() { school, access }: SchoolAccess,
     @Param('id', ParseUUIDPipe) id: string,
     @Param('enrollmentId', ParseUUIDPipe) enrollmentId: string,
   ): Promise<{ id: string; status: 'WITHDRAWN' }> {
-    const group = await this.groups.find(schoolId, id);
+    const group = await this.manage(school.id, id, access);
     const { studentId, ended } = await this.enrollments.withdraw(
-      schoolId,
+      school.id,
       id,
       enrollmentId,
     );
     if (ended) {
-      await this.record(user, 'STUDENT_WITHDRAWN', schoolId, group, studentId);
+      await this.record(user, 'STUDENT_WITHDRAWN', school.id, group, studentId);
     }
     return { id: enrollmentId, status: 'WITHDRAWN' };
+  }
+
+  private manage(schoolId: string, id: string, access: Access) {
+    return this.groups.open(schoolId, id, access, 'CLASSES_MANAGE');
   }
 
   private record(

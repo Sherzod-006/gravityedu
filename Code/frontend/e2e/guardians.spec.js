@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
-import { CHILD, CHILD_LINKS, GUARDIAN_LINKS, mockCabinet, NEW_USER, SCHOOL, SCHOOL_LINKS } from './support/mocks.js'
+import { CHILD, CHILD_LINKS, GUARDIAN_LINKS, enterAs, mockCabinet, NEW_USER, SCHOOL, SCHOOL_LINKS } from './support/mocks.js'
 
 // Bu testlar backendsiz ishlaydi.
 test.beforeEach(async ({ page }) => {
@@ -161,8 +161,6 @@ test('farzand ota-onasini ID orqali qo‘shadi', async ({ page }) => {
 })
 
 test('xodim rad etish sababini ko‘radi, faqat administrator uzadi', async ({ page }) => {
-  const enterAs = (role) =>
-    page.route('**/api/schools/*/workspace', (route) => route.fulfill({ json: { ...SCHOOL, roles: [role] } }))
   let items = SCHOOL_LINKS
   await page.route('**/api/schools/*/guardian-links{?*,/*}', (route) => {
     if (route.request().method() === 'DELETE') {
@@ -171,14 +169,14 @@ test('xodim rad etish sababini ko‘radi, faqat administrator uzadi', async ({ p
     }
     return route.fulfill(list(items))
   })
-  await enterAs('TEACHER')
+  await enterAs(page, 'TEACHER')
   await page.goto('/school/demo/parents')
   const table = page.locator('main tbody')
   await expect(table.getByText('Sababi: Bu odamni tanimayman')).toBeVisible()
   await expect(table.getByText('Sababi sizga ochiq emas')).toBeVisible()
   await expect(table.getByRole('button')).toHaveCount(0)
 
-  await enterAs('SCHOOL_ADMIN')
+  await enterAs(page, 'SCHOOL_ADMIN')
   await page.reload()
   await table.getByRole('button', { name: 'Sinov Shaxs va Aziza Karimova: rad javobini yopish' }).first().click()
   const dialog = page.getByRole('dialog', { name: 'Rad javobi yopilsinmi?' })
@@ -186,7 +184,7 @@ test('xodim rad etish sababini ko‘radi, faqat administrator uzadi', async ({ p
   await expect(dialog).toBeHidden()
   await expect(table.getByRole('row')).toHaveCount(2)
 
-  await enterAs('STUDENT')
+  await enterAs(page, 'STUDENT')
   await page.goto('/school/demo')
   await expect(page.getByRole('navigation').getByRole('link', { name: 'Davomat' })).toBeVisible()
   await expect(page.getByRole('navigation').getByRole('link', { name: 'Ota-onalar' })).toHaveCount(0)

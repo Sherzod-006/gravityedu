@@ -93,12 +93,12 @@ function Links({ schoolId, search, onEnd, onClearSearch }) {
   )
 }
 
-/** Maktabdagi ota-onalar. Hamma xodim ko‘radi, bog‘lanishni administrator uzadi. */
+/** Maktabdagi ota-onalar. Ko‘rish va uzish alohida huquq. */
 export function SchoolGuardiansPage() {
   const { school: t, children } = useGuardiansTexts()
   const toast = useToast()
   const { schoolId } = useParams()
-  const canManage = useOutletContext().roles.includes('SCHOOL_ADMIN')
+  const canManage = useOutletContext().permissions.includes('GUARDIANS_MANAGE')
   const [query, setQuery] = useState('')
   const [search, setSearch] = useState('')
   const [ending, setEnding] = useState(null)

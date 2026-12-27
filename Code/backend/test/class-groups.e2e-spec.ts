@@ -5,7 +5,7 @@ import type { App } from 'supertest/types.js';
 import { AppModule } from '../src/app.module.js';
 import { today } from '../src/common/calendar.js';
 import { MembershipsService } from '../src/modules/people/memberships.service.js';
-import type { RoleCode } from '../src/modules/people/roles.js';
+import type { SystemRoleCode } from '../src/modules/people/roles.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
 import { cleanDatabase } from './support/clean-database.js';
 
@@ -36,7 +36,7 @@ describe('Sinflar (e2e)', () => {
   /** Hisobsiz shaxs: kirish kerak bo‘lmagan joyda yetarli. */
   const person = async (
     fullName: string,
-    roleCode: RoleCode,
+    roleCode: SystemRoleCode,
     school = schoolId,
   ) => {
     const { id } = await prisma.person.create({ data: { fullName } });
@@ -48,7 +48,7 @@ describe('Sinflar (e2e)', () => {
   };
   const signedIn = async (
     name: string,
-    roleCode: RoleCode,
+    roleCode: SystemRoleCode,
     school = schoolId,
   ) => {
     const res = await request(app.getHttpServer())

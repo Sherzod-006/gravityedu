@@ -5,7 +5,8 @@ import type { App } from 'supertest/types.js';
 import { AppModule } from '../src/app.module.js';
 import { today } from '../src/common/calendar.js';
 import { MembershipsService } from '../src/modules/people/memberships.service.js';
-import type { RoleCode } from '../src/modules/people/roles.js';
+import type { SystemRoleCode } from '../src/modules/people/roles.js';
+import { SchoolRolesService } from '../src/modules/people/school-roles.service.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
 import { cleanDatabase } from './support/clean-database.js';
 
@@ -54,7 +55,7 @@ describe('Maktab odamlari va statistika (e2e)', () => {
   const createSchool = async (name: string) =>
     (await prisma.school.create({ data: { name, region: '-', address: '-' } }))
       .id;
-  const join = (person: Person, roleCode: RoleCode, school = schoolId) =>
+  const join = (person: Person, roleCode: SystemRoleCode, school = schoolId) =>
     app.get(MembershipsService).open(person.personId, school, roleCode);
   const call = (
     method: 'get' | 'post' | 'delete',
@@ -65,11 +66,15 @@ describe('Maktab odamlari va statistika (e2e)', () => {
     request(app.getHttpServer())
       [method](`/schools/${school}${path}`)
       .set('Cookie', as.cookie);
-  const assign = (person: Person, roleCode: string, as = admin) =>
-    call('post', '/memberships', as).send({
+  const roleId = (code: SystemRoleCode, school = schoolId) =>
+    app.get(SchoolRolesService).idOf(school, code);
+  const assign = async (person: Person, code: SystemRoleCode, as = admin) => {
+    const id = await roleId(code);
+    return call('post', '/memberships', as).send({
       publicId: person.publicId,
-      roleCode,
+      roleId: id,
     });
+  };
 
   beforeEach(async () => {
     await cleanDatabase(prisma);
@@ -99,7 +104,10 @@ describe('Maktab odamlari va statistika (e2e)', () => {
       expect(body.roles).toEqual([
         {
           id: expect.any(String),
+          roleId: await roleId('TEACHER'),
           roleCode: 'TEACHER',
+          name: null,
+          canEnd: true,
           startsOn: today().toISOString().slice(0, 10),
         },
       ]);
@@ -127,7 +135,7 @@ describe('Maktab odamlari va statistika (e2e)', () => {
       status: 'ENDED',
       endsOn: today(),
     });
-    await assign(teacher, 'TEACHER').expect(201);
+    expect((await assign(teacher, 'TEACHER')).status).toBe(201);
     expect(
       await prisma.schoolMembership.count({
         where: { personId: teacher.personId },
@@ -139,14 +147,16 @@ describe('Maktab odamlari va statistika (e2e)', () => {
       where: { personId: teacher.personId, status: 'ACTIVE' },
       data: { startsOn: day(-9), endsOn: day(-1) },
     });
-    await assign(teacher, 'TEACHER').expect(201);
+    expect((await assign(teacher, 'TEACHER')).status).toBe(201);
     await call('get', '/workspace', teacher).expect(200);
   });
 
   it('administrator va ota-ona rolini bermaydi, administratorni o‘chirmaydi', async () => {
     const person = await register('Shaxs');
-    for (const role of ['SCHOOL_ADMIN', 'PARENT', 'YOQ'])
-      await assign(person, role).expect(400);
+    for (const role of ['SCHOOL_ADMIN', 'PARENT', 'HOMEROOM_TEACHER'] as const)
+      expect((await assign(person, role)).body.code).toBe(
+        'ROLE_NOT_ASSIGNABLE',
+      );
     const { id } = await prisma.schoolMembership.findFirstOrThrow();
     const { body } = await call('delete', `/memberships/${id}`).expect(403);
     expect(body.code).toBe('ROLE_NOT_ASSIGNABLE');
@@ -158,10 +168,10 @@ describe('Maktab odamlari va statistika (e2e)', () => {
     expect(missing.body.code).toBe('PERSON_NOT_FOUND');
     await call('get', '/people/abc').expect(404);
     await call('post', '/memberships')
-      .send({ publicId: '99999999', roleCode: 'TEACHER' })
+      .send({ publicId: '99999999', roleId: await roleId('TEACHER') })
       .expect(404);
     await call('post', '/memberships')
-      .send({ publicId: '12', roleCode: 'TEACHER' })
+      .send({ publicId: '12', roleId: await roleId('TEACHER') })
       .expect(400);
     await call('delete', `/memberships/${crypto.randomUUID()}`).expect(404);
     await call('get', '/members').expect(400);
@@ -198,7 +208,7 @@ describe('Maktab odamlari va statistika (e2e)', () => {
         .expect(401);
     }
     for (const as of [director, teacher, stranger]) {
-      await assign(stranger, 'TEACHER', as).expect(403);
+      expect((await assign(stranger, 'TEACHER', as)).status).toBe(403);
       await call('get', `/people/${teacher.publicId}`, as).expect(403);
     }
     const jpeg = Buffer.from([0xff, 0xd8, 0xff, 1]);
@@ -259,7 +269,7 @@ describe('Maktab odamlari va statistika (e2e)', () => {
   it('statistika haqiqiy a’zoliklardan hisoblanadi', async () => {
     const add = async (
       fullName: string,
-      roleCode: RoleCode,
+      roleCode: SystemRoleCode,
       startsOn: Date,
       extra: {
         status?: 'ACTIVE' | 'ENDED' | 'PENDING';
@@ -276,6 +286,7 @@ describe('Maktab odamlari va statistika (e2e)', () => {
         data: {
           personId: person.id,
           schoolId,
+          roleId: await roleId(roleCode),
           roleCode,
           startsOn,
           status: 'ACTIVE',
@@ -295,6 +306,7 @@ describe('Maktab odamlari va statistika (e2e)', () => {
       data: {
         personId: dual.id,
         schoolId,
+        roleId: await roleId('DIRECTOR'),
         roleCode: 'DIRECTOR',
         startsOn: old,
         status: 'ACTIVE',

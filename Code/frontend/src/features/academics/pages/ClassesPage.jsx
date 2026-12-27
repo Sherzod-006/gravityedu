@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useNavigate, useOutletContext, useParams } from 'react-router'
+import { Link, useNavigate, useParams } from 'react-router'
 import { Button } from '../../../components/Button.jsx'
 import { Dialog } from '../../../components/Dialog.jsx'
 import { Icon } from '../../../components/Icon.jsx'
@@ -7,7 +7,6 @@ import { PageHeader } from '../../../components/PageHeader.jsx'
 import { StateView } from '../../../components/StateView.jsx'
 import { Status } from '../../../components/Status.jsx'
 import { useToast } from '../../../components/toast-context.js'
-import { hasRole, LEADER_ROLES } from '../../../lib/roles.js'
 import { useTexts } from '../../../lib/texts.js'
 import { useClassGroups } from '../api.js'
 import { ClassForm } from '../components/ClassForm.jsx'
@@ -38,16 +37,16 @@ function ClassCard({ group }) {
   )
 }
 
-/** Joriy o‘quv yilining sinflari. Hamma xodim ko‘radi, rahbarlar ochadi. */
+/** Joriy o‘quv yilining sinflari. Qaysi darajada ochish mumkinligini server aytadi. */
 export function ClassesPage() {
   const t = useAcademicsTexts()
   const { common } = useTexts()
   const toast = useToast()
   const navigate = useNavigate()
   const { schoolId } = useParams()
-  const canManage = hasRole(useOutletContext().roles, LEADER_ROLES)
   const [creating, setCreating] = useState(false)
   const { data, error, refetch } = useClassGroups(schoolId)
+  const canManage = data?.manageableGrades.length > 0
   const grades = [...new Set(data?.items.map(({ grade }) => grade))]
 
   const create = canManage && (
@@ -94,6 +93,7 @@ export function ClassesPage() {
         {creating && (
           <ClassForm
             schoolId={schoolId}
+            grades={data.manageableGrades}
             onCancel={() => setCreating(false)}
             onDone={(group) => {
               toast({ type: 'success', message: t.form.created(classLabel(group)) })

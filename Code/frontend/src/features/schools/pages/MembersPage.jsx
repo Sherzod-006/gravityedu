@@ -11,7 +11,7 @@ import { Table } from '../../../components/Table.jsx'
 import { useToast } from '../../../components/toast-context.js'
 import { formatDate } from '../../../lib/format.js'
 import { useLanguage } from '../../../lib/i18n.js'
-import { CARD_ROLES, hasRole } from '../../../lib/roles.js'
+import { holdsCard } from '../../../lib/roles.js'
 import { useTexts } from '../../../lib/texts.js'
 import { useSettled } from '../../../lib/use-settled.js'
 import { useEndRole, useMembers } from '../api.js'
@@ -60,7 +60,7 @@ function Members({ schoolId, group, search, canManage, onAdd, onEnd, onClearSear
           key: 'person',
           header: t.person, render: (person) => (
             <PersonLine person={person} to={`/school/${schoolId}/people/${person.publicId}`}>
-              {hasRole(person.roles.map(({ roleCode }) => roleCode), CARD_ROLES) && (
+              {holdsCard(person.roles.map(({ roleCode }) => roleCode)) && (
                 <Presence present={person.present} />
               )}
             </PersonLine>
@@ -71,17 +71,17 @@ function Members({ schoolId, group, search, canManage, onAdd, onEnd, onClearSear
           header: t.roles,
           render: ({ fullName, roles }) => (
             <span className={styles.roles}>
-              {roles.map(({ id, roleCode, startsOn }) => (
+              {roles.map(({ id, roleCode, name, startsOn, canEnd }) => (
                 <span key={id} className={styles.role}>
                   <span>
-                    <RoleBadges roles={[roleCode]} />
+                    <RoleBadges roles={[name ?? roleCode]} />
                     <span className={styles.since}>{t.since(formatDate(startsOn, language))}</span>
                   </span>
-                  {canManage && roleCode !== 'SCHOOL_ADMIN' && (
+                  {canEnd && (
                     <IconButton
                       icon="close"
-                      label={t.end(roleNames[roleCode], fullName)}
-                      onClick={() => onEnd({ id, fullName, role: roleNames[roleCode] })}
+                      label={t.end(name ?? roleNames[roleCode], fullName)}
+                      onClick={() => onEnd({ id, fullName, role: name ?? roleNames[roleCode] })}
                     />
                   )}
                 </span>
@@ -94,13 +94,13 @@ function Members({ schoolId, group, search, canManage, onAdd, onEnd, onClearSear
   )
 }
 
-/** Maktab odamlari. `group`: `staff` yoki `students`. Rolni faqat administrator beradi va tugatadi. */
+/** Maktab odamlari. `group`: `staff` yoki `students`. Qaysi rolni tugatish mumkinligini server aytadi (`canEnd`). */
 export function MembersPage({ group }) {
   const texts = useSchoolsTexts()
   const t = texts.members
   const toast = useToast()
   const { schoolId } = useParams()
-  const canManage = useOutletContext().roles.includes('SCHOOL_ADMIN')
+  const canManage = useOutletContext().permissions.includes(group === 'staff' ? 'STAFF_ASSIGN' : 'STUDENTS_ADD')
   const listRef = useRef(null)
   const [query, setQuery] = useState('')
   const search = useSettled(query.trim())

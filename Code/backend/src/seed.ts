@@ -9,7 +9,8 @@ import { today } from './common/calendar.js';
 import { AppModule } from './app.module.js';
 import { MembershipsService } from './modules/people/memberships.service.js';
 import { REGIONS } from './modules/people/regions.js';
-import { ROLE_CODES, type RoleCode } from './modules/people/roles.js';
+import { SYSTEM_ROLES, type SystemRoleCode } from './modules/people/roles.js';
+import { SchoolRolesService } from './modules/people/school-roles.service.js';
 import { PrismaService } from './prisma/prisma.service.js';
 
 const SCHOOL_ID = '5c400100-0000-4000-8000-000000000001';
@@ -17,7 +18,7 @@ const SCHOOL_ID = '5c400100-0000-4000-8000-000000000001';
 // Sinov odamlari shu ID lar bilan yaratiladi va faqat shu ID lar bo‘yicha o‘chiriladi.
 const demoId = (index: number) =>
   `5c400200-0000-4000-8000-${String(index).padStart(12, '0')}`;
-const DEMO_GROUPS: [RoleCode, string, number][] = [
+const DEMO_GROUPS: [SystemRoleCode, string, number][] = [
   ['STUDENT', 'O‘quvchi', 120],
   ['PARENT', 'Ota-ona', 60],
   ['TEACHER', 'O‘qituvchi', 14],
@@ -80,8 +81,8 @@ try {
     throw new Error('Sinov ma’lumoti faqat mahalliy bazaga yoziladi.');
   }
   const demo = email === '--demo' || email === '--clear-demo';
-  if (!ROLE_CODES.includes(role as RoleCode)) {
-    throw new Error(`Rol noto‘g‘ri. Mumkin: ${ROLE_CODES.join(', ')}`);
+  if (!SYSTEM_ROLES.includes(role as SystemRoleCode)) {
+    throw new Error(`Rol noto‘g‘ri. Mumkin: ${SYSTEM_ROLES.join(', ')}`);
   }
   const prisma = app.get(PrismaService);
   const school = await prisma.school.upsert({
@@ -98,6 +99,10 @@ try {
   console.log(`Maktab: ${school.name}, /school/${school.id}`);
 
   if (demo) {
+    const roles = app.get(SchoolRolesService);
+    const roleIds = new Map<SystemRoleCode, string>();
+    for (const [code] of DEMO_GROUPS)
+      roleIds.set(code, await roles.idOf(school.id, code));
     const people = demoPeople();
     const ids = people.map(({ person }) => person.id);
     await prisma.$transaction(async (tx) => {
@@ -120,7 +125,10 @@ try {
       if (email === '--clear-demo') return;
       await tx.person.createMany({ data: people.map(({ person }) => person) });
       await tx.schoolMembership.createMany({
-        data: people.map(({ membership }) => membership),
+        data: people.map(({ membership }) => ({
+          ...membership,
+          roleId: roleIds.get(membership.roleCode) as string,
+        })),
       });
       // Bugun kelganlar. Ertaga hamma yana "maktabda emas" bo‘ladi.
       const arrived = people.filter(
@@ -153,7 +161,7 @@ try {
       );
     await app
       .get(MembershipsService)
-      .open(account.personId, school.id, role as RoleCode);
+      .open(account.personId, school.id, role as SystemRoleCode);
     console.log(`A’zolik ochildi: ${role}`);
   }
 } catch (error) {

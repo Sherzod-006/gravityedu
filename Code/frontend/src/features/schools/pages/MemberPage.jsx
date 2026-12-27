@@ -48,16 +48,16 @@ export function MemberPage({ Activity }) {
           </p>
           {data.presence && <Presence present={data.presence.present} />}
           <ul className={styles.roles}>
-            {data.roles.map(({ id, roleCode, startsOn }) => (
+            {data.roles.map(({ id, roleCode, name, startsOn }) => (
               <li key={id}>
-                <RoleBadges roles={[roleCode]} />{' '}
+                <RoleBadges roles={[name ?? roleCode]} />{' '}
                 <span className={styles.since}>{t.since(formatDate(startsOn, language))}</span>
               </li>
             ))}
           </ul>
         </div>
       </div>
-      <Activity />
+      {data.canSeeActivity && <Activity />}
     </>
   )
 }

@@ -217,7 +217,7 @@ test('profilda rollar maktabi bilan ko‘rinadi', async ({ page }) => {
   await page.goto('/me')
   const roles = page.getByRole('list', { name: 'Rollarim' })
   await expect(roles).toContainText('12-M')
-  await expect(roles).toContainText('O‘qituvchi, Direktor')
+  await expect(roles).toContainText('Fan o‘qituvchisi, Direktor')
   await expect(roles.locator('svg')).toHaveCount(2)
 })
 
@@ -270,6 +270,7 @@ test('navbardagi kabinetlar ochiladi va almashtiriladi', async ({ page }) => {
   const schools = ['A', 'B'].map((name) => ({
     school: { id: name.toLowerCase(), name: `${name} maktab` },
     roles: ['TEACHER'],
+    permissions: [],
   }))
   await page.route('**/api/me/schools', (route) =>
     route.fulfill({ json: { items: schools, nextCursor: null } }),

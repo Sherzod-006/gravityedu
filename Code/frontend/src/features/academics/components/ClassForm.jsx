@@ -10,11 +10,10 @@ import { useSaveClass, useTeachers } from '../api.js'
 import { useAcademicsTexts } from '../texts.js'
 import styles from './academics.module.css'
 
-const GRADES = Array.from({ length: 11 }, (_, i) => ({ value: String(i + 1), label: String(i + 1) }))
 /** Server xatosi qaysi maydonga tegishli. */
 const FIELD_OF = { CLASS_EXISTS: 'name', NOT_A_TEACHER: 'homeroomMembershipId' }
 
-function Form({ schoolId, group, teachers, onDone, onCancel }) {
+function Form({ schoolId, group, grades, teachers, onDone, onCancel }) {
   const texts = useAcademicsTexts()
   const t = texts.form
   const save = useSaveClass(schoolId, group?.id)
@@ -59,7 +58,9 @@ function Form({ schoolId, group, teachers, onDone, onCancel }) {
       <SelectField
         {...register('grade')}
         label={t.grade}
-        options={GRADES}
+        options={[...new Set([...grades, ...(group ? [group.grade] : [])])]
+          .toSorted((a, b) => a - b)
+          .map((grade) => ({ value: String(grade), label: String(grade) }))}
         error={errors.grade?.message}
         data-autofocus
       />
@@ -107,7 +108,7 @@ function Form({ schoolId, group, teachers, onDone, onCancel }) {
   )
 }
 
-/** Yangi sinf yoki `group` ni tahrirlash. O‘qituvchilar kelgach ochiladi: tanlangan rahbar yo‘qolmasin. */
+/** Yangi sinf yoki `group` ni tahrirlash. `grades` — ruxsat etilgan darajalar. O‘qituvchilar kelgach ochiladi: tanlangan rahbar yo‘qolmasin. */
 export function ClassForm(props) {
   const { common } = useTexts()
   const { data, error, refetch } = useTeachers(props.schoolId)

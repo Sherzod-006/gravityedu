@@ -45,7 +45,7 @@ export const usePerson = (schoolId, publicId) =>
   })
 
 // Rol o‘zgarsa ro‘yxat, statistika va o‘zimizning ruxsatimiz ham yangilanadi.
-function useMembershipMutation(mutationFn) {
+function useSchoolMutation(mutationFn) {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn,
@@ -54,12 +54,29 @@ function useMembershipMutation(mutationFn) {
 }
 
 export const useAssignRole = (schoolId) =>
-  useMembershipMutation((body) => api(`${schoolPath(schoolId)}/memberships`, { method: 'POST', body }))
+  useSchoolMutation((body) => api(`${schoolPath(schoolId)}/memberships`, { method: 'POST', body }))
 
 export const useEndRole = (schoolId) =>
-  useMembershipMutation((id) => api(`${schoolPath(schoolId)}/memberships/${id}`, { method: 'DELETE' }))
+  useSchoolMutation((id) => api(`${schoolPath(schoolId)}/memberships/${id}`, { method: 'DELETE' }))
 
-/** A’zoning maktabdagi profili. Faqat administrator va direktorga ochiq. */
+/** Rollar daraxti. `editable`, `assignable` — kirgan odam shu rol bilan nima qila olishi. */
+export const useSchoolRoles = (schoolId, enabled = true) =>
+  useQuery({
+    queryKey: ['schools', schoolId, 'roles'],
+    queryFn: ({ signal }) => api(`${schoolPath(schoolId)}/roles`, { signal }),
+    enabled,
+  })
+
+/** `id` bo‘lmasa yangi rol qo‘shadi. */
+export const useSaveRole = (schoolId, id) =>
+  useSchoolMutation((body) =>
+    api(`${schoolPath(schoolId)}/roles${id ? `/${id}` : ''}`, { method: id ? 'PUT' : 'POST', body }),
+  )
+
+export const useDeleteRole = (schoolId) =>
+  useSchoolMutation((id) => api(`${schoolPath(schoolId)}/roles/${id}`, { method: 'DELETE' }))
+
+/** A’zoning maktabdagi profili. Doiradan tashqaridagi odam 404. */
 export const useMember = (schoolId, publicId) =>
   useQuery({
     queryKey: ['schools', schoolId, 'members', publicId],

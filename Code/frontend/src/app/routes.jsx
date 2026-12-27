@@ -5,6 +5,7 @@ import { CreateChildPage } from '../features/guardians/pages/CreateChildPage.jsx
 import { HelpPage, RequestChildPage, ServicesPage } from '../features/guardians/pages/HelpPages.jsx'
 import { SchoolGuardiansPage } from '../features/guardians/pages/SchoolGuardiansPage.jsx'
 import { MembersPage } from '../features/schools/pages/MembersPage.jsx'
+import { RolesPage } from '../features/schools/pages/RolesPage.jsx'
 import { PersonalLayout, PlatformLayout, SchoolLayout } from './layouts/areas.jsx'
 import { PublicLayout } from './layouts/PublicLayout.jsx'
 import { platformNav, publicNav, schoolNav } from './navigation.js'
@@ -67,6 +68,7 @@ const SCHOOL_PAGES = {
   parents: <SchoolGuardiansPage />,
   'class-groups': <ClassesPage />,
   gate: <GatePage />,
+  roles: <RolesPage />,
 }
 
 export const routes = [

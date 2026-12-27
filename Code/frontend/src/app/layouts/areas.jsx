@@ -59,8 +59,8 @@ function SchoolWorkspace() {
       base={`/school/${schoolId}`}
       context={data.school.name}
       role={<RoleBadges roles={data.roles} />}
-      groups={visibleTo(data.roles, schoolNav)}
-      outletContext={{ user: session.data.user, roles: data.roles }}
+      groups={visibleTo(data.permissions, schoolNav)}
+      outletContext={{ user: session.data.user, roles: data.roles, permissions: data.permissions }}
     />
   )
 }

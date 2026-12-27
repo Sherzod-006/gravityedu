@@ -1,13 +1,41 @@
-/** Ko‘rinishni rolga moslash uchun. Himoya serverda, ro‘yxatlar undagi bilan bir xil. */
-export const MANAGER_ROLES = ['SCHOOL_ADMIN', 'DIRECTOR']
+// Turniketdan kartasiz o‘tadigan yoki alohida a’zolik bo‘lmagan rollar.
+const WITHOUT_CARD = ['SCHOOL_ADMIN', 'DIRECTOR', 'PARENT', 'HOMEROOM_TEACHER']
 
-/** Rahbarlar: sinflarni boshqaradi. Oddiy o‘qituvchi kirmaydi. */
-export const LEADER_ROLES = ['SCHOOL_ADMIN', 'DIRECTOR', 'ACADEMIC_MANAGER']
+/** Turniketdan karta bilan o‘tadimi. Maktab qo‘shgan rolda karta bor, ro‘yxat serverdagi bilan bir xil. */
+export const holdsCard = (roles) => roles.some((role) => !WITHOUT_CARD.includes(role))
 
-/** Maktab xodimlari: o‘quvchi va ota-onadan tashqari hamma. */
-export const STAFF_ROLES = ['SCHOOL_ADMIN', 'DIRECTOR', 'ACADEMIC_MANAGER', 'TEACHER', 'ACCOUNTANT', 'ADMISSION_OFFICER']
+/** Boshqarish huquqi o‘zi bilan ko‘rish huquqini ham beradi. */
+const IMPLIES = {
+  STAFF_ASSIGN: 'STAFF_VIEW',
+  STUDENTS_ADD: 'STUDENTS_VIEW',
+  CLASSES_MANAGE: 'CLASSES_VIEW',
+  GUARDIANS_MANAGE: 'GUARDIANS_VIEW',
+}
 
-/** Turniketdan karta bilan o‘tadiganlar. */
-export const CARD_ROLES = ['ACADEMIC_MANAGER', 'TEACHER', 'ACCOUNTANT', 'ADMISSION_OFFICER', 'STUDENT']
+/** Rolga beriladigan huquqlar, interfeysdagi tartibda. */
+export const PERMISSIONS = [
+  'STAFF_VIEW',
+  'STAFF_ASSIGN',
+  'STUDENTS_VIEW',
+  'STUDENTS_ADD',
+  'CLASSES_VIEW',
+  'CLASSES_MANAGE',
+  'GUARDIANS_VIEW',
+  'GUARDIANS_MANAGE',
+  'STATISTICS_VIEW',
+  'ACTIVITY_VIEW',
+  'GATE_OPEN',
+  'ROLES_MANAGE',
+]
 
-export const hasRole = (roles, allowed) => roles.some((role) => allowed.includes(role))
+/** Ayrim sinflar bilan cheklanadigan huquqlar, qolgani faqat butun maktab bo‘yicha beriladi. */
+export const SCOPED_PERMISSIONS = [
+  'STUDENTS_VIEW',
+  'CLASSES_VIEW',
+  'CLASSES_MANAGE',
+  'GUARDIANS_VIEW',
+  'GUARDIANS_MANAGE',
+  'ACTIVITY_VIEW',
+]
+
+export const isImplied = (permission, chosen) => chosen.some((item) => IMPLIES[item] === permission)

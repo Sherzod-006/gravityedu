@@ -4,7 +4,8 @@ import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { AppModule } from '../src/app.module.js';
 import { MembershipsService } from '../src/modules/people/memberships.service.js';
-import type { RoleCode } from '../src/modules/people/roles.js';
+import type { SystemRoleCode } from '../src/modules/people/roles.js';
+import { SchoolRolesService } from '../src/modules/people/school-roles.service.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
 import { cleanDatabase } from './support/clean-database.js';
 
@@ -50,9 +51,13 @@ describe('Ota-ona va farzand (e2e)', () => {
   const createSchool = async (name: string) =>
     (await prisma.school.create({ data: { name, region: '-', address: '-' } }))
       .id;
-  const join = (person: Person, roleCode: RoleCode, school = schoolId) =>
+  const join = (person: Person, roleCode: SystemRoleCode, school = schoolId) =>
     app.get(MembershipsService).open(person.personId, school, roleCode);
-  const staff = async (name: string, role: RoleCode, school = schoolId) => {
+  const staff = async (
+    name: string,
+    role: SystemRoleCode,
+    school = schoolId,
+  ) => {
     const person = await register(name);
     await join(person, role, school);
     return person;
@@ -252,6 +257,7 @@ describe('Ota-ona va farzand (e2e)', () => {
     expect(await prisma.guardianLink.count()).toBe(1);
 
     const mother = await register('Boshqa');
+    const roleId = await app.get(SchoolRolesService).idOf(schoolId, 'STUDENT');
     for (let i = 0; i < 10; i += 1) {
       const { id } = await prisma.person.create({
         data: {
@@ -259,6 +265,7 @@ describe('Ota-ona va farzand (e2e)', () => {
           memberships: {
             create: {
               schoolId,
+              roleId,
               roleCode: 'STUDENT',
               status: 'ACTIVE',
               startsOn: new Date('2026-01-01'),

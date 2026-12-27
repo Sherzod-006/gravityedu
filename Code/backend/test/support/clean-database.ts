@@ -12,6 +12,7 @@ export async function cleanDatabase(prisma: PrismaService): Promise<void> {
   await prisma.studentEnrollment.deleteMany();
   await prisma.classGroup.deleteMany();
   await prisma.schoolMembership.deleteMany();
+  await prisma.schoolRole.deleteMany();
   await prisma.school.deleteMany();
   await prisma.account.deleteMany();
   await prisma.person.deleteMany();

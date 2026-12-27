@@ -34,7 +34,10 @@ export type ActivityAction =
   | 'CLASS_CHANGED'
   | 'CLASS_DELETED'
   | 'STUDENT_ENROLLED'
-  | 'STUDENT_WITHDRAWN';
+  | 'STUDENT_WITHDRAWN'
+  | 'ROLE_CREATED'
+  | 'ROLE_CHANGED'
+  | 'ROLE_DELETED';
 
 export interface ActivityDto {
   id: string;

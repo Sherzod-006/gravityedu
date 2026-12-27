@@ -1,12 +1,10 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
-import { MEMBER, mockCabinet, SCHOOL, USER } from './support/mocks.js'
+import { enterAs, MEMBER, mockCabinet, USER } from './support/mocks.js'
 
 // Bu testlar backendsiz ishlaydi.
 test.beforeEach(({ page }) => mockCabinet(page))
 
-const enterAs = (page, ...roles) =>
-  page.route('**/api/schools/*/workspace', (route) => route.fulfill({ json: { ...SCHOOL, roles } }))
 
 test('bosh sahifa navbaridagi chiroq turniketdan keyin o‘zi yonadi, kabinetda yo‘q', async ({ page }) => {
   await enterAs(page, 'STUDENT')

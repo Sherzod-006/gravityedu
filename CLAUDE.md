@@ -120,7 +120,7 @@ Code/backend/
 
 **Maktab izolyatsiyasi**
 - Bir shaxs turli maktablarda turli rolga ega. Ruxsat `person + school + role` va faol `SchoolMembership` bo‘yicha tekshiriladi.
-- Maktab endpointi `/schools/:schoolId/...` ko‘rinishida, `@UseGuards(SessionGuard, SchoolMemberGuard)` bilan. Rol `@CurrentMembership()` dan olinadi.
+- Maktab endpointi `/schools/:schoolId/...` ko‘rinishida, `@UseGuards(SessionGuard, SchoolMemberGuard)` bilan. Rol va huquqlar `@CurrentMembership()` dan olinadi (`access.can`, `access.classes`, `access.students`).
 - Klient yuborgan `schoolId` ga ishonma, har so‘rovda a’zolikni serverda tekshir. **[Taklif]**
 - `Lesson`, `AttendanceRecord`, `Submission` kabi modellarda `schoolId` yo‘q. Maktabni bog‘lanish orqali aniqla va filtrla.
 - Parent faqat tasdiqlangan `GuardianLink` dagi farzandini, Student faqat o‘zini ko‘radi.
@@ -170,7 +170,7 @@ Code/frontend/src/
 - To‘rt hudud, har biri o‘z layoutida: **Public** (katalog, profil, taqvim), **Personal** (profil, rol so‘rovi, arizalar), **Platform** (boshqaruv), **School** (tanlangan maktab va rol kabineti).
 - `/design` (faqat dev) umumiy komponentlar va holatlarini ko‘rsatadi. Yangi umumiy komponentni shu yerga ham qo‘sh.
 - Diagrammalar `components/charts/` da qo‘lda chizilgan (kutubxonasiz): `ChartCard` ichida `LineChart`, `ColumnChart`, `DonutChart`, `BarList`. Ranglar faqat `--chart-1…5`, har guruhning rangi o‘zgarmas.
-- Bo‘limni rollarga cheklash: `navigation.js` da `roles`, backendda `@AllowRoles(...)`.
+- Bo‘limni cheklash rol nomi bilan emas, huquq bilan: `navigation.js` da `permission`, backendda `@Allow(...)`. Yangi huquq `people/permissions.ts`, `lib/roles.js` va `features/schools/texts.js` ga qo‘shiladi, sinflar doirasi `membership.access` orqali tekshiriladi.
 - Foydalanuvchi amalini bajargan har yangi endpoint `ActivityService.record(...)` ni chaqiradi, amal nomi `features/activity/texts.js` ga uch tilda qo‘shiladi. "Maktabda" chirog‘i — `Presence`.
 - Modul qurilganda `routes.jsx` dagi `PendingPage` haqiqiy sahifaga almashtiriladi. Yangi sahifani `e2e/foundation.spec.js` dagi `PAGES` ga qo‘sh.
 - `components/` biznes mantiqni bilmaydi. Feature boshqa feature’ning ichki fayllarini import qilmaydi.

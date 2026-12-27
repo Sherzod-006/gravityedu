@@ -7,41 +7,43 @@ import { SelectField, TextField } from '../../../components/Field.jsx'
 import { Spinner } from '../../../components/Spinner.jsx'
 import { useToast } from '../../../components/toast-context.js'
 import { useTexts } from '../../../lib/texts.js'
-import { useAssignRole, usePerson } from '../api.js'
+import { useAssignRole, usePerson, useSchoolRoles } from '../api.js'
 import { useSchoolsTexts } from '../texts.js'
 import styles from './AssignRoleForm.module.css'
 import { PersonLine } from './PersonLine.jsx'
 import { RoleBadges } from './RoleBadges.jsx'
 
-// Administrator rolini platforma beradi, ota-ona esa farzandi orqali qo‘shiladi.
-const STAFF_ROLES = ['TEACHER', 'ACADEMIC_MANAGER', 'DIRECTOR', 'ACCOUNTANT', 'ADMISSION_OFFICER']
-
 const digits = (value) => value.replace(/\s/g, '')
 
-/** ID kiritilishi bilan egasi ko‘rsatiladi: rol boshqa odamga berilib qolmasin. */
-export function AssignRoleForm({ schoolId, group, onDone, onCancel }) {
-  const { roles } = useTexts()
+/** ID kiritilishi bilan egasi ko‘rsatiladi: rol boshqa odamga berilib qolmasin. `roleId` — oldindan tanlangan rol. */
+export function AssignRoleForm({ schoolId, group, roleId = '', onDone, onCancel }) {
+  const { roles: names } = useTexts()
+  const isStaff = group === 'staff'
   const t = useSchoolsTexts().members
   const toast = useToast()
   const assign = useAssignRole(schoolId)
+  const roles = useSchoolRoles(schoolId, isStaff)
   const schema = useMemo(
     () =>
       z.object({
         publicId: z.string().transform(digits).pipe(z.string().regex(/^\d{8}$/, t.idInvalid)),
-        roleCode: z.string().min(1, t.roleRequired),
+        roleId: isStaff ? z.string().min(1, t.roleRequired) : z.string(),
       }),
-    [t],
+    [t, isStaff],
   )
   const { register, handleSubmit, control, setError, setFocus, formState } = useForm({
     resolver: zodResolver(schema),
-    defaultValues: { publicId: '', roleCode: group === 'students' ? 'STUDENT' : '' },
+    defaultValues: { publicId: '', roleId },
   })
   const { errors, isSubmitting } = formState
   const typed = digits(useWatch({ control, name: 'publicId' }))
   const person = usePerson(schoolId, /^\d{8}$/.test(typed) ? typed : null)
-  const held = person.data?.roles.map(({ roleCode }) => roleCode) ?? []
+  const held = person.data?.roles ?? []
+  const options = (roles.data?.items ?? [])
+    .filter((role) => role.assignable && role.code !== 'STUDENT' && !held.some((item) => item.roleId === role.id))
+    .map(({ id, code, name }) => ({ value: id, label: name ?? names[code] }))
 
-  const submit = async (values) => {
+  const submit = async ({ publicId, roleId: chosen }) => {
     // Egasi hali ko‘rinmagan ID ga rol berilmaydi.
     if (!person.data) {
       setFocus('publicId')
@@ -49,7 +51,7 @@ export function AssignRoleForm({ schoolId, group, onDone, onCancel }) {
       return
     }
     try {
-      const { fullName } = await assign.mutateAsync(values)
+      const { fullName } = await assign.mutateAsync(isStaff ? { publicId, roleId: chosen } : { publicId, roleCode: 'STUDENT' })
       toast({ type: 'success', message: t.assigned(fullName) })
     } catch ({ message }) {
       setError('publicId', { message }, { shouldFocus: true })
@@ -74,22 +76,20 @@ export function AssignRoleForm({ schoolId, group, onDone, onCancel }) {
         {person.data && (
           <div className={styles.found}>
             <PersonLine person={person.data}>
-              {held.length > 0 ? <RoleBadges roles={held} /> : <span>{t.noRoles}</span>}
+              {held.length > 0 ? <RoleBadges roles={held.map(({ name, roleCode }) => name ?? roleCode)} /> : <span>{t.noRoles}</span>}
             </PersonLine>
           </div>
         )}
       </div>
-      {group === 'staff' && (
+      {isStaff && (roles.data || roles.error) && (
         <SelectField
-          {...register('roleCode')}
+          {...register('roleId')}
           label={t.role}
-          error={errors.roleCode?.message}
-          options={STAFF_ROLES.filter((role) => !held.includes(role)).map((role) => ({
-            value: role,
-            label: roles[role],
-          }))}
+          error={errors.roleId?.message ?? roles.error?.message}
+          options={options}
         />
       )}
+      {isStaff && roles.isPending && <Spinner />}
       <div className={styles.actions}>
         <Button onClick={onCancel}>{t.cancel}</Button>
         <Button type="submit" variant="primary" loading={isSubmitting}>

@@ -36,6 +36,9 @@ const ICONS = {
   CLASS_DELETED: 'remove',
   STUDENT_ENROLLED: 'students',
   STUDENT_WITHDRAWN: 'close',
+  ROLE_CREATED: 'shield',
+  ROLE_CHANGED: 'edit',
+  ROLE_DELETED: 'remove',
 }
 
 /** Amal paytida qayerda edi. Turniketdan aniqlanadi, kartasi yo‘q odamda noma’lum. */
@@ -111,7 +114,7 @@ export function MyActivity() {
   )
 }
 
-/** Administrator va direktor uchun, a’zoning profilida. */
+/** Rahbar uchun, a’zoning profilida. Ochiqligini server aytadi (`canSeeActivity`). */
 export function MemberActivity() {
   const t = useActivityTexts()
   const { schoolId, publicId } = useParams()

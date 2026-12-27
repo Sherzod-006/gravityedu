@@ -9,6 +9,7 @@ import {
 } from '../../common/pagination/pagination.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { effective } from '../people/memberships.service.js';
+import type { Access } from '../people/permissions.js';
 import { memberPhotoUrl } from '../people/photos.service.js';
 import { AcademicYearsService } from './academic-years.service.js';
 import type { CandidatesQueryDto } from './class-groups.dto.js';
@@ -32,6 +33,17 @@ export interface Candidate {
 }
 
 const photo = { select: { updatedAt: true } } as const;
+
+type ClassRow = Prisma.ClassGroupGetPayload<{ include: { gradeLevel: true } }>;
+
+/** Rasm manzili faqat ocha oladigan odamga beriladi (members.controller.ts, photo). */
+const canSeePhoto = (access: Access, group?: ClassRow) =>
+  access.canAll('STUDENTS_VIEW') ||
+  (group !== undefined &&
+    access.coversClass('STUDENTS_VIEW', {
+      id: group.id,
+      grade: group.gradeLevel.number,
+    }));
 
 const studentOf = (schoolId: string): Prisma.PersonWhereInput => ({
   memberships: { some: { schoolId, roleCode: 'STUDENT', ...effective() } },
@@ -76,10 +88,14 @@ export class EnrollmentsService {
     });
   }
 
-  /** Qidiruvsiz faqat sinfi yo‘qlar, qidiruvda boshqa sinfdagilar ham: ularni ko‘chirish mumkin. */
+  /**
+   * Qidiruvsiz faqat sinfi yo‘qlar, qidiruvda boshqa sinfdagilar ham: ularni ko‘chirish mumkin.
+   * Birovning doirasidagi sinfdan ko‘chirib bo‘lmaydi, shuning uchun u yerdagilar ko‘rinmaydi.
+   */
   async candidates(
     schoolId: string,
     classGroupId: string,
+    access: Access,
     { search, limit, cursor }: CandidatesQueryDto,
   ): Promise<Page<Candidate>> {
     const { id: academicYearId } = await this.years.current();
@@ -89,7 +105,15 @@ export class EnrollmentsService {
         ...studentOf(schoolId),
         ...(search
           ? {
-              enrollments: { none: { ...active, classGroupId } },
+              enrollments: {
+                none: {
+                  ...active,
+                  OR: [
+                    { classGroupId },
+                    { classGroup: access.classesOutside('CLASSES_MANAGE') },
+                  ],
+                },
+              },
               OR: [
                 { fullName: { contains: search, mode: 'insensitive' } },
                 // ID ekranda ikkiga bo‘lib ko‘rsatiladi: "4827 1935".
@@ -117,7 +141,9 @@ export class EnrollmentsService {
         id: person.id,
         publicId: person.publicId,
         fullName: person.fullName,
-        photoUrl: memberPhotoUrl(schoolId, person.publicId, person.photo),
+        photoUrl: canSeePhoto(access, current?.classGroup)
+          ? memberPhotoUrl(schoolId, person.publicId, person.photo)
+          : null,
         className: current
           ? classLabel({
               grade: current.classGroup.gradeLevel.number,
@@ -136,6 +162,7 @@ export class EnrollmentsService {
     schoolId: string,
     classGroupId: string,
     studentIds: string[],
+    access: Access,
     overCapacity = false,
   ): Promise<string[]> {
     await this.groups.find(schoolId, classGroupId);
@@ -166,6 +193,22 @@ export class EnrollmentsService {
           HttpStatus.CONFLICT,
           'CLASS_FULL',
           'Sinfda buncha bo‘sh o‘rin yo‘q.',
+        );
+      }
+      const foreign = await tx.studentEnrollment.count({
+        where: {
+          studentId: { in: added },
+          schoolId,
+          academicYearId,
+          status: 'ACTIVE',
+          classGroup: access.classesOutside('CLASSES_MANAGE'),
+        },
+      });
+      if (foreign > 0) {
+        throw new AppException(
+          HttpStatus.FORBIDDEN,
+          'STUDENT_OUT_OF_SCOPE',
+          'Tanlanganlar orasida boshqa rahbar sinfidagi o‘quvchi bor.',
         );
       }
       const day = today();

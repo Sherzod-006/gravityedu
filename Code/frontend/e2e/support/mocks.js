@@ -18,7 +18,50 @@ export const NEW_USER = {
   ...USER,
   ...Object.fromEntries(Object.keys(DETAILS).map((field) => [field, null])),
 }
-export const SCHOOL = { school: { id: 'demo', name: '12-M' }, roles: ['TEACHER', 'DIRECTOR'] }
+const VIEWER = ['CLASSES_VIEW', 'GUARDIANS_VIEW']
+const ALL = ['STAFF_VIEW', 'STAFF_ASSIGN', 'STUDENTS_VIEW', 'STUDENTS_ADD', 'CLASSES_VIEW', 'CLASSES_MANAGE', 'GUARDIANS_VIEW', 'GUARDIANS_MANAGE', 'STATISTICS_VIEW', 'ACTIVITY_VIEW', 'GATE_OPEN', 'ROLES_MANAGE']
+const DIRECTOR = ['STAFF_VIEW', 'STUDENTS_VIEW', 'CLASSES_VIEW', 'CLASSES_MANAGE', 'GUARDIANS_VIEW', 'STATISTICS_VIEW', 'ACTIVITY_VIEW']
+/** Serverdagi standart huquqlar (backend people/roles.ts). */
+const PERMISSIONS_OF = {
+  SCHOOL_ADMIN: ALL,
+  DIRECTOR,
+  ACADEMIC_MANAGER: ['CLASSES_VIEW', 'CLASSES_MANAGE', 'GUARDIANS_VIEW'],
+  TEACHER: VIEWER,
+}
+const schoolAs = (...roles) => ({
+  school: { id: 'demo', name: '12-M' },
+  roles,
+  permissions: ALL.filter((permission) => roles.some((role) => PERMISSIONS_OF[role]?.includes(permission))),
+})
+export const SCHOOL = schoolAs('TEACHER', 'DIRECTOR')
+/** Kabinetga shu rollar bilan kirish. */
+export const enterAs = (page, ...roles) =>
+  page.route('**/api/schools/*/workspace', (route) => route.fulfill({ json: schoolAs(...roles) }))
+
+const role = (id, extra = {}) => ({
+  id,
+  code: id,
+  name: null,
+  superiorIds: ['DIRECTOR'],
+  gradeFrom: null,
+  gradeTo: null,
+  permissions: VIEWER,
+  memberCount: 1,
+  editable: true,
+  assignable: true,
+  ...extra,
+})
+export const ROLES = [
+  role('SCHOOL_ADMIN', { superiorIds: [], permissions: ALL, editable: false, assignable: false }),
+  role('DIRECTOR', { superiorIds: ['SCHOOL_ADMIN'], permissions: DIRECTOR }),
+  role('PRIMARY_HEAD', { gradeFrom: 1, gradeTo: 4, memberCount: 0 }),
+  role('SENIOR_HEAD', { gradeFrom: 5, gradeTo: 11 }),
+  role('TEACHER', { superiorIds: ['PRIMARY_HEAD', 'SENIOR_HEAD'], memberCount: 14 }),
+  role('HOMEROOM_TEACHER', { superiorIds: ['PRIMARY_HEAD', 'SENIOR_HEAD'], memberCount: 0, assignable: false }),
+  role('STUDENT', { superiorIds: [], permissions: [], memberCount: 128, editable: false }),
+  role('PARENT', { superiorIds: [], permissions: [], memberCount: 90, editable: false, assignable: false }),
+  role('r1', { code: 'CUSTOM', name: 'Psixolog', memberCount: 0 }),
+]
 
 export const DEVICES = [
   { id: 'd1', createdAt: '2026-12-27T09:30:00.000Z', current: true },
@@ -33,8 +76,8 @@ export const MEMBER = {
   photoUrl: null,
   present: true,
   roles: [
-    { id: 'm1', roleCode: 'DIRECTOR', startsOn: '2025-09-01' },
-    { id: 'm2', roleCode: 'TEACHER', startsOn: '2024-09-02' },
+    { id: 'm1', roleId: 'DIRECTOR', roleCode: 'DIRECTOR', name: null, startsOn: '2025-09-01', canEnd: false },
+    { id: 'm2', roleId: 'TEACHER', roleCode: 'TEACHER', name: null, startsOn: '2024-09-02', canEnd: false },
   ],
 }
 
@@ -137,12 +180,15 @@ export const SCHOOL_LINKS = [
   { ...SCHOOL_LINK, id: 's3', status: 'ACTIVE', addedByStudent: true },
 ]
 
+export const GRADES = Array.from({ length: 11 }, (_, i) => i + 1)
 export const CLASS_GROUP = {
   id: 'c1',
   grade: 7,
   name: 'A',
   capacity: 30,
   studentCount: 2,
+  canManage: true,
+  canOpenStudents: true,
   homeroom: { membershipId: 'm2', publicId: '22223333', fullName: 'Botir Karimov' },
 }
 export const CLASS_GROUPS = [
@@ -193,14 +239,15 @@ export async function mockCabinet(page) {
     route.fulfill({ json: { items: ACTIVITY, nextCursor: null } }),
   )
   await page.route(/\/api\/schools\/[^/]+\/members\/\d+$/, (route) =>
-    route.fulfill({ json: { ...MEMBER, presence: { present: true, changedAt: null } } }),
+    route.fulfill({ json: { ...MEMBER, presence: { present: true, changedAt: null }, canSeeActivity: true } }),
   )
   await page.route('**/api/schools/*/class-groups', (route) =>
-    route.fulfill({ json: { academicYear: '2026/2027', unassignedCount: 5, items: CLASS_GROUPS, nextCursor: null } }),
+    route.fulfill({ json: { academicYear: '2026/2027', unassignedCount: 5, manageableGrades: GRADES, items: CLASS_GROUPS, nextCursor: null } }),
   )
   await page.route('**/api/schools/*/class-groups/c1', (route) =>
-    route.fulfill({ json: { ...CLASS_GROUP, students: CLASS_STUDENTS } }),
+    route.fulfill({ json: { ...CLASS_GROUP, manageableGrades: GRADES, students: CLASS_STUDENTS } }),
   )
+  await page.route('**/api/schools/*/roles', (route) => route.fulfill({ json: { items: ROLES, nextCursor: null } }))
   await page.route('**/api/schools/*/presence', (route) => route.fulfill({ json: PRESENT }))
   await page.route('**/api/schools/*/members?*', (route) =>
     route.fulfill({ json: { items: [MEMBER], nextCursor: null } }),

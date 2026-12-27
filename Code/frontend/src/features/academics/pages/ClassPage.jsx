@@ -11,7 +11,6 @@ import { Table } from '../../../components/Table.jsx'
 import { useToast } from '../../../components/toast-context.js'
 import { formatDate } from '../../../lib/format.js'
 import { useLanguage } from '../../../lib/i18n.js'
-import { hasRole, LEADER_ROLES, MANAGER_ROLES } from '../../../lib/roles.js'
 import { useTexts } from '../../../lib/texts.js'
 import { useClassGroup, useDeleteClass, useWithdraw } from '../api.js'
 import { AddStudents } from '../components/AddStudents.jsx'
@@ -29,9 +28,7 @@ export function ClassPage({ PersonLine }) {
   const toast = useToast()
   const navigate = useNavigate()
   const { schoolId, classId } = useParams()
-  const { roles } = useOutletContext()
-  const canManage = hasRole(roles, LEADER_ROLES)
-  const canOpenPeople = hasRole(roles, MANAGER_ROLES)
+  const { permissions } = useOutletContext()
   const { data: group, error, refetch } = useClassGroup(schoolId, classId)
   const remove = useDeleteClass(schoolId, classId)
   const withdraw = useWithdraw(schoolId, classId)
@@ -66,7 +63,8 @@ export function ClassPage({ PersonLine }) {
   }
 
   const label = classLabel(group)
-  const personLink = ({ publicId }) => (canOpenPeople ? `/school/${schoolId}/people/${publicId}` : undefined)
+  const { canManage } = group
+  const personLink = ({ publicId }, allowed) => (allowed ? `/school/${schoolId}/people/${publicId}` : undefined)
   const add = canManage && (
     <Button variant="primary" onClick={() => setOpen('add')}>
       <Icon name="add" />
@@ -118,7 +116,7 @@ export function ClassPage({ PersonLine }) {
           {group.homeroom ? (
             <>
               <p className={styles.muted}>{t.homeroom}</p>
-              <PersonLine person={group.homeroom} to={personLink(group.homeroom)} />
+              <PersonLine person={group.homeroom} to={personLink(group.homeroom, permissions.includes('STAFF_VIEW'))} />
             </>
           ) : (
             <Status tone="warning">{t.noHomeroom}</Status>
@@ -135,7 +133,7 @@ export function ClassPage({ PersonLine }) {
             {
               key: 'student',
               header: t.students.student,
-              render: (student) => <PersonLine person={student} to={personLink(student)} />,
+              render: (student) => <PersonLine person={student} to={personLink(student, group.canOpenStudents)} />,
             },
             { key: 'since', header: t.students.since, render: ({ startsOn }) => formatDate(startsOn, language) },
             ...(canManage
@@ -161,6 +159,7 @@ export function ClassPage({ PersonLine }) {
           <ClassForm
             schoolId={schoolId}
             group={group}
+            grades={group.manageableGrades}
             onCancel={close}
             onDone={() => {
               close()

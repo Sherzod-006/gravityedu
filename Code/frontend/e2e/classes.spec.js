@@ -1,12 +1,10 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
-import { CLASS_GROUP, CLASS_STUDENTS, mockCabinet, SCHOOL } from './support/mocks.js'
+import { CLASS_GROUP, CLASS_GROUPS, CLASS_STUDENTS, enterAs, GRADES, mockCabinet } from './support/mocks.js'
 
 // Bu testlar backendsiz ishlaydi.
 test.beforeEach(({ page }) => mockCabinet(page))
 
-const enterAs = (page, ...roles) =>
-  page.route('**/api/schools/*/workspace', (route) => route.fulfill({ json: { ...SCHOOL, roles } }))
 const noViolations = async (page) => {
   const { violations } = await new AxeBuilder({ page }).analyze()
   expect(violations.map(({ id }) => id)).toEqual([])
@@ -23,7 +21,7 @@ test('mudir sinf ochadi, xato maydon yonida chiqadi', async ({ page }) => {
   )
   await page.route('**/api/schools/*/class-groups', (route) => {
     if (route.request().method() === 'GET') {
-      return route.fulfill({ json: { academicYear: '2026/2027', unassignedCount: 0, items: [], nextCursor: null } })
+      return route.fulfill({ json: { academicYear: '2026/2027', unassignedCount: 0, manageableGrades: [5, 6, 7], items: [], nextCursor: null } })
     }
     sent.push(route.request().postDataJSON())
     return sent.length === 1
@@ -62,7 +60,7 @@ test('o‘quvchilar birdan qo‘shiladi, sig‘im to‘lsa tasdiq so‘raladi', 
   let students = []
   const sent = []
   const group = () => ({ ...CLASS_GROUP, capacity: 1, studentCount: students.length })
-  await page.route('**/api/schools/*/class-groups/c1', (route) => route.fulfill({ json: { ...group(), students } }))
+  await page.route('**/api/schools/*/class-groups/c1', (route) => route.fulfill({ json: { ...group(), manageableGrades: GRADES, students } }))
   await page.route('**/api/schools/*/class-groups/c1/candidates?*', (route) => {
     const search = new URL(route.request().url()).searchParams.get('search')
     const items = search
@@ -117,7 +115,7 @@ test('sinf tahrirlanadi, bo‘shi o‘chiriladi', async ({ page }) => {
   await page.route('**/api/schools/*/class-groups/c1', (route) => {
     const method = route.request().method()
     if (method === 'PUT') sent = route.request().postDataJSON()
-    return route.fulfill({ json: method === 'DELETE' ? { id: 'c1' } : { ...CLASS_GROUP, studentCount: 0, students: [] } })
+    return route.fulfill({ json: method === 'DELETE' ? { id: 'c1' } : { ...CLASS_GROUP, studentCount: 0, manageableGrades: GRADES, students: [] } })
   })
   await page.goto('/school/demo/class-groups')
   await page.getByRole('link', { name: '7-A' }).click()
@@ -137,6 +135,21 @@ test('sinf tahrirlanadi, bo‘shi o‘chiriladi', async ({ page }) => {
 
 test('o‘qituvchi sinfni ko‘radi, lekin o‘zgartirmaydi, o‘quvchiga bo‘lim chiqmaydi', async ({ page }) => {
   await enterAs(page, 'TEACHER')
+  const viewed = { canManage: false, canOpenStudents: false }
+  await page.route('**/api/schools/*/class-groups', (route) =>
+    route.fulfill({
+      json: {
+        academicYear: '2026/2027',
+        unassignedCount: 5,
+        manageableGrades: [],
+        items: CLASS_GROUPS.map((group) => ({ ...group, ...viewed })),
+        nextCursor: null,
+      },
+    }),
+  )
+  await page.route('**/api/schools/*/class-groups/c1', (route) =>
+    route.fulfill({ json: { ...CLASS_GROUP, ...viewed, manageableGrades: [], students: CLASS_STUDENTS } }),
+  )
   await page.goto('/school/demo/class-groups')
   await expect(page.getByRole('link', { name: '10-A' })).toBeVisible()
   await expect(page.getByText('Sig‘imdan 1 ta ortiq')).toBeVisible()

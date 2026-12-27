@@ -86,7 +86,7 @@ test('maktab kabineti avval kirishni so‘raydi, keyin shu sahifani ochadi', asy
   await main.getByLabel('Parol', { exact: true }).fill('sinov-parol')
   await main.getByRole('button', { name: 'Hisobga kirish' }).click()
   await expect(page.locator('h1')).toHaveText('O‘quvchilar')
-  await expect(page.getByRole('banner')).toContainText('O‘qituvchi, Direktor')
+  await expect(page.getByRole('banner')).toContainText('Fan o‘qituvchisi, Direktor')
   await expect(main).toBeFocused()
 
   await page.getByRole('button', { name: 'Chiqish' }).click()

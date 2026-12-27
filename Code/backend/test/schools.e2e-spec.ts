@@ -6,6 +6,8 @@ import type { MembershipStatus } from '../generated/prisma/client.js';
 import { AppModule } from '../src/app.module.js';
 import { today } from '../src/common/calendar.js';
 import { MembershipsService } from '../src/modules/people/memberships.service.js';
+import type { SystemRoleCode } from '../src/modules/people/roles.js';
+import { SchoolRolesService } from '../src/modules/people/school-roles.service.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
 import { cleanDatabase } from './support/clean-database.js';
 
@@ -56,20 +58,23 @@ describe('Maktab kabineti (e2e)', () => {
 
   const get = (path: string, as = cookie) =>
     request(app.getHttpServer()).get(path).set('Cookie', as);
-  const join = (
-    data: {
-      schoolId?: string;
-      roleCode?: string;
-      startsOn?: Date;
-      endsOn?: Date | null;
-      status?: MembershipStatus;
-    } = {},
-  ) =>
+  const join = async ({
+    schoolId: school = schoolId,
+    roleCode = 'TEACHER',
+    ...data
+  }: {
+    schoolId?: string;
+    roleCode?: SystemRoleCode;
+    startsOn?: Date;
+    endsOn?: Date | null;
+    status?: MembershipStatus;
+  } = {}) =>
     prisma.schoolMembership.create({
       data: {
         personId,
-        schoolId,
-        roleCode: 'TEACHER',
+        schoolId: school,
+        roleId: await app.get(SchoolRolesService).idOf(school, roleCode),
+        roleCode,
         startsOn: day(0),
         status: 'ACTIVE',
         ...data,
@@ -91,6 +96,15 @@ describe('Maktab kabineti (e2e)', () => {
     expect(body).toEqual({
       school: { id: schoolId, name: 'B maktab' },
       roles: ['TEACHER', 'DIRECTOR'],
+      permissions: [
+        'STAFF_VIEW',
+        'STUDENTS_VIEW',
+        'CLASSES_VIEW',
+        'CLASSES_MANAGE',
+        'GUARDIANS_VIEW',
+        'STATISTICS_VIEW',
+        'ACTIVITY_VIEW',
+      ],
     });
   });
 
@@ -128,8 +142,16 @@ describe('Maktab kabineti (e2e)', () => {
     const { body } = await get('/me/schools').expect(200);
     expect(body).toEqual({
       items: [
-        { school: { id: other, name: 'A maktab' }, roles: ['PARENT'] },
-        { school: { id: schoolId, name: 'B maktab' }, roles: ['TEACHER'] },
+        {
+          school: { id: other, name: 'A maktab' },
+          roles: ['PARENT'],
+          permissions: [],
+        },
+        {
+          school: { id: schoolId, name: 'B maktab' },
+          roles: ['TEACHER'],
+          permissions: ['CLASSES_VIEW', 'GUARDIANS_VIEW'],
+        },
       ],
       nextCursor: null,
     });

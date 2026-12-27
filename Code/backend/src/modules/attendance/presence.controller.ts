@@ -10,10 +10,7 @@ import {
 } from '@nestjs/common';
 import type { UserDto } from '../auth/auth.dto.js';
 import { CurrentUser, SessionGuard } from '../auth/session.guard.js';
-import {
-  AllowRoles,
-  SchoolMemberGuard,
-} from '../schools/school-member.guard.js';
+import { Allow, SchoolMemberGuard } from '../schools/school-member.guard.js';
 import { PassageDto } from './presence.dto.js';
 import {
   type Passage,
@@ -42,10 +39,10 @@ export class MyPresenceController {
 export class PresenceController {
   constructor(private readonly presence: PresenceService) {}
 
-  /** Turniket ekrani: hozircha uni maktab administratori ochadi. */
+  /** Turniket ekrani: uni turniket huquqi bor xodim ochadi (standartda administrator). */
   @Post('gate-passages')
   @HttpCode(200)
-  @AllowRoles('SCHOOL_ADMIN')
+  @Allow('GATE_OPEN')
   pass(
     @Param('schoolId') schoolId: string,
     @Body() { code }: PassageDto,
@@ -55,7 +52,7 @@ export class PresenceController {
 
   @Get('presence')
   @Header('Cache-Control', 'no-store')
-  @AllowRoles('SCHOOL_ADMIN', 'DIRECTOR')
+  @Allow('STATISTICS_VIEW')
   counts(@Param('schoolId') schoolId: string): Promise<PresentCounts> {
     return this.presence.counts(schoolId);
   }

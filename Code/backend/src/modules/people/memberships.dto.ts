@@ -3,11 +3,12 @@ import {
   IsIn,
   IsOptional,
   IsString,
+  IsUUID,
   Matches,
   MaxLength,
+  ValidateIf,
 } from 'class-validator';
 import { ListQueryDto } from '../../common/pagination/pagination.js';
-import { ASSIGNABLE_ROLES, type RoleCode } from './roles.js';
 
 const trim = ({ value }: { value: unknown }) =>
   typeof value === 'string' ? value.trim() : value;
@@ -27,6 +28,13 @@ export class AssignRoleDto {
   @Matches(/^\d{8}$/, { message: 'ID 8 ta raqamdan iborat.' })
   publicId: string;
 
-  @IsIn(ASSIGNABLE_ROLES, { message: 'Rolni ro‘yxatdan tanlang.' })
-  roleCode: RoleCode;
+  /** Maktab rolining yozuvi (`GET /schools/:id/roles`). */
+  @ValidateIf(({ roleCode }) => roleCode === undefined)
+  @IsUUID(undefined, { message: 'Rolni ro‘yxatdan tanlang.' })
+  roleId: string;
+
+  /** O‘quvchi qo‘shadigan odamga rollar ro‘yxati kerak emas: `roleId` o‘rniga shu yuboriladi. */
+  @IsOptional()
+  @IsIn(['STUDENT'], { message: 'Rolni ro‘yxatdan tanlang.' })
+  roleCode?: 'STUDENT';
 }

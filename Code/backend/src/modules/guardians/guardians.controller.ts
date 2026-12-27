@@ -26,10 +26,9 @@ import {
 } from '../auth/auth.dto.js';
 import { type ChildProfile, ChildrenService } from './children.service.js';
 import { CurrentUser, SessionGuard } from '../auth/session.guard.js';
-import type { SchoolRoles } from '../people/memberships.service.js';
-import { STAFF_ROLES } from '../people/roles.js';
+import type { SchoolAccess } from '../people/memberships.service.js';
 import {
-  AllowRoles,
+  Allow,
   CurrentMembership,
   SchoolMemberGuard,
 } from '../schools/school-member.guard.js';
@@ -316,10 +315,10 @@ export class MyGuardiansController {
   }
 }
 
-/** Maktab tomoni: xodimlar ko‘radi, bog‘lanishni administrator uzadi. */
+/** Maktab tomoni: ko‘rish va uzish alohida huquq, ikkalasi ham rolning sinflar doirasida. */
 @Controller('schools/:schoolId/guardian-links')
 @UseGuards(SessionGuard, SchoolMemberGuard)
-@AllowRoles('SCHOOL_ADMIN')
+@Allow('GUARDIANS_MANAGE')
 export class SchoolGuardiansController {
   constructor(
     private readonly links: GuardianLinksService,
@@ -328,26 +327,34 @@ export class SchoolGuardiansController {
 
   @Get()
   @Header('Cache-Control', 'no-store')
-  @AllowRoles(...STAFF_ROLES)
+  @Allow('GUARDIANS_VIEW')
   list(
     @CurrentUser() { personId }: UserDto,
-    @CurrentMembership() { school, roles }: SchoolRoles,
+    @CurrentMembership() { school, roleIds, access }: SchoolAccess,
     @Query() query: SchoolLinksQueryDto,
   ): Promise<Page<SchoolLink>> {
-    return this.links.listForSchool(school.id, { personId, roles }, query);
+    return this.links.listForSchool(
+      school.id,
+      { personId, roleIds, access },
+      query,
+    );
   }
 
   @Delete(':id')
   async end(
     @CurrentUser() user: UserDto,
-    @Param('schoolId') schoolId: string,
+    @CurrentMembership() { school, access }: SchoolAccess,
     @Param('id', ParseUUIDPipe) id: string,
   ): Promise<{ id: string; status: 'ENDED' }> {
-    const { link, ended } = await this.links.endForSchool(schoolId, id);
+    const { link, ended } = await this.links.endForSchool(
+      school.id,
+      id,
+      access,
+    );
     if (ended) {
       await this.activity.record(user.personId, 'GUARDIAN_ENDED', {
         subjectId: link.guardianId,
-        schoolId,
+        schoolId: school.id,
       });
     }
     return { id, status: 'ENDED' };

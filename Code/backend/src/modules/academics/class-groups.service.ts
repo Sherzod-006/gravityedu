@@ -3,6 +3,7 @@ import { Prisma } from '../../../generated/prisma/client.js';
 import { AppException } from '../../common/errors/app.exception.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { effective } from '../people/memberships.service.js';
+import type { Access, Permission } from '../people/permissions.js';
 import { AcademicYearsService } from './academic-years.service.js';
 import type { ClassGroupDto } from './class-groups.dto.js';
 
@@ -20,6 +21,29 @@ export interface ClassGroupSummary {
   studentCount: number;
   homeroom: (PersonRef & { membershipId: string }) | null;
 }
+
+/** So‘ragan odam nima qila olishi bilan. Tugmalar shunga qarab ko‘rinadi, himoya baribir serverda. */
+export type ClassGroupView = ClassGroupSummary & {
+  canManage: boolean;
+  /** O‘quvchining profili va rasmi ochiqmi. */
+  canOpenStudents: boolean;
+};
+
+export const toView = (
+  group: ClassGroupSummary,
+  access: Access,
+): ClassGroupView => ({
+  ...group,
+  canManage: access.coversClass('CLASSES_MANAGE', group),
+  canOpenStudents: access.coversClass('STUDENTS_VIEW', group),
+});
+
+const outOfScope = () =>
+  new AppException(
+    HttpStatus.FORBIDDEN,
+    'GRADE_OUT_OF_SCOPE',
+    'Bu sinf sizga biriktirilgan sinflar doirasida emas.',
+  );
 
 export interface Teacher extends PersonRef {
   membershipId: string;
@@ -64,14 +88,37 @@ export class ClassGroupsService {
     private readonly years: AcademicYearsService,
   ) {}
 
-  async list(schoolId: string): Promise<ClassGroupSummary[]> {
+  async list(schoolId: string, access: Access): Promise<ClassGroupView[]> {
     const { id: academicYearId } = await this.years.current();
     const groups = await this.prisma.classGroup.findMany({
-      where: { schoolId, academicYearId },
+      where: {
+        schoolId,
+        academicYearId,
+        AND: access.classes('CLASSES_VIEW'),
+      },
       include: include(),
       orderBy: [{ gradeLevel: { number: 'asc' } }, { name: 'asc' }],
     });
-    return this.summarize(groups);
+    return (await this.summarize(groups)).map((group) => toView(group, access));
+  }
+
+  /** Ruxsat doirasidagi sinf. Ko‘rinmaydigan sinf topilmagan hisoblanadi. */
+  async open(
+    schoolId: string,
+    id: string,
+    access: Access,
+    permission: Permission = 'CLASSES_VIEW',
+  ): Promise<ClassGroupView> {
+    const group = await this.find(schoolId, id);
+    if (!access.coversClass('CLASSES_VIEW', group))
+      throw new NotFoundException();
+    if (!access.coversClass(permission, group)) throw outOfScope();
+    return toView(group, access);
+  }
+
+  /** Shu darajada sinf ochish yoki sinfni unga o‘tkazish mumkinmi. */
+  assertGrade(grade: number, access: Access): void {
+    if (!access.grades('CLASSES_MANAGE').includes(grade)) throw outOfScope();
   }
 
   async find(schoolId: string, id: string): Promise<ClassGroupSummary> {

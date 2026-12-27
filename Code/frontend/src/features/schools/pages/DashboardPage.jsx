@@ -1,7 +1,7 @@
 import { useOutletContext } from 'react-router'
 import { PageHeader } from '../../../components/PageHeader.jsx'
 import { StateView } from '../../../components/StateView.jsx'
-import { CARD_ROLES, hasRole, MANAGER_ROLES } from '../../../lib/roles.js'
+import { holdsCard } from '../../../lib/roles.js'
 import { RoleBadges } from '../components/RoleBadges.jsx'
 import { useSchoolsTexts } from '../texts.js'
 
@@ -13,22 +13,22 @@ function greeting(t, hour) {
 
 /**
  * Bo‘limlar yon menyuda, bu yerda faqat rolga kerakli qism.
- * `statistics` administrator va direktorga, `Card` turniketdan o‘tadigan rollarga ko‘rinadi.
+ * `statistics` shunga huquqi borga, `Card` turniketdan o‘tadigan rollarga ko‘rinadi.
  */
 export function DashboardPage({ statistics, Card }) {
   const t = useSchoolsTexts()
-  const { user, roles } = useOutletContext()
-  const holdsCard = hasRole(roles, CARD_ROLES)
-  const manages = hasRole(roles, MANAGER_ROLES)
+  const { user, roles, permissions } = useOutletContext()
+  const card = holdsCard(roles)
+  const manages = permissions.includes('STATISTICS_VIEW')
   return (
     <>
       <PageHeader
         title={greeting(t, new Date().getHours())(user.fullName)}
         description={<RoleBadges roles={roles} />}
       />
-      {holdsCard && <Card user={user} />}
+      {card && <Card user={user} />}
       {manages && statistics}
-      {!holdsCard && !manages && (
+      {!card && !manages && (
         <StateView type="empty" title={t.emptyDashboard} description={t.emptyDashboardHint} />
       )}
     </>

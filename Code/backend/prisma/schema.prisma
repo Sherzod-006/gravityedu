@@ -96,6 +96,46 @@ model School {
   hosted      ActivityEvent[]     @relation("place")
   classGroups ClassGroup[]
   enrollments StudentEnrollment[]
+  roles       SchoolRole[]
+}
+
+/// Maktabdagi rol: daraxtdagi o'rni, doirasi va huquqlari. Tizim rollari har maktabda bor (people/roles.ts),
+/// qolganini maktab qo'shadi (code = CUSTOM). O'chirilgan rol tarix uchun qoladi (archivedAt).
+/// Nom yagonaligi va doira shartlari migratsiyada SQL bilan yozilgan.
+model SchoolRole {
+  id           String               @id @default(uuid()) @db.Uuid
+  createdAt    DateTime             @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime             @updatedAt @db.Timestamptz(3)
+  schoolId     String               @db.Uuid
+  school       School               @relation(fields: [schoolId], references: [id], onDelete: Restrict)
+  code         String
+  /// Faqat maktab qo'shgan rolda. Tizim rolining nomi interfeysda tarjima qilinadi.
+  name         String?
+  /// Sinflar doirasi. Ikkalasi bo'sh - butun maktab.
+  gradeFrom    Int?
+  gradeTo      Int?
+  permissions  String[]
+  archivedAt   DateTime?            @db.Timestamptz(3)
+  superiors    SchoolRoleSuperior[] @relation("role")
+  subordinates SchoolRoleSuperior[] @relation("superior")
+  memberships  SchoolMembership[]
+
+  @@unique([id, schoolId, code])
+  @@index([schoolId])
+}
+
+/// Rol kimga bo'ysunadi. Bitta rol bir nechta rahbarga bo'ysunishi mumkin, halqa bo'lmaydi (school-roles.service.ts).
+model SchoolRoleSuperior {
+  id         String     @id @default(uuid()) @db.Uuid
+  createdAt  DateTime   @default(now()) @db.Timestamptz(3)
+  updatedAt  DateTime   @updatedAt @db.Timestamptz(3)
+  roleId     String     @db.Uuid
+  role       SchoolRole @relation("role", fields: [roleId], references: [id], onDelete: Cascade)
+  superiorId String     @db.Uuid
+  superior   SchoolRole @relation("superior", fields: [superiorId], references: [id], onDelete: Cascade)
+
+  @@unique([roleId, superiorId])
+  @@index([superiorId])
 }
 
 /// Shaxsning bitta maktabdagi bitta roli. Tugagan a'zolik o'chirilmaydi.
@@ -108,6 +148,9 @@ model SchoolMembership {
   person     Person           @relation(fields: [personId], references: [id], onDelete: Restrict)
   schoolId   String           @db.Uuid
   school     School           @relation(fields: [schoolId], references: [id], onDelete: Restrict)
+  roleId     String           @db.Uuid
+  role       SchoolRole       @relation(fields: [roleId, schoolId, roleCode], references: [id, schoolId, code], onDelete: Restrict)
+  /// `SchoolRole.code` nusxasi: tashqi kalit ikkalasining bir xilligini saqlaydi.
   roleCode   String
   startsOn   DateTime         @db.Date
   endsOn     DateTime?        @db.Date

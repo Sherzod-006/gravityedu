@@ -4,7 +4,7 @@ import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { AppModule } from '../src/app.module.js';
 import { MembershipsService } from '../src/modules/people/memberships.service.js';
-import type { RoleCode } from '../src/modules/people/roles.js';
+import type { SystemRoleCode } from '../src/modules/people/roles.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
 import { cleanDatabase } from './support/clean-database.js';
 
@@ -50,7 +50,7 @@ describe('Faoliyat tarixi (e2e)', () => {
   const createSchool = async (name: string) =>
     (await prisma.school.create({ data: { name, region: '-', address: '-' } }))
       .id;
-  const join = (person: Person, roleCode: RoleCode, school = schoolId) =>
+  const join = (person: Person, roleCode: SystemRoleCode, school = schoolId) =>
     app.get(MembershipsService).open(person.personId, school, roleCode);
   const call = (
     method: 'get' | 'post',

@@ -12,19 +12,22 @@ import { AppException } from '../../common/errors/app.exception.js';
 import type { AuthenticatedRequest } from '../auth/session.guard.js';
 import {
   MembershipsService,
-  type SchoolRoles,
+  type SchoolAccess,
 } from '../people/memberships.service.js';
-import type { RoleCode } from '../people/roles.js';
+import type { Permission } from '../people/permissions.js';
 
 interface SchoolRequest extends AuthenticatedRequest {
-  membership: SchoolRoles;
+  membership: SchoolAccess;
 }
 
-const ALLOWED_ROLES = 'allowedRoles';
+const NEEDED = 'neededPermissions';
 
-/** `SchoolMemberGuard` bilan birga: a’zo shu rollardan kamida bittasiga ega bo‘lsin. */
-export const AllowRoles = (...roles: RoleCode[]) =>
-  SetMetadata(ALLOWED_ROLES, roles);
+/**
+ * `SchoolMemberGuard` bilan birga: a’zoda shu huquqlardan kamida bittasi bo‘lsin.
+ * Doirasi cheklangan huquqda qaysi sinf ochiqligini servis `membership.access` orqali tekshiradi.
+ */
+export const Allow = (...permissions: Permission[]) =>
+  SetMetadata(NEEDED, permissions);
 
 /**
  * Yo‘ldagi `:schoolId` maktabiga amaldagi a’zolikni talab qiladi. `SessionGuard` dan keyin qo‘yiladi.
@@ -53,11 +56,11 @@ export class SchoolMemberGuard implements CanActivate {
         'Bu maktab kabinetiga ruxsatingiz yo‘q.',
       );
     }
-    const allowed = this.reflector.getAllAndOverride<RoleCode[] | undefined>(
-      ALLOWED_ROLES,
+    const needed = this.reflector.getAllAndOverride<Permission[] | undefined>(
+      NEEDED,
       [context.getHandler(), context.getClass()],
     );
-    if (allowed && !membership.roles.some((role) => allowed.includes(role))) {
+    if (needed && !needed.some((item) => membership.access.can(item))) {
       throw new AppException(
         HttpStatus.FORBIDDEN,
         'ROLE_NOT_ALLOWED',
@@ -70,6 +73,6 @@ export class SchoolMemberGuard implements CanActivate {
 }
 
 export const CurrentMembership = createParamDecorator(
-  (_: unknown, context: ExecutionContext): SchoolRoles =>
+  (_: unknown, context: ExecutionContext): SchoolAccess =>
     context.switchToHttp().getRequest<SchoolRequest>().membership,
 );

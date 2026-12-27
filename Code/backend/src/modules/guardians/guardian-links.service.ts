@@ -20,7 +20,12 @@ import {
   effective,
   MembershipsService,
 } from '../people/memberships.service.js';
-import { outranks, type RoleCode } from '../people/roles.js';
+import type { Access } from '../people/permissions.js';
+import { outranks } from '../people/roles.js';
+import {
+  type Actor,
+  SchoolRolesService,
+} from '../people/school-roles.service.js';
 import type {
   LinkDto,
   Relationship,
@@ -113,6 +118,7 @@ export class GuardianLinksService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly memberships: MembershipsService,
+    private readonly schoolRoles: SchoolRolesService,
     private readonly presence: PresenceService,
   ) {}
 
@@ -160,7 +166,7 @@ export class GuardianLinksService {
       hasAccount: account !== null,
       pendingGuardians: account ? 0 : guardians.length,
       schools: schools
-        .filter(({ roles }) => roles.includes('STUDENT'))
+        .filter(({ codes }) => codes.includes('STUDENT'))
         .map(({ school }) => school.name),
       presence,
       passages,
@@ -316,7 +322,7 @@ export class GuardianLinksService {
   /** Maktab o‘quvchilarining bog‘lanishlari. Sabab rollar daraxti bo‘yicha ochiladi. */
   async listForSchool(
     schoolId: string,
-    viewer: { personId: string; roles: RoleCode[] },
+    viewer: Actor & { personId: string },
     { search, ...query }: SchoolLinksQueryDto,
   ): Promise<Page<SchoolLink>> {
     const matches: Prisma.PersonWhereInput = {
@@ -328,7 +334,10 @@ export class GuardianLinksService {
     const links = await this.prisma.guardianLink.findMany({
       where: {
         status: { not: 'ENDED' },
-        student: activeStudent(schoolId),
+        student: {
+          ...activeStudent(schoolId),
+          AND: viewer.access.students('GUARDIANS_VIEW'),
+        },
         ...(search && { OR: [{ student: matches }, { guardian: matches }] }),
       },
       include: {
@@ -344,13 +353,15 @@ export class GuardianLinksService {
       ...pageArgs(query),
     });
     const page = toPage(links, query.limit);
+    const tree = await this.schoolRoles.tree(schoolId);
     return {
       ...page,
       items: page.items.map(({ guardian, student, ...link }) => {
-        const roles = student.memberships.map((m) => m.roleCode as RoleCode);
+        const roles = student.memberships.map(({ roleId }) => roleId);
         // Rad etilgan odamning o‘zi shu maktabda ishlasa ham, sababni ko‘rmaydi.
         const visible =
-          viewer.personId !== link.guardianId && outranks(viewer.roles, roles);
+          viewer.personId !== link.guardianId &&
+          outranks(tree, viewer.roleIds, roles);
         return {
           id: link.id,
           status: link.status as SchoolLink['status'],
@@ -367,12 +378,12 @@ export class GuardianLinksService {
   }
 
   /** Administrator noto‘g‘ri bog‘lanishni uzadi. Rad javobini yopsa, ota-ona qayta so‘ray oladi. */
-  endForSchool(schoolId: string, id: string) {
-    return this.end({ id, student: activeStudent(schoolId) }, [
-      'PENDING',
-      'ACTIVE',
-      'REJECTED',
-    ]);
+  endForSchool(schoolId: string, id: string, access: Access) {
+    const student = {
+      ...activeStudent(schoolId),
+      AND: access.students('GUARDIANS_MANAGE'),
+    };
+    return this.end({ id, student }, ['PENDING', 'ACTIVE', 'REJECTED']);
   }
 
   private async end(

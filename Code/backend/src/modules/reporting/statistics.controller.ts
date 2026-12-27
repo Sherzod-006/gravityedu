@@ -1,9 +1,6 @@
 import { Controller, Get, Header, Param, UseGuards } from '@nestjs/common';
 import { SessionGuard } from '../auth/session.guard.js';
-import {
-  AllowRoles,
-  SchoolMemberGuard,
-} from '../schools/school-member.guard.js';
+import { Allow, SchoolMemberGuard } from '../schools/school-member.guard.js';
 import {
   type SchoolStatistics,
   StatisticsService,
@@ -11,7 +8,7 @@ import {
 
 @Controller('schools/:schoolId/statistics')
 @UseGuards(SessionGuard, SchoolMemberGuard)
-@AllowRoles('SCHOOL_ADMIN', 'DIRECTOR')
+@Allow('STATISTICS_VIEW')
 export class StatisticsController {
   constructor(private readonly statistics: StatisticsService) {}
 

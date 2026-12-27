@@ -3,7 +3,9 @@ import type { UserDto } from '../auth/auth.dto.js';
 import { CurrentUser, SessionGuard } from '../auth/session.guard.js';
 import {
   MembershipsService,
+  type SchoolAccess,
   type SchoolRoles,
+  toSchoolRoles,
 } from '../people/memberships.service.js';
 import { CurrentMembership, SchoolMemberGuard } from './school-member.guard.js';
 
@@ -19,7 +21,9 @@ export class SchoolsController {
     @CurrentUser() user: UserDto,
   ): Promise<{ items: SchoolRoles[]; nextCursor: null }> {
     return {
-      items: await this.memberships.listSchools(user.personId),
+      items: (await this.memberships.listSchools(user.personId)).map(
+        toSchoolRoles,
+      ),
       nextCursor: null,
     };
   }
@@ -27,7 +31,7 @@ export class SchoolsController {
   @Get('schools/:schoolId/workspace')
   @Header('Cache-Control', 'no-store')
   @UseGuards(SchoolMemberGuard)
-  workspace(@CurrentMembership() membership: SchoolRoles): SchoolRoles {
-    return membership;
+  workspace(@CurrentMembership() membership: SchoolAccess): SchoolRoles {
+    return toSchoolRoles(membership);
   }
 }

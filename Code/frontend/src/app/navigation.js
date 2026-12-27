@@ -1,5 +1,3 @@
-import { hasRole, MANAGER_ROLES, STAFF_ROLES } from '../lib/roles.js'
-
 /** Hududlar menyusi (Plan/03 va Plan/04 bo‘limlar xaritasi). */
 
 /** Ochiq sahifalar yo‘llari. Navbarda ko‘rsatilmaydi (Plan/QARORLAR.md). */
@@ -46,17 +44,17 @@ export const platformNav = [
   },
 ]
 
-/** `roles` — bo‘lim faqat shu rollarga ko‘rinadi. Bu qulaylik, himoya serverda. */
+/** `permission` — bo‘lim faqat shu huquqi borga ko‘rinadi. Bu qulaylik, himoya serverda. */
 export const schoolNav = [
   { items: [{ path: '', icon: 'dashboard', label: { uz: 'Boshqaruv paneli', ru: 'Панель управления', en: 'Dashboard' } }] },
   {
     id: 'people',
     label: { uz: 'Odamlar', ru: 'Люди', en: 'People' },
     items: [
-      { path: 'staff', icon: 'staff', label: { uz: 'Xodimlar', ru: 'Сотрудники', en: 'Staff' }, roles: MANAGER_ROLES },
-      { path: 'students', icon: 'students', label: { uz: 'O‘quvchilar', ru: 'Ученики', en: 'Students' }, roles: MANAGER_ROLES },
-      { path: 'parents', icon: 'people', label: { uz: 'Ota-onalar', ru: 'Родители', en: 'Parents' }, roles: STAFF_ROLES },
-      { path: 'class-groups', icon: 'school', label: { uz: 'Sinflar', ru: 'Классы', en: 'Classes' }, roles: STAFF_ROLES },
+      { path: 'staff', icon: 'staff', label: { uz: 'Xodimlar', ru: 'Сотрудники', en: 'Staff' }, permission: 'STAFF_VIEW' },
+      { path: 'students', icon: 'students', label: { uz: 'O‘quvchilar', ru: 'Ученики', en: 'Students' }, permission: 'STUDENTS_VIEW' },
+      { path: 'parents', icon: 'people', label: { uz: 'Ota-onalar', ru: 'Родители', en: 'Parents' }, permission: 'GUARDIANS_VIEW' },
+      { path: 'class-groups', icon: 'school', label: { uz: 'Sinflar', ru: 'Классы', en: 'Classes' }, permission: 'CLASSES_VIEW' },
     ],
   },
   {
@@ -65,7 +63,7 @@ export const schoolNav = [
     items: [
       { path: 'academic-plan', icon: 'book', label: { uz: 'Akademik reja', ru: 'Учебный план', en: 'Academic plan' } },
       { path: 'timetable', icon: 'calendar', label: { uz: 'Dars jadvali', ru: 'Расписание', en: 'Timetable' } },
-      { path: 'gate', icon: 'gate', label: { uz: 'Turniket', ru: 'Турникет', en: 'Gate' }, roles: ['SCHOOL_ADMIN'] },
+      { path: 'gate', icon: 'gate', label: { uz: 'Turniket', ru: 'Турникет', en: 'Gate' }, permission: 'GATE_OPEN' },
       { path: 'attendance', icon: 'checklist', label: { uz: 'Davomat', ru: 'Посещаемость', en: 'Attendance' } },
       { path: 'assignments', icon: 'document', label: { uz: 'Topshiriqlar', ru: 'Задания', en: 'Assignments' } },
       { path: 'results', icon: 'award', label: { uz: 'Imtihon va natijalar', ru: 'Экзамены и результаты', en: 'Exams and results' } },
@@ -82,14 +80,15 @@ export const schoolNav = [
       { path: 'chat', icon: 'chat', label: { uz: 'Yozishmalar', ru: 'Сообщения', en: 'Messages' } },
       { path: 'reports', icon: 'reports', label: { uz: 'Hisobotlar', ru: 'Отчёты', en: 'Reports' } },
       { path: 'profile', icon: 'language', label: { uz: 'Ochiq profil', ru: 'Публичный профиль', en: 'Public profile' } },
+      { path: 'roles', icon: 'shield', label: { uz: 'Rollar', ru: 'Роли', en: 'Roles' }, permission: 'ROLES_MANAGE' },
       { path: 'settings', icon: 'settings', label: { uz: 'Sozlamalar', ru: 'Настройки', en: 'Settings' } },
     ],
   },
 ]
 
-/** Shu rollarga ochiq bo‘limlar. */
-export const visibleTo = (roles, groups) =>
+/** Shu huquqlarga ochiq bo‘limlar. */
+export const visibleTo = (permissions, groups) =>
   groups.map((group) => ({
     ...group,
-    items: group.items.filter((item) => !item.roles || hasRole(roles, item.roles)),
+    items: group.items.filter((item) => !item.permission || permissions.includes(item.permission)),
   }))

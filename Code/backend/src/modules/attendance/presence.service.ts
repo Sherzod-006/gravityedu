@@ -119,7 +119,7 @@ export class PresenceService {
   /** Shaxs hozir qaysidir maktabidami. Hech qayerda kartasi bo‘lmasa `null`. */
   async whereabouts(personId: string): Promise<Whereabouts | null> {
     const schools = (await this.memberships.listSchools(personId)).filter(
-      ({ roles }) => holdsCard(roles),
+      ({ codes }) => holdsCard(codes),
     );
     if (schools.length === 0) return null;
     // Bugungi oxirgi o‘tish hal qiladi: bir odam bir vaqtda ikki maktabda bo‘lmaydi.
