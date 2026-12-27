@@ -5,17 +5,15 @@
   gap: var(--space-4);
 }
 
-.avatar {
+.photo {
   display: grid;
   flex: none;
-  place-items: center;
-  width: 4rem;
-  height: 4rem;
-  background: var(--primary);
-  border-radius: 50%;
-  color: var(--on-primary);
-  font-size: var(--text-section);
-  font-weight: 700;
+  justify-items: center;
+  gap: var(--space-1);
+}
+
+.photoActions {
+  display: flex;
 }
 
 .details {

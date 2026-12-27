@@ -31,7 +31,7 @@ export const useEnter = () =>
     api(`/auth/${mode}`, { method: 'POST', body: values }),
   )
 
-/** Ism yoki email o‘zgaradi, sessiya va boshqa kesh o‘z joyida qoladi. */
+/** Ism, email yoki rasm o‘zgaradi, sessiya va boshqa kesh o‘z joyida qoladi. */
 function useProfileMutation(mutationFn) {
   const queryClient = useQueryClient()
   return useMutation({
@@ -42,6 +42,15 @@ function useProfileMutation(mutationFn) {
 
 export const useRename = () =>
   useProfileMutation((values) => api('/me', { method: 'PATCH', body: values }))
+
+export const useSavePhoto = () =>
+  useProfileMutation((photo) => api('/me/photo', { method: 'PUT', body: { photo } }))
+
+export const useRemovePhoto = () =>
+  useProfileMutation(() => api('/me/photo', { method: 'DELETE' }))
+
+/** Rasm manzili `<img>` uchun. */
+export const photoSrc = ({ photoUrl }) => photoUrl && `/api${photoUrl}`
 
 export const useChangeEmail = () =>
   useProfileMutation((values) => api('/me/email', { method: 'POST', body: values }))

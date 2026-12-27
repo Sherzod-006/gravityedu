@@ -9,17 +9,21 @@ import {
   ParseUUIDPipe,
   Patch,
   Post,
+  Put,
   Req,
+  Res,
   UseGuards,
 } from '@nestjs/common';
-import type { Request } from 'express';
+import type { Request, Response } from 'express';
 import { PeopleService } from '../people/people.service.js';
+import { PhotosService } from '../people/photos.service.js';
 import { AuthService } from './auth.service.js';
 import { readSessionToken } from './session-cookie.js';
 import {
   ChangeEmailDto,
   ChangePasswordDto,
   type DeviceSessionDto,
+  PhotoDto,
   ProfileDto,
   type SessionDto,
   type UserDto,
@@ -37,6 +41,7 @@ interface SessionListDto {
 export class ProfileController {
   constructor(
     private readonly people: PeopleService,
+    private readonly photos: PhotosService,
     private readonly auth: AuthService,
   ) {}
 
@@ -47,6 +52,32 @@ export class ProfileController {
   ): Promise<SessionDto> {
     const { fullName } = await this.people.rename(user.personId, dto.fullName);
     return { user: { ...user, fullName } };
+  }
+
+  @Put('photo')
+  async savePhoto(
+    @CurrentUser() user: UserDto,
+    @Body() dto: PhotoDto,
+  ): Promise<SessionDto> {
+    const photoUrl = await this.photos.save(user.personId, dto.photo);
+    return { user: { ...user, photoUrl } };
+  }
+
+  @Delete('photo')
+  async removePhoto(@CurrentUser() user: UserDto): Promise<SessionDto> {
+    await this.photos.remove(user.personId);
+    return { user: { ...user, photoUrl: null } };
+  }
+
+  /** Umumiy qurilmada keshdan ochilmasin: har safar sessiya tekshiriladi (ETag, 304). */
+  @Get('photo')
+  @Header('Cache-Control', 'private, no-cache')
+  @Header('X-Content-Type-Options', 'nosniff')
+  async photo(
+    @CurrentUser() user: UserDto,
+    @Res() response: Response,
+  ): Promise<void> {
+    response.type('image/jpeg').send(await this.photos.read(user.personId));
   }
 
   @Post('password')

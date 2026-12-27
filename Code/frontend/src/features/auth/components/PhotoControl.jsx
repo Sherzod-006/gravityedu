@@ -1,0 +1,77 @@
+import { useRef, useState } from 'react'
+import { Avatar } from '../../../components/Avatar.jsx'
+import { IconButton } from '../../../components/IconButton.jsx'
+import { useToast } from '../../../components/toast-context.js'
+import { toSquareJpeg } from '../../../lib/image.js'
+import { photoSrc, useRemovePhoto, useSavePhoto } from '../api.js'
+import { useAuthTexts } from '../texts.js'
+import styles from './ProfileCard.module.css'
+
+/** Profil rasmi: qurilmadan tanlanadi, brauzerda kichraytiriladi va darhol saqlanadi. */
+export function PhotoControl({ user }) {
+  const t = useAuthTexts()
+  const toast = useToast()
+  const save = useSavePhoto()
+  const remove = useRemovePhoto()
+  const [reading, setReading] = useState(false)
+  const inputRef = useRef(null)
+  const chooseRef = useRef(null)
+  const saving = reading || save.isPending
+
+  const onChoose = async (event) => {
+    const input = event.target
+    const [file] = input.files
+    if (!file) return
+    setReading(true)
+    try {
+      const photo = await toSquareJpeg(file).catch(() => {
+        throw new Error(t.photoUnreadable)
+      })
+      await save.mutateAsync(photo)
+      toast({ type: 'success', message: t.photoSaved })
+    } catch ({ message }) {
+      toast({ type: 'error', message })
+    } finally {
+      // Shu faylning o‘zi qayta tanlansa ham `change` ishlasin.
+      input.value = ''
+      setReading(false)
+    }
+  }
+
+  const onRemove = async () => {
+    try {
+      await remove.mutateAsync()
+    } catch ({ message }) {
+      toast({ type: 'error', message })
+      return
+    }
+    // Bosilgan tugma ketadi, fokus yonidagisiga o‘tadi.
+    chooseRef.current?.focus()
+    toast({ type: 'success', message: t.photoRemoved })
+  }
+
+  return (
+    <div className={styles.photo}>
+      <Avatar size="large" name={user.fullName} src={photoSrc(user)} />
+      <input ref={inputRef} type="file" accept="image/*" hidden onChange={onChoose} />
+      <div className={styles.photoActions}>
+        <IconButton
+          ref={chooseRef}
+          icon="camera"
+          label={user.photoUrl ? t.changePhoto : t.addPhoto}
+          loading={saving}
+          onClick={() => inputRef.current.click()}
+        />
+        {user.photoUrl && (
+          <IconButton
+            icon="remove"
+            label={t.removePhoto}
+            loading={remove.isPending}
+            disabled={saving}
+            onClick={onRemove}
+          />
+        )}
+      </div>
+    </div>
+  )
+}

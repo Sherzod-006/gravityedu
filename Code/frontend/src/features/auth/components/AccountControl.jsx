@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
+import { Avatar } from '../../../components/Avatar.jsx'
 import { Button } from '../../../components/Button.jsx'
 import { Dialog } from '../../../components/Dialog.jsx'
-import { Icon } from '../../../components/Icon.jsx'
 import { IconButton } from '../../../components/IconButton.jsx'
 import { useToast } from '../../../components/toast-context.js'
-import { useSession } from '../api.js'
+import { photoSrc, useSession } from '../api.js'
 import { useAuthTexts } from '../texts.js'
 import { useLeave } from '../use-leave.js'
 import styles from './AccountControl.module.css'
@@ -46,7 +46,7 @@ export function AccountControl() {
       {user ? (
         <>
           <Link to="/me" className={styles.profile} title={user.fullName}>
-            <Icon name="user" />
+            <Avatar name={user.fullName} src={photoSrc(user)} />
             <span className={styles.name}>{user.fullName}</span>
           </Link>
           <IconButton

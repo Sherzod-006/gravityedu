@@ -11,15 +11,8 @@ import { useAuthTexts } from '../texts.js'
 import { useInlineEdit } from '../use-inline-edit.js'
 import { InlineForm } from './InlineForm.jsx'
 import { PasswordField } from './PasswordField.jsx'
+import { PhotoControl } from './PhotoControl.jsx'
 import styles from './ProfileCard.module.css'
-
-const initials = (fullName) =>
-  fullName
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((word) => word[0])
-    .join('')
-    .toLocaleUpperCase()
 
 function NameForm({ fullName, onDone }) {
   const t = useAuthTexts()
@@ -103,7 +96,7 @@ function EmailForm({ onDone }) {
   )
 }
 
-/** Kirgan shaxsning ismi va emaili, ikkalasi shu yerda tahrirlanadi. */
+/** Kirgan shaxsning rasmi, ismi va emaili: hammasi shu yerda tahrirlanadi. */
 export function ProfileCard() {
   const t = useAuthTexts()
   const { user } = useSession().data
@@ -113,9 +106,7 @@ export function ProfileCard() {
   return (
     <Card>
       <div className={styles.profile}>
-        <span className={styles.avatar} aria-hidden="true">
-          {initials(user.fullName)}
-        </span>
+        <PhotoControl user={user} />
         <div className={styles.details}>
           {name.editing ? (
             <NameForm fullName={user.fullName} onDone={name.finish} />

@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
+import { Avatar } from '../../../components/Avatar.jsx'
 import { Button } from '../../../components/Button.jsx'
 import { Card } from '../../../components/Card.jsx'
 import { Dialog } from '../../../components/Dialog.jsx'
@@ -282,6 +283,11 @@ export function DesignPage() {
           <IconButton icon="logout" label="Chiqish" variant="outlined" />
           <IconButton icon="menu" label="Yuklanmoqda" variant="outlined" loading />
         </div>
+      </Section>
+
+      <Section title="Avatar">
+        <Avatar size="large" name="Namuna Shaxs" />
+        <Avatar name="Namuna Shaxs" />
       </Section>
 
       <Section title="Tanlagich">

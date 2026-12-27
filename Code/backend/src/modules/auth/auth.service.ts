@@ -4,6 +4,7 @@ import { Prisma } from '../../../generated/prisma/client.js';
 import { AppException } from '../../common/errors/app.exception.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { PeopleService } from '../people/people.service.js';
+import { photoUrl } from '../people/photos.service.js';
 import type {
   ChangeEmailDto,
   ChangePasswordDto,
@@ -21,8 +22,12 @@ export interface OpenedSession {
   user: UserDto;
 }
 
+const WITH_PERSON = {
+  person: { include: { photo: { select: { updatedAt: true } } } },
+} satisfies Prisma.AccountInclude;
+
 type AccountWithPerson = Prisma.AccountGetPayload<{
-  include: { person: true };
+  include: typeof WITH_PERSON;
 }>;
 
 const hashToken = (token: string) =>
@@ -32,6 +37,7 @@ const toUser = ({ email, person }: AccountWithPerson): UserDto => ({
   personId: person.id,
   fullName: person.fullName,
   email,
+  photoUrl: photoUrl(person.photo),
 });
 
 /** Email yagonaligi buzilsa tushunarli xato, boshqa holda asl xato. */
@@ -65,7 +71,7 @@ export class AuthService {
         const person = await this.people.create(tx, dto.fullName);
         const account = await tx.account.create({
           data: { personId: person.id, email: dto.email, passwordHash },
-          include: { person: true },
+          include: WITH_PERSON,
         });
         return this.openSession(tx, account);
       });
@@ -77,7 +83,7 @@ export class AuthService {
   async login(dto: LoginDto): Promise<OpenedSession> {
     const account = await this.prisma.account.findUnique({
       where: { email: dto.email },
-      include: { person: true },
+      include: WITH_PERSON,
     });
     const valid = await verifyPassword(
       dto.password,
@@ -124,7 +130,7 @@ export class AuthService {
       const account = await this.prisma.account.update({
         where: { id },
         data: { email: dto.email },
-        include: { person: true },
+        include: WITH_PERSON,
       });
       return toUser(account);
     } catch (error) {
@@ -175,7 +181,7 @@ export class AuthService {
     if (!token) return null;
     const session = await this.prisma.session.findUnique({
       where: { tokenHash: hashToken(token), expiresAt: { gt: new Date() } },
-      include: { account: { include: { person: true } } },
+      include: { account: { include: WITH_PERSON } },
     });
     return session && toUser(session.account);
   }
@@ -186,7 +192,7 @@ export class AuthService {
   ): Promise<AccountWithPerson> {
     const account = await this.prisma.account.findUniqueOrThrow({
       where: { personId },
-      include: { person: true },
+      include: WITH_PERSON,
     });
     if (!(await verifyPassword(password, account.passwordHash))) {
       const message = 'Hozirgi parol noto‘g‘ri.';

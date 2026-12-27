@@ -70,6 +70,57 @@ test('profilda parol almashtiriladi va hisobdan chiqiladi', async ({ page }) => 
   await expect(page.locator('h1')).toHaveText('Davom etish uchun kiring')
 })
 
+test('profilga rasm qo‘yiladi, navbarda ko‘rinadi va o‘chiriladi', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 })
+  let photo = null
+  let fail = true
+  await page.route('**/api/me/photo**', (route) => {
+    const request = route.request()
+    if (request.method() === 'GET') {
+      return route.fulfill({ contentType: 'image/jpeg', body: photo })
+    }
+    if (request.method() === 'PUT') {
+      if (fail) return route.fulfill({ status: 500, json: {} })
+      photo = Buffer.from(request.postDataJSON().photo, 'base64')
+      return route.fulfill({ json: { user: { ...USER, photoUrl: '/me/photo?v=1' } } })
+    }
+    return route.fulfill({ json: { user: { ...USER, photoUrl: null } } })
+  })
+  await page.goto('/me')
+  const main = page.getByRole('main')
+  const choose = async (file) => {
+    const chooser = page.waitForEvent('filechooser')
+    await main.getByRole('button', { name: /^Rasm(ni almashtirish| qo‘yish)$/ }).click()
+    await (await chooser).setFiles(file)
+  }
+  const png = await page.evaluate(() => {
+    const canvas = document.createElement('canvas')
+    canvas.width = 600
+    canvas.height = 400
+    return canvas.toDataURL('image/png').split(',')[1]
+  })
+  const image = { name: 'rasm.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') }
+
+  await choose({ name: 'matn.png', mimeType: 'image/png', buffer: Buffer.from('rasm emas') })
+  await expect(page.getByText('Bu faylni ochib bo‘lmadi.')).toBeVisible()
+  await choose(image)
+  await expect(page.getByText('Kutilmagan xato')).toBeVisible()
+  await expect(page.locator('img')).toHaveCount(0)
+  fail = false
+  // Shu faylning o‘zi qayta tanlanadi.
+  await choose(image)
+  await expect(page.getByText('Rasm saqlandi.')).toBeVisible()
+  await expect(page.getByRole('banner').locator('img')).toBeVisible()
+  const shown = main.locator('img')
+  await expect(shown).toBeVisible()
+  expect(await shown.evaluate((img) => [img.naturalWidth, img.naturalHeight])).toEqual([256, 256])
+  expect([...photo.subarray(0, 3)]).toEqual([0xff, 0xd8, 0xff])
+
+  await main.getByRole('button', { name: 'Rasmni o‘chirish' }).click()
+  await expect(page.locator('img')).toHaveCount(0)
+  await expect(main.getByRole('button', { name: 'Rasm qo‘yish' })).toBeFocused()
+})
+
 test('profilda email parol bilan almashtiriladi', async ({ page }) => {
   await page.route('**/api/me/email', (route) => {
     const { email, currentPassword } = route.request().postDataJSON()

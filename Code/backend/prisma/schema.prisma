@@ -16,6 +16,18 @@ model Person {
   fullName    String
   account     Account?
   memberships SchoolMembership[]
+  photo       PersonPhoto?
+}
+
+/// Profil rasmi: brauzer 256x256 JPEG qilib yuboradi. Hajm chegarasi migratsiyada (CHECK).
+/// Alohida jadval: shaxs o'qilganda rasm baytlari birga kelmaydi.
+model PersonPhoto {
+  id        String   @id @default(uuid()) @db.Uuid
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  personId  String   @unique @db.Uuid
+  person    Person   @relation(fields: [personId], references: [id], onDelete: Cascade)
+  data      Bytes
 }
 
 /// Kirish ma'lumoti. Email kichik harfda saqlanadi (bazada CHECK bor).

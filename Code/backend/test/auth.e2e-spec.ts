@@ -55,6 +55,7 @@ describe('Kirish (e2e)', () => {
       personId: expect.any(String),
       fullName: USER.fullName,
       email: USER.email,
+      photoUrl: null,
     });
     expect(res.get('Set-Cookie')?.[0]).toMatch(/HttpOnly.*SameSite=Lax/);
     expect(await session(cookieOf(res))).toEqual(res.body.user);
@@ -251,5 +252,60 @@ describe('Kirish (e2e)', () => {
     expect(await session(first)).not.toBeNull();
     expect(await session(other)).not.toBeNull();
     await close('', '').expect(401);
+  });
+
+  it('profil rasmini saqlaydi, almashtiradi va o‘chiradi', async () => {
+    const cookie = cookieOf(await post('/auth/register', USER));
+    const other = cookieOf(
+      await post('/auth/register', { ...USER, email: 'boshqa@example.com' }),
+    );
+    const jpeg = (tail: string) =>
+      Buffer.concat([Buffer.from([0xff, 0xd8, 0xff]), Buffer.from(tail)]);
+    const put = (photo: unknown, as = cookie) =>
+      request(app.getHttpServer())
+        .put('/me/photo')
+        .set('Cookie', as)
+        .send({ photo });
+    const get = (as = cookie) =>
+      request(app.getHttpServer()).get('/me/photo').set('Cookie', as);
+
+    await get().expect(404);
+    await put(jpeg('a').toString('base64'), '').expect(401);
+    for (const bad of [undefined, 'base64 emas', 'A'.repeat(90_004)])
+      await put(bad).expect(400);
+    const svg = await put(
+      Buffer.from('<svg onload="alert(1)"/>').toString('base64'),
+    ).expect(400);
+    expect(svg.body.code).toBe('INVALID_PHOTO');
+
+    const first = await put(jpeg('birinchi').toString('base64')).expect(200);
+    expect(first.body.user.photoUrl).toMatch(/^\/me\/photo\?v=\d+$/);
+    expect(await session(cookie)).toEqual(first.body.user);
+    await put(jpeg('ikkinchi').toString('base64')).expect(200);
+    const shown = await get()
+      .expect(200)
+      .expect('Content-Type', 'image/jpeg')
+      .expect('X-Content-Type-Options', 'nosniff');
+    expect(shown.body).toEqual(jpeg('ikkinchi'));
+    await get()
+      .set('If-None-Match', shown.get('ETag') ?? '')
+      .expect(304);
+
+    // Har kim faqat o‘z rasmini ko‘radi va o‘chiradi.
+    await get('').expect(401);
+    await get(other).expect(404);
+    await request(app.getHttpServer())
+      .delete('/me/photo')
+      .set('Cookie', other)
+      .expect(200);
+    await get().expect(200);
+    for (let i = 0; i < 2; i += 1) {
+      const { body } = await request(app.getHttpServer())
+        .delete('/me/photo')
+        .set('Cookie', cookie)
+        .expect(200);
+      expect(body.user.photoUrl).toBeNull();
+    }
+    await get().expect(404);
   });
 });

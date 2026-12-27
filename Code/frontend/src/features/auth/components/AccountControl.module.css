@@ -24,11 +24,7 @@
   background: var(--surface-hover);
 }
 
-.profile svg {
-  flex: none;
-}
-
-/* Tor ekranda faqat belgi ko‘rinadi, ism ekran o‘quvchi uchun qoladi. */
+/* Tor ekranda faqat rasm ko‘rinadi, ism ekran o‘quvchi uchun qoladi. */
 .name {
   position: absolute;
   width: 1px;

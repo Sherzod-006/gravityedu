@@ -1,5 +1,6 @@
 import { Transform } from 'class-transformer';
 import {
+  IsBase64,
   IsEmail,
   IsNotEmpty,
   IsString,
@@ -46,6 +47,8 @@ export interface UserDto {
   personId: string;
   fullName: string;
   email: string;
+  /** API ichidagi manzil. Rasm qo‘yilmagan bo‘lsa `null`. */
+  photoUrl: string | null;
 }
 
 export interface SessionDto {
@@ -79,4 +82,11 @@ export interface DeviceSessionDto {
   id: string;
   createdAt: Date;
   current: boolean;
+}
+
+export class PhotoDto {
+  /** Base64 dagi JPEG: 90 000 belgi — taxminan 67 KB. */
+  @IsBase64({}, { message: 'Rasmni qayta tanlang.' })
+  @MaxLength(90_000, { message: 'Rasm hajmi katta.' })
+  photo: string;
 }
