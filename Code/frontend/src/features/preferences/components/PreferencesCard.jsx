@@ -13,7 +13,6 @@ export function PreferencesCard() {
   const language = useLanguage()
   return (
     <Card>
-      <h2>{t.title}</h2>
       <SegmentedControl
         label={t.theme}
         value={theme}

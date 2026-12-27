@@ -1,0 +1,96 @@
+.pass {
+  --band: 5.5rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  overflow: hidden;
+  background: linear-gradient(var(--primary) var(--band), var(--surface) var(--band));
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius-card) * 1.5);
+}
+
+.band {
+  padding: var(--space-3) var(--space-4) 0;
+  color: var(--on-primary);
+  font-weight: 750;
+  letter-spacing: -0.02em;
+}
+
+/* Rasm rangli chiziqning chetida turadi. */
+.person {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-4) var(--space-4);
+  text-align: center;
+}
+
+.name {
+  margin-top: var(--space-1);
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.id {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
+  border-top: 1px dashed var(--border-control);
+}
+
+.idLabel {
+  color: var(--muted);
+}
+
+.digits {
+  font-size: var(--text-heading);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+}
+
+.progress {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: var(--text-caption);
+}
+
+.missing {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 2.25rem;
+  padding: var(--space-1) var(--space-3) var(--space-1) var(--space-2);
+  background: none;
+  border: 1px dashed var(--border-control);
+  border-radius: 999px;
+  color: var(--text);
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color var(--motion),
+    border-color var(--motion);
+}
+
+.chip:hover {
+  background: var(--surface-active);
+  border-color: var(--primary);
+}
+
+@media (pointer: coarse) {
+  .chip {
+    min-height: var(--control-size);
+  }
+}

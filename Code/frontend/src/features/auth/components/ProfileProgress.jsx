@@ -1,4 +1,4 @@
-import { profilePercent } from '../reminder.js'
+import { profilePercent } from '../completeness.js'
 import { useAuthTexts } from '../texts.js'
 import styles from './ProfileProgress.module.css'
 

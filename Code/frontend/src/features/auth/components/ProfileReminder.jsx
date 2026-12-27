@@ -4,7 +4,8 @@ import { Button } from '../../../components/Button.jsx'
 import { Card } from '../../../components/Card.jsx'
 import { IconButton } from '../../../components/IconButton.jsx'
 import { useSession } from '../api.js'
-import { dismissReminder, isReminderDismissed, profilePercent } from '../reminder.js'
+import { profilePercent } from '../completeness.js'
+import { dismissReminder, isReminderDismissed } from '../reminder.js'
 import { useAuthTexts } from '../texts.js'
 import { ProfileProgress } from './ProfileProgress.jsx'
 import styles from './ProfileReminder.module.css'
@@ -13,7 +14,7 @@ function Reminder({ user }) {
   const t = useAuthTexts()
   const { pathname } = useLocation()
   const [dismissed, setDismissed] = useState(isReminderDismissed)
-  // Profil sahifasining o‘zida holat ma’lumotlar kartasida ko‘rinadi.
+  // Profil sahifasining o‘zida holat guvohnomada ko‘rinadi.
   if (dismissed || pathname === '/me' || profilePercent(user) === 100) return null
   return (
     <section aria-label={t.reminder}>

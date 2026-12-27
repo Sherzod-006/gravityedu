@@ -14,6 +14,7 @@ import { SegmentedControl } from '../../../components/SegmentedControl.jsx'
 import { StateView } from '../../../components/StateView.jsx'
 import { Status } from '../../../components/Status.jsx'
 import { Table } from '../../../components/Table.jsx'
+import { Tabs } from '../../../components/Tabs.jsx'
 import { useToast } from '../../../components/toast-context.js'
 import { api } from '../../../lib/http.js'
 import styles from './DesignPage.module.css'
@@ -96,6 +97,23 @@ function SegmentedDemo() {
         ]}
       />
     </>
+  )
+}
+
+function TabsDemo() {
+  const [tab, setTab] = useState('lessons')
+  return (
+    <Tabs
+      label="Sinf bo‘limlari"
+      value={tab}
+      onChange={setTab}
+      tabs={[
+        { id: 'lessons', label: 'Darslar', icon: 'book' },
+        { id: 'pupils', label: 'O‘quvchilar', icon: 'students' },
+      ]}
+    >
+      <p>{tab === 'lessons' ? 'Darslar ro‘yxati' : 'O‘quvchilar ro‘yxati'}</p>
+    </Tabs>
   )
 }
 
@@ -288,6 +306,10 @@ export function DesignPage() {
       <Section title="Avatar">
         <Avatar size="large" name="Namuna Shaxs" />
         <Avatar name="Namuna Shaxs" />
+      </Section>
+
+      <Section title="Bo‘limlar">
+        <TabsDemo />
       </Section>
 
       <Section title="Tanlagich">

@@ -1,9 +1,4 @@
 const STORAGE_KEY = 'gravityedu-profile-reminder'
-const REQUIRED = ['fullName', 'email', 'photoUrl', 'birthDate', 'phone', 'region', 'district', 'address']
-
-/** Profilning necha foizi to‘ldirilgan. */
-export const profilePercent = (user) =>
-  Math.round((REQUIRED.filter((field) => user[field]).length / REQUIRED.length) * 100)
 
 // Yopilgan eslatma shu oynada qayta chiqmaydi, keyingi kirishda yana eslatadi.
 export function isReminderDismissed() {

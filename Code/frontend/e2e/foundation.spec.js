@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test'
 import { mockCabinet, USER } from './support/mocks.js'
 
 const WIDTHS = [320, 375, 768, 1024, 1440, 1920]
-const PAGES = ['/', '/schools', '/me', '/platform', '/school/demo', '/school/demo/students', '/design', '/yoq']
+const PAGES = ['/', '/schools', '/me', '/me?tab=security', '/me?tab=appearance', '/platform', '/school/demo', '/school/demo/students', '/design', '/yoq']
 
 const LANGUAGES = {
   ru: { h1: 'Найдите школу', button: 'Войти', language: 'Язык', submit: 'Войти в аккаунт' },
@@ -171,7 +171,10 @@ for (const [code, texts] of Object.entries(LANGUAGES)) {
       // `/design` faqat ishlab chiqishda ochiladi va tarjima qilinmaydi.
       if (code === 'ru' && path !== '/design') {
         const main = await page.locator('main').innerText()
-        expect(main.replace('GravityEdu', '').replace(USER.fullName, '').replace(USER.email, '').replace('English', '').replace('O‘zbekcha', ''), path).not.toMatch(/[a-z]{3}/i)
+        // Nomlar va uchala tilda bir xil yoziladigan so‘zlar.
+        const same = ['GravityEdu', USER.fullName, USER.email, 'Email', 'English', 'O‘zbekcha']
+        const rest = same.reduce((text, word) => text.replaceAll(word, ''), main)
+        expect(rest, path).not.toMatch(/[a-z]{3}/i)
       }
     }
   })

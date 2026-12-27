@@ -2,13 +2,10 @@ import { isRouteErrorResponse, useRouteError } from 'react-router'
 import { Button } from '../components/Button.jsx'
 import { PageHeader } from '../components/PageHeader.jsx'
 import { StateView } from '../components/StateView.jsx'
-import { DetailsCard } from '../features/auth/components/DetailsCard.jsx'
-import { LogoutButton } from '../features/auth/components/LogoutButton.jsx'
-import { PasswordCard } from '../features/auth/components/PasswordCard.jsx'
-import { ProfileCard } from '../features/auth/components/ProfileCard.jsx'
-import { SessionsCard } from '../features/auth/components/SessionsCard.jsx'
+import { ProfileView } from '../features/auth/components/ProfileView.jsx'
 import { PreferencesCard } from '../features/preferences/components/PreferencesCard.jsx'
-import { MyRolesCard } from '../features/schools/components/MyRolesCard.jsx'
+import { usePreferencesTexts } from '../features/preferences/texts.js'
+import { MyRoles } from '../features/schools/components/MyRoles.jsx'
 import { useLanguage } from '../lib/i18n.js'
 import { BRAND, useTexts } from '../lib/texts.js'
 import styles from './pages.module.css'
@@ -26,18 +23,14 @@ export function HomePage() {
 
 export function ProfilePage() {
   const { shell } = useTexts()
+  const preferences = usePreferencesTexts()
   return (
     <>
       <PageHeader title={shell.profile} />
-      <ProfileCard />
-      <DetailsCard />
-      <MyRolesCard />
-      <PreferencesCard />
-      <PasswordCard />
-      <SessionsCard />
-      <div>
-        <LogoutButton />
-      </div>
+      <ProfileView
+        roles={<MyRoles />}
+        appearance={{ label: preferences.title, content: <PreferencesCard /> }}
+      />
     </>
   )
 }

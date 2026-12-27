@@ -1,0 +1,57 @@
+.photo {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 8.5rem;
+  height: 8.5rem;
+  background: var(--surface);
+  border-radius: 50%;
+}
+
+.ring {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-90deg);
+}
+
+.ring circle {
+  fill: none;
+  stroke-width: 4;
+}
+
+.track {
+  stroke: var(--border);
+}
+
+.arc,
+.full {
+  stroke: var(--primary);
+  transition:
+    stroke-dasharray 500ms ease-out,
+    stroke var(--motion);
+}
+
+.full {
+  stroke: var(--success);
+}
+
+.photo .choose,
+.photo .remove {
+  position: absolute;
+  bottom: 0;
+  background: var(--surface);
+  border-radius: 50%;
+}
+
+.photo .choose:hover,
+.photo .remove:hover {
+  background: var(--surface-hover);
+}
+
+.photo .choose {
+  right: -0.5rem;
+}
+
+.photo .remove {
+  left: -0.5rem;
+}

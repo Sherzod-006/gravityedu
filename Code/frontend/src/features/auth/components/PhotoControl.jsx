@@ -5,17 +5,33 @@ import { useToast } from '../../../components/toast-context.js'
 import { toSquareJpeg } from '../../../lib/image.js'
 import { photoSrc, useRemovePhoto, useSavePhoto } from '../api.js'
 import { useAuthTexts } from '../texts.js'
-import styles from './ProfileCard.module.css'
+import styles from './PhotoControl.module.css'
+
+/** Rasm atrofidagi halqa: profil to‘lgani sari yopiladi. Foiz yonidagi matnda ham bor. */
+function Ring({ percent }) {
+  return (
+    <svg viewBox="0 0 100 100" className={styles.ring} aria-hidden="true" focusable="false">
+      <circle cx="50" cy="50" r="45" className={styles.track} />
+      <circle
+        cx="50"
+        cy="50"
+        r="45"
+        pathLength="100"
+        strokeDasharray={`${percent} 100`}
+        className={percent === 100 ? styles.full : styles.arc}
+      />
+    </svg>
+  )
+}
 
 /** Profil rasmi: qurilmadan tanlanadi, brauzerda kichraytiriladi va darhol saqlanadi. */
-export function PhotoControl({ user }) {
+export function PhotoControl({ user, percent, chooseRef }) {
   const t = useAuthTexts()
   const toast = useToast()
   const save = useSavePhoto()
   const remove = useRemovePhoto()
   const [reading, setReading] = useState(false)
   const inputRef = useRef(null)
-  const chooseRef = useRef(null)
   const saving = reading || save.isPending
 
   const onChoose = async (event) => {
@@ -52,26 +68,29 @@ export function PhotoControl({ user }) {
 
   return (
     <div className={styles.photo}>
+      <Ring percent={percent} />
       <Avatar size="large" name={user.fullName} src={photoSrc(user)} />
       <input ref={inputRef} type="file" accept="image/*" hidden onChange={onChoose} />
-      <div className={styles.photoActions}>
+      <IconButton
+        ref={chooseRef}
+        icon="camera"
+        variant="outlined"
+        className={styles.choose}
+        label={user.photoUrl ? t.changePhoto : t.addPhoto}
+        loading={saving}
+        onClick={() => inputRef.current.click()}
+      />
+      {user.photoUrl && (
         <IconButton
-          ref={chooseRef}
-          icon="camera"
-          label={user.photoUrl ? t.changePhoto : t.addPhoto}
-          loading={saving}
-          onClick={() => inputRef.current.click()}
+          icon="remove"
+          variant="outlined"
+          className={styles.remove}
+          label={t.removePhoto}
+          loading={remove.isPending}
+          disabled={saving}
+          onClick={onRemove}
         />
-        {user.photoUrl && (
-          <IconButton
-            icon="remove"
-            label={t.removePhoto}
-            loading={remove.isPending}
-            disabled={saving}
-            onClick={onRemove}
-          />
-        )}
-      </div>
+      )}
     </div>
   )
 }

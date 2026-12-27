@@ -135,7 +135,7 @@ for (const action of ['o‘qish', 'saqlash']) {
     await page.route('**/api/me', reject)
     await page.goto('/me')
     if (action === 'saqlash') {
-      await page.getByRole('button', { name: 'Ismni tahrirlash' }).click()
+      await page.getByRole('button', { name: 'Ism va familiya: tahrirlash' }).click()
       await page.getByLabel('Ism va familiya').fill('Yangi Ism')
       await page.keyboard.press('Enter')
     }

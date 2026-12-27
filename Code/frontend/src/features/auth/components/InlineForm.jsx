@@ -1,8 +1,8 @@
 import { Button } from '../../../components/Button.jsx'
 import { useAuthTexts } from '../texts.js'
-import styles from './ProfileCard.module.css'
+import styles from './InlineForm.module.css'
 
-/** Kartada shu yerda ochiladigan forma: Enter saqlaydi, Esc yopadi. */
+/** Qatorda shu yerda ochiladigan forma: Enter saqlaydi, Esc yopadi. */
 export function InlineForm({ onSubmit, onCancel, isSubmitting, children }) {
   const t = useAuthTexts()
   return (

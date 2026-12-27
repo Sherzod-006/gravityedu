@@ -159,7 +159,7 @@ Code/backend/
 ```text
 Code/frontend/src/
 ├── app/            # routes.jsx, navigation.js, providers.jsx, layouts/
-├── components/     # Button, Field, Table, Card, Dialog, SegmentedControl, Avatar, Toast, StateView, Status, PageHeader
+├── components/     # Button, Field, Table, Card, Dialog, SegmentedControl, Tabs, Avatar, Toast, StateView, Status, PageHeader
 ├── features/<modul>/
 │   ├── pages/  ├── components/  └── api.js
 ├── lib/            # http.js (api, ApiError), texts.js, theme.js, format.js, cx.js

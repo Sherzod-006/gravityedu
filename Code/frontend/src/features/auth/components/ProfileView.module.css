@@ -1,0 +1,44 @@
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-5);
+}
+
+/* Bitta ro‘yxat: qatorlar alohida karta emas, ingichka chiziq bilan ajraladi. */
+.rows {
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+}
+
+.rows > li + li {
+  border-top: 1px solid var(--border);
+}
+
+/* Yumaloq burchak fokus chizig‘ini kesib qo‘ymasin. */
+.rows :focus-visible {
+  outline-offset: -3px;
+}
+
+@media (min-width: 600px) {
+  .layout > :first-child {
+    width: 100%;
+    max-width: 24rem;
+    justify-self: center;
+  }
+}
+
+@media (min-width: 1024px) {
+  .layout {
+    grid-template-columns: 20rem minmax(0, 1fr);
+    gap: var(--space-6);
+    max-width: 68rem;
+  }
+
+  .layout > :first-child {
+    position: sticky;
+    top: var(--space-5);
+  }
+}
