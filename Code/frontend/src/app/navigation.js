@@ -56,7 +56,7 @@ export const schoolNav = [
       { path: 'staff', icon: 'staff', label: { uz: 'Xodimlar', ru: 'Сотрудники', en: 'Staff' }, roles: MANAGER_ROLES },
       { path: 'students', icon: 'students', label: { uz: 'O‘quvchilar', ru: 'Ученики', en: 'Students' }, roles: MANAGER_ROLES },
       { path: 'parents', icon: 'people', label: { uz: 'Ota-onalar', ru: 'Родители', en: 'Parents' }, roles: STAFF_ROLES },
-      { path: 'class-groups', icon: 'school', label: { uz: 'Sinflar va guruhlar', ru: 'Классы и группы', en: 'Classes and groups' } },
+      { path: 'class-groups', icon: 'school', label: { uz: 'Sinflar', ru: 'Классы', en: 'Classes' }, roles: STAFF_ROLES },
     ],
   },
   {

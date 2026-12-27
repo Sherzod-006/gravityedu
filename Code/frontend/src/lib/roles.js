@@ -1,6 +1,9 @@
 /** Ko‘rinishni rolga moslash uchun. Himoya serverda, ro‘yxatlar undagi bilan bir xil. */
 export const MANAGER_ROLES = ['SCHOOL_ADMIN', 'DIRECTOR']
 
+/** Rahbarlar: sinflarni boshqaradi. Oddiy o‘qituvchi kirmaydi. */
+export const LEADER_ROLES = ['SCHOOL_ADMIN', 'DIRECTOR', 'ACADEMIC_MANAGER']
+
 /** Maktab xodimlari: o‘quvchi va ota-onadan tashqari hamma. */
 export const STAFF_ROLES = ['SCHOOL_ADMIN', 'DIRECTOR', 'ACADEMIC_MANAGER', 'TEACHER', 'ACCOUNTANT', 'ADMISSION_OFFICER']
 

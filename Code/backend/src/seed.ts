@@ -110,6 +110,9 @@ try {
         },
       });
       await tx.gatePassage.deleteMany({ where: { personId: { in: ids } } });
+      await tx.studentEnrollment.deleteMany({
+        where: { studentId: { in: ids } },
+      });
       await tx.schoolMembership.deleteMany({
         where: { personId: { in: ids } },
       });

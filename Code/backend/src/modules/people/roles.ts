@@ -17,6 +17,13 @@ export const STAFF_ROLES: readonly RoleCode[] = ROLE_CODES.filter(
   (role) => role !== 'STUDENT' && role !== 'PARENT',
 );
 
+/** Rahbarlar: sinflarni boshqaradi. O‘qituvchi, hisobchi va qabul mas’uli kirmaydi. */
+export const LEADER_ROLES: readonly RoleCode[] = [
+  'SCHOOL_ADMIN',
+  'DIRECTOR',
+  'ACADEMIC_MANAGER',
+];
+
 /** Maktab administratori ID orqali beradigan rollar. Ota-ona farzandi bilan bog‘lanib qo‘shiladi. */
 export const ASSIGNABLE_ROLES: readonly RoleCode[] = ROLE_CODES.filter(
   (role) => role !== 'SCHOOL_ADMIN' && role !== 'PARENT',

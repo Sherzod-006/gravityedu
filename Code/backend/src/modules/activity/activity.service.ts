@@ -29,7 +29,12 @@ export type ActivityAction =
   | 'GUARDIAN_ENDED'
   | 'CHILD_CREATED'
   | 'CHILD_CHANGED'
-  | 'CHILD_ACCOUNT_OPENED';
+  | 'CHILD_ACCOUNT_OPENED'
+  | 'CLASS_CREATED'
+  | 'CLASS_CHANGED'
+  | 'CLASS_DELETED'
+  | 'STUDENT_ENROLLED'
+  | 'STUDENT_WITHDRAWN';
 
 export interface ActivityDto {
   id: string;

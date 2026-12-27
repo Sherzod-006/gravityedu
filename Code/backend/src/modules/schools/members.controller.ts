@@ -13,6 +13,7 @@ import {
 } from '@nestjs/common';
 import type { Response } from 'express';
 import { ListQueryDto, type Page } from '../../common/pagination/pagination.js';
+import { EnrollmentsService } from '../academics/enrollments.service.js';
 import {
   type ActivityDto,
   ActivityService,
@@ -44,6 +45,7 @@ export class MembersController {
     private readonly photos: PhotosService,
     private readonly presence: PresenceService,
     private readonly activity: ActivityService,
+    private readonly enrollments: EnrollmentsService,
   ) {}
 
   @Get('members')
@@ -149,6 +151,10 @@ export class MembersController {
       schoolId,
       id,
     );
+    // Takroriy so‘rovda ham: avvalgisi shu joyda uzilgan bo‘lsa, sinfdagi yozuv yopiladi.
+    if (roleCode === 'STUDENT') {
+      await this.enrollments.withdrawFormer(schoolId, personId);
+    }
     if (ended) {
       await this.activity.record(user.personId, 'ROLE_ENDED', {
         details: [roleCode],

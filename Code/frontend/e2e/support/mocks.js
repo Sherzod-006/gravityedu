@@ -137,6 +137,24 @@ export const SCHOOL_LINKS = [
   { ...SCHOOL_LINK, id: 's3', status: 'ACTIVE', addedByStudent: true },
 ]
 
+export const CLASS_GROUP = {
+  id: 'c1',
+  grade: 7,
+  name: 'A',
+  capacity: 30,
+  studentCount: 2,
+  homeroom: { membershipId: 'm2', publicId: '22223333', fullName: 'Botir Karimov' },
+}
+export const CLASS_GROUPS = [
+  CLASS_GROUP,
+  { ...CLASS_GROUP, id: 'c2', name: 'B', capacity: 2, homeroom: null },
+  { ...CLASS_GROUP, id: 'c3', grade: 10, capacity: 1 },
+]
+export const CLASS_STUDENTS = [
+  { ...NAMED, id: 'e1', photoUrl: null, startsOn: '2026-09-01' },
+  { id: 'e2', publicId: USER.publicId, fullName: USER.fullName, photoUrl: null, startsOn: '2026-12-27' },
+]
+
 /** Kabinet sahifalarida (`/me`, `/school`) foydalanuvchi kirgan, qolganlarida mehmon. */
 export async function mockCabinet(page) {
   await page.route('**/api/auth/session', (route) => {
@@ -176,6 +194,12 @@ export async function mockCabinet(page) {
   )
   await page.route(/\/api\/schools\/[^/]+\/members\/\d+$/, (route) =>
     route.fulfill({ json: { ...MEMBER, presence: { present: true, changedAt: null } } }),
+  )
+  await page.route('**/api/schools/*/class-groups', (route) =>
+    route.fulfill({ json: { academicYear: '2026/2027', unassignedCount: 5, items: CLASS_GROUPS, nextCursor: null } }),
+  )
+  await page.route('**/api/schools/*/class-groups/c1', (route) =>
+    route.fulfill({ json: { ...CLASS_GROUP, students: CLASS_STUDENTS } }),
   )
   await page.route('**/api/schools/*/presence', (route) => route.fulfill({ json: PRESENT }))
   await page.route('**/api/schools/*/members?*', (route) =>

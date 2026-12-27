@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { useOutletContext, useParams } from 'react-router'
 import { Button } from '../../../components/Button.jsx'
 import { Dialog } from '../../../components/Dialog.jsx'
@@ -13,24 +13,13 @@ import { formatDate } from '../../../lib/format.js'
 import { useLanguage } from '../../../lib/i18n.js'
 import { CARD_ROLES, hasRole } from '../../../lib/roles.js'
 import { useTexts } from '../../../lib/texts.js'
+import { useSettled } from '../../../lib/use-settled.js'
 import { useEndRole, useMembers } from '../api.js'
 import { AssignRoleForm } from '../components/AssignRoleForm.jsx'
 import { PersonLine } from '../components/PersonLine.jsx'
 import { RoleBadges } from '../components/RoleBadges.jsx'
 import { useSchoolsTexts } from '../texts.js'
 import styles from './MembersPage.module.css'
-
-const SEARCH_DELAY_MS = 300
-
-/** Yozish to‘xtagach qidiriladi, har harfga so‘rov ketmaydi. */
-function useSettled(value) {
-  const [settled, setSettled] = useState(value)
-  useEffect(() => {
-    const timer = setTimeout(() => setSettled(value), SEARCH_DELAY_MS)
-    return () => clearTimeout(timer)
-  }, [value])
-  return settled
-}
 
 function Members({ schoolId, group, search, canManage, onAdd, onEnd, onClearSearch }) {
   const texts = useSchoolsTexts()

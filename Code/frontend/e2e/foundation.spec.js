@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test'
 import { mockCabinet, USER } from './support/mocks.js'
 
 const WIDTHS = [320, 375, 768, 1024, 1440, 1920]
-const PAGES = ['/', '/schools', '/me', '/me?tab=security', '/me?tab=activity', '/me?tab=appearance', '/help', '/help/services', '/help/services/parent', '/help/services/child', '/help/services/handover', '/children', '/children/l1', '/guardians', '/platform', '/school/demo', '/school/demo/parents', '/school/demo/staff', '/school/demo/students', '/school/demo/people/48271935', '/school/demo/gate', '/school/demo/finance', '/design', '/yoq']
+const PAGES = ['/', '/schools', '/me', '/me?tab=security', '/me?tab=activity', '/me?tab=appearance', '/help', '/help/services', '/help/services/parent', '/help/services/child', '/help/services/handover', '/children', '/children/l1', '/guardians', '/platform', '/school/demo', '/school/demo/parents', '/school/demo/staff', '/school/demo/students', '/school/demo/class-groups', '/school/demo/class-groups/c1', '/school/demo/people/48271935', '/school/demo/gate', '/school/demo/finance', '/design', '/yoq']
 
 const LANGUAGES = {
   ru: { h1: 'Найдите школу', button: 'Войти', language: 'Язык', submit: 'Войти в аккаунт' },
@@ -26,66 +26,68 @@ const settled = async (page, path) => {
   if (/activity|people/.test(path)) await expect(page.getByRole('main').getByRole('list').last().getByRole('listitem')).toHaveCount(3)
   if (/^\/(children|guardians)/.test(path)) await expect(page.getByText(path === '/children' ? 'ID 3333 4444' : 'Botir Karimov')).toBeVisible()
   if (/parents/.test(path)) await expect(page.locator('main tbody tr')).toHaveCount(3)
+  if (/class-groups$/.test(path)) await expect(page.locator('main h3')).toHaveCount(3)
+  if (/class-groups\/c1/.test(path)) await expect(page.locator('main tbody tr')).toHaveCount(2)
   if (/staff|students/.test(path)) await expect(page.locator('main tbody tr')).toHaveCount(1)
 }
 
-for (const width of WIDTHS) {
-  test(`${width}px: gorizontal aylanish yo‘q`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 800 })
-    for (const path of PAGES) {
+// Sahifalar bo‘laklarga bo‘lingan, bo‘laklar parallel ishlaydi. Har sahifa bir marta ochiladi,
+// kenglik va mavzu shu yerning o‘zida almashadi: qayta yuklash testning eng sekin qismi.
+const PARTS = 10
+const PAGE_PARTS = Array.from({ length: PARTS }, (_, part) => PAGES.filter((_, i) => i % PARTS === part))
+
+for (const [part, pages] of PAGE_PARTS.entries()) {
+  test(`gorizontal aylanish yo‘q ${part + 1}: 320–1920px va 200% matn`, async ({ page }) => {
+    for (const path of pages) {
+      await page.setViewportSize({ width: WIDTHS[0], height: 800 })
       await page.goto(path)
       await expect(page.locator('h1')).toBeVisible()
       await settled(page, path)
-      expect(await overflow(page), path).toBeLessThanOrEqual(0)
-      const menu = page.getByRole('button', { name: 'Menyu' })
-      if (await menu.isVisible()) {
-        await menu.click()
-        expect(await overflow(page), `${path} menyu`).toBeLessThanOrEqual(0)
+      const menu = page.getByRole('button', { name: 'Menyu', exact: true })
+      for (const width of WIDTHS) {
+        await page.setViewportSize({ width, height: 800 })
+        await expect.poll(() => overflow(page), `${path} ${width}px`).toBeLessThanOrEqual(0)
+        if (await menu.isVisible()) {
+          await menu.click()
+          await expect(menu).toHaveAttribute('aria-expanded', 'true')
+          expect(await overflow(page), `${path} ${width}px menyu`).toBeLessThanOrEqual(0)
+          await menu.click()
+          await expect(menu).toHaveAttribute('aria-expanded', 'false')
+        }
       }
+      await page.setViewportSize({ width: 640, height: 800 })
+      await page.addStyleTag({ content: 'html { font-size: 200% }' })
+      await expect.poll(() => overflow(page), `${path} 200%`).toBeLessThanOrEqual(0)
     }
   })
-}
 
-test('matn 200% kattalashganda sahifa sig‘adi', async ({ page }) => {
-  await page.setViewportSize({ width: 640, height: 800 })
-  for (const path of PAGES) {
-    await page.goto(path)
-    await settled(page, path)
-    await page.addStyleTag({ content: 'html { font-size: 200% }' })
-    await expect(page.locator('h1')).toBeVisible()
-    expect(await overflow(page), path).toBeLessThanOrEqual(0)
-  }
-})
-
-// Axe sekin: hamma sahifa bitta testga sig‘maydi, qismlar parallel ishlaydi.
-const AXE_PARTS = [0, 1, 2].map((part) => PAGES.filter((_, i) => i % 3 === part))
-
-for (const [part, pages] of AXE_PARTS.entries()) {
-  for (const [colorScheme, width] of [['light', 320], ['light', 1280], ['dark', 320], ['dark', 1280]]) {
-    test(`axe ${part + 1}: ${colorScheme}, ${width}px`, async ({ page }) => {
-      await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' })
-      await page.setViewportSize({ width, height: 800 })
-      for (const path of pages) {
-        await page.goto(path)
-        await expect(page.locator('h1')).toBeVisible()
-        await settled(page, path)
-        if (path === '/design') {
-          await page.getByRole('button', { name: 'Saqlash' }).click()
-          await expect(page.getByText('Maktab nomini kiriting.')).toBeVisible()
-          for (const name of ['Diqqat', 'Xato']) {
-            await page.getByRole('button', { name, exact: true }).click()
-          }
+  test(`axe ${part + 1}: yorug‘ va qorong‘i, 320 va 1280px`, async ({ page }) => {
+    for (const path of pages) {
+      await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' })
+      await page.setViewportSize({ width: 320, height: 800 })
+      await page.goto(path)
+      await expect(page.locator('h1')).toBeVisible()
+      await settled(page, path)
+      if (path === '/design') {
+        await page.getByRole('button', { name: 'Saqlash' }).click()
+        await expect(page.getByText('Maktab nomini kiriting.')).toBeVisible()
+        for (const name of ['Diqqat', 'Xato']) {
+          await page.getByRole('button', { name, exact: true }).click()
         }
+      }
+      for (const [colorScheme, width] of [['light', 320], ['light', 1280], ['dark', 1280], ['dark', 320]]) {
+        await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' })
+        await page.setViewportSize({ width, height: 800 })
         const { violations } = await new AxeBuilder({ page })
           .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
           .analyze()
         expect(
-          violations.map(({ id, nodes }) => [id, nodes.map((node) => [node.html, node.any[0]?.data])]),
-          path,
+          violations.map(({ id, nodes }) => `${id}: ${nodes.map((node) => node.target)}`),
+          `${path} ${colorScheme} ${width}px`,
         ).toEqual([])
       }
-    })
-  }
+    }
+  })
 }
 
 test('dialog fokusni ushlaydi va qaytaradi', async ({ page }) => {
@@ -165,20 +167,23 @@ test('bosh sahifa navbarida faqat logotip va kirish tugmasi bor', async ({ page 
 })
 
 for (const [code, texts] of Object.entries(LANGUAGES)) {
-  test(`til: ${code}`, async ({ page }) => {
+  // Birinchi yarmi kirish oynasini ham tekshiradi.
+  for (const half of [0, 1]) test(`til: ${code} ${half + 1}`, async ({ page }) => {
     // Oyna ochilayotganda yarim shaffof bo‘ladi, kontrast animatsiyasiz o‘lchanadi.
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.setViewportSize({ width: 320, height: 800 })
     await page.goto('/')
     await page.getByLabel('Til', { exact: true }).selectOption(code)
     await expect(page.locator('h1')).toContainText(texts.h1)
-    await page.getByRole('button', { name: texts.button }).click()
-    await page.getByRole('dialog').getByRole('button', { name: texts.submit }).click()
-    const { violations } = await new AxeBuilder({ page }).analyze()
-    expect(violations.map(({ id }) => id)).toEqual([])
+    if (half === 0) {
+      await page.getByRole('button', { name: texts.button }).click()
+      await page.getByRole('dialog').getByRole('button', { name: texts.submit }).click()
+      const { violations } = await new AxeBuilder({ page }).analyze()
+      expect(violations.map(({ id }) => id)).toEqual([])
+    }
 
     // Tanlov yangilangandan keyin va boshqa hududlarda ham saqlanadi.
-    for (const path of PAGES) {
+    for (const path of PAGES.filter((_, i) => i % 2 === half)) {
       await page.goto(path)
       await expect(page.locator('html')).toHaveAttribute('lang', code)
       await expect(page.getByLabel(texts.language, { exact: true })).toHaveValue(code)

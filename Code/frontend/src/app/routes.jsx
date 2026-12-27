@@ -1,3 +1,4 @@
+import { ClassesPage } from '../features/academics/pages/ClassesPage.jsx'
 import { GatePage } from '../features/attendance/pages/GatePage.jsx'
 import { ChildrenPage } from '../features/guardians/pages/ChildrenPage.jsx'
 import { CreateChildPage } from '../features/guardians/pages/CreateChildPage.jsx'
@@ -17,6 +18,7 @@ import {
   NotFoundPage,
   PendingPage,
   ProfilePage,
+  SchoolClassPage,
   SchoolDashboardPage,
   SchoolMemberPage,
 } from './pages.jsx'
@@ -63,6 +65,7 @@ const SCHOOL_PAGES = {
   staff: <MembersPage key="staff" group="staff" />,
   students: <MembersPage key="students" group="students" />,
   parents: <SchoolGuardiansPage />,
+  'class-groups': <ClassesPage />,
   gate: <GatePage />,
 }
 
@@ -89,6 +92,7 @@ export const routes = [
   area('/platform', <PlatformLayout />, pending(platformNav)),
   area('/school/:schoolId', <SchoolLayout />, [
     ...withReady(SCHOOL_PAGES, schoolNav),
+    { path: 'class-groups/:classId', element: <SchoolClassPage /> },
     { path: 'people/:publicId', element: <SchoolMemberPage /> },
   ]),
 ]

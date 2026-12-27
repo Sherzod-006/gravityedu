@@ -2,6 +2,7 @@ import { isRouteErrorResponse, useRouteError } from 'react-router'
 import { Button } from '../components/Button.jsx'
 import { PageHeader } from '../components/PageHeader.jsx'
 import { StateView } from '../components/StateView.jsx'
+import { ClassPage } from '../features/academics/pages/ClassPage.jsx'
 import { MemberActivity, MyActivity } from '../features/activity/components/ActivityList.jsx'
 import { useActivityTexts } from '../features/activity/texts.js'
 import { MyPresence } from '../features/attendance/components/MyPresence.jsx'
@@ -22,6 +23,7 @@ import { usePreferencesTexts } from '../features/preferences/texts.js'
 import { SchoolStatistics } from '../features/reporting/components/SchoolStatistics.jsx'
 import { useMySchools, useMySchoolsQuery } from '../features/schools/api.js'
 import { MyRoles } from '../features/schools/components/MyRoles.jsx'
+import { PersonLine } from '../features/schools/components/PersonLine.jsx'
 import { DashboardPage } from '../features/schools/pages/DashboardPage.jsx'
 import { MemberPage } from '../features/schools/pages/MemberPage.jsx'
 import { useLanguage } from '../lib/i18n.js'
@@ -87,6 +89,10 @@ export function SchoolDashboardPage() {
       }
     />
   )
+}
+
+export function SchoolClassPage() {
+  return <ClassPage PersonLine={PersonLine} />
 }
 
 export function SchoolMemberPage() {

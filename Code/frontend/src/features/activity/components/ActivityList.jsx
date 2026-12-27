@@ -31,6 +31,11 @@ const ICONS = {
   CHILD_CREATED: 'students',
   CHILD_CHANGED: 'edit',
   CHILD_ACCOUNT_OPENED: 'key',
+  CLASS_CREATED: 'school',
+  CLASS_CHANGED: 'edit',
+  CLASS_DELETED: 'remove',
+  STUDENT_ENROLLED: 'students',
+  STUDENT_WITHDRAWN: 'close',
 }
 
 /** Amal paytida qayerda edi. Turniketdan aniqlanadi, kartasi yo‘q odamda noma’lum. */

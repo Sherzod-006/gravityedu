@@ -10,13 +10,13 @@ datasource db {
 
 /// Platformadagi yagona shaxs. Rol va maktab alohida a'zolikda bo'ladi.
 model Person {
-  id          String             @id @default(uuid()) @db.Uuid
-  createdAt   DateTime           @default(now()) @db.Timestamptz(3)
-  updatedAt   DateTime           @updatedAt @db.Timestamptz(3)
+  id          String              @id @default(uuid()) @db.Uuid
+  createdAt   DateTime            @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime            @updatedAt @db.Timestamptz(3)
   /// 8 xonali ID: odam uni aytadi, administrator rolni shu orqali tayinlaydi. Maxfiy emas.
-  publicId    String             @unique @default(dbgenerated("next_public_id()"))
+  publicId    String              @unique @default(dbgenerated("next_public_id()"))
   fullName    String
-  birthDate   DateTime?          @db.Date
+  birthDate   DateTime?           @db.Date
   phone       String?
   region      String?
   district    String?
@@ -25,10 +25,11 @@ model Person {
   memberships SchoolMembership[]
   photo       PersonPhoto?
   passages    GatePassage[]
-  activity    ActivityEvent[]    @relation("actor")
-  mentionedIn ActivityEvent[]    @relation("subject")
-  children    GuardianLink[]     @relation("guardian")
-  guardians   GuardianLink[]     @relation("student")
+  activity    ActivityEvent[]     @relation("actor")
+  mentionedIn ActivityEvent[]     @relation("subject")
+  children    GuardianLink[]      @relation("guardian")
+  guardians   GuardianLink[]      @relation("student")
+  enrollments StudentEnrollment[]
 }
 
 /// Profil rasmi: brauzer 256x256 JPEG qilib yuboradi. Hajm chegarasi migratsiyada (CHECK).
@@ -82,33 +83,36 @@ enum MembershipStatus {
 }
 
 model School {
-  id          String             @id @default(uuid()) @db.Uuid
-  createdAt   DateTime           @default(now()) @db.Timestamptz(3)
-  updatedAt   DateTime           @updatedAt @db.Timestamptz(3)
+  id          String              @id @default(uuid()) @db.Uuid
+  createdAt   DateTime            @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime            @updatedAt @db.Timestamptz(3)
   name        String
   region      String
   address     String
-  status      SchoolStatus       @default(SETUP)
+  status      SchoolStatus        @default(SETUP)
   memberships SchoolMembership[]
   passages    GatePassage[]
-  activity    ActivityEvent[]    @relation("about")
-  hosted      ActivityEvent[]    @relation("place")
+  activity    ActivityEvent[]     @relation("about")
+  hosted      ActivityEvent[]     @relation("place")
+  classGroups ClassGroup[]
+  enrollments StudentEnrollment[]
 }
 
 /// Shaxsning bitta maktabdagi bitta roli. Tugagan a'zolik o'chirilmaydi.
 /// Ochiq a'zolik yagonaligi va sana tartibi migratsiyada SQL bilan yozilgan.
 model SchoolMembership {
-  id        String           @id @default(uuid()) @db.Uuid
-  createdAt DateTime         @default(now()) @db.Timestamptz(3)
-  updatedAt DateTime         @updatedAt @db.Timestamptz(3)
-  personId  String           @db.Uuid
-  person    Person           @relation(fields: [personId], references: [id], onDelete: Restrict)
-  schoolId  String           @db.Uuid
-  school    School           @relation(fields: [schoolId], references: [id], onDelete: Restrict)
-  roleCode  String
-  startsOn  DateTime         @db.Date
-  endsOn    DateTime?        @db.Date
-  status    MembershipStatus @default(PENDING)
+  id         String           @id @default(uuid()) @db.Uuid
+  createdAt  DateTime         @default(now()) @db.Timestamptz(3)
+  updatedAt  DateTime         @updatedAt @db.Timestamptz(3)
+  personId   String           @db.Uuid
+  person     Person           @relation(fields: [personId], references: [id], onDelete: Restrict)
+  schoolId   String           @db.Uuid
+  school     School           @relation(fields: [schoolId], references: [id], onDelete: Restrict)
+  roleCode   String
+  startsOn   DateTime         @db.Date
+  endsOn     DateTime?        @db.Date
+  status     MembershipStatus @default(PENDING)
+  homeroomOf ClassGroup[]
 
   @@index([personId])
   @@index([schoolId, roleCode])
@@ -194,4 +198,78 @@ model GuardianLink {
 
   @@index([guardianId])
   @@index([studentId])
+}
+
+/// O'quv yili butun platforma uchun bitta. Joriysi birinchi kerak bo'lganda ochiladi (academic-years.service.ts).
+model AcademicYear {
+  id          String              @id @default(uuid()) @db.Uuid
+  createdAt   DateTime            @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime            @updatedAt @db.Timestamptz(3)
+  name        String
+  startsOn    DateTime            @unique @db.Date
+  endsOn      DateTime            @db.Date
+  classGroups ClassGroup[]
+  enrollments StudentEnrollment[]
+}
+
+/// 1-11 daraja. Qatorlarni migratsiya yozadi.
+model GradeLevel {
+  id          String       @id @default(uuid()) @db.Uuid
+  createdAt   DateTime     @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime     @updatedAt @db.Timestamptz(3)
+  number      Int          @unique
+  classGroups ClassGroup[]
+}
+
+/// Bir o'quv yilidagi sinf. `name` - faqat harfi: 7-A sinfda "A".
+model ClassGroup {
+  id                   String              @id @default(uuid()) @db.Uuid
+  createdAt            DateTime            @default(now()) @db.Timestamptz(3)
+  updatedAt            DateTime            @updatedAt @db.Timestamptz(3)
+  schoolId             String              @db.Uuid
+  school               School              @relation(fields: [schoolId], references: [id], onDelete: Restrict)
+  academicYearId       String              @db.Uuid
+  academicYear         AcademicYear        @relation(fields: [academicYearId], references: [id], onDelete: Restrict)
+  gradeLevelId         String              @db.Uuid
+  gradeLevel           GradeLevel          @relation(fields: [gradeLevelId], references: [id], onDelete: Restrict)
+  name                 String
+  capacity             Int
+  /// Sinf rahbarining o'qituvchilik a'zoligi. A'zolik tugasa rahbar yo'q hisoblanadi.
+  homeroomMembershipId String?             @db.Uuid
+  homeroomMembership   SchoolMembership?   @relation(fields: [homeroomMembershipId], references: [id], onDelete: SetNull)
+  enrollments          StudentEnrollment[]
+
+  @@unique([schoolId, academicYearId, gradeLevelId, name])
+  /// Biriktirishning maktabi va yili sinfnikidan farq qilmasligi uchun (StudentEnrollment).
+  @@unique([id, schoolId, academicYearId])
+}
+
+enum EnrollmentStatus {
+  PENDING
+  ACTIVE
+  TRANSFERRED
+  WITHDRAWN
+  GRADUATED
+}
+
+/// O'quvchining sinfda o'qigan davri. Yozuv o'chirilmaydi: boshqa sinfga o'tsa TRANSFERRED, chiqarilsa WITHDRAWN.
+/// Bir yilda bitta faol sinf sharti migratsiyada SQL bilan yozilgan.
+model StudentEnrollment {
+  id             String           @id @default(uuid()) @db.Uuid
+  createdAt      DateTime         @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime         @updatedAt @db.Timestamptz(3)
+  studentId      String           @db.Uuid
+  student        Person           @relation(fields: [studentId], references: [id], onDelete: Restrict)
+  schoolId       String           @db.Uuid
+  school         School           @relation(fields: [schoolId], references: [id], onDelete: Restrict)
+  academicYearId String           @db.Uuid
+  academicYear   AcademicYear     @relation(fields: [academicYearId], references: [id], onDelete: Restrict)
+  classGroupId   String           @db.Uuid
+  classGroup     ClassGroup       @relation(fields: [classGroupId, schoolId, academicYearId], references: [id, schoolId, academicYearId], onDelete: Restrict)
+  startsOn       DateTime         @db.Date
+  endsOn         DateTime?        @db.Date
+  status         EnrollmentStatus @default(PENDING)
+
+  @@index([studentId])
+  @@index([classGroupId])
 }
