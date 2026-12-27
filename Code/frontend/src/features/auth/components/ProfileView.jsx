@@ -4,6 +4,7 @@ import { Tabs } from '../../../components/Tabs.jsx'
 import { useToast } from '../../../components/toast-context.js'
 import { formatDate } from '../../../lib/format.js'
 import { useLanguage } from '../../../lib/i18n.js'
+import { useTexts } from '../../../lib/texts.js'
 import { useSession } from '../api.js'
 import { DETAIL_FIELDS, nextMissingDetail } from '../completeness.js'
 import { useAuthTexts } from '../texts.js'
@@ -26,6 +27,7 @@ const formatPhone = (phone) =>
  */
 export function ProfileView({ roles, appearance }) {
   const t = useAuthTexts()
+  const { regions } = useTexts()
   const toast = useToast()
   const language = useLanguage()
   const { user } = useSession().data
@@ -74,7 +76,7 @@ export function ProfileView({ roles, appearance }) {
     ...user,
     birthDate: user.birthDate && formatDate(user.birthDate, language),
     phone: user.phone && formatPhone(user.phone),
-    region: user.region && (t.regions[user.region] ?? user.region),
+    region: user.region && (regions[user.region] ?? user.region),
   }
   const row = { active, onEdit: edit }
   const form = { onSaved: stop, onCancel: stop }

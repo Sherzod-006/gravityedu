@@ -1,14 +1,74 @@
 /**
  * Mahalliy sinov ma’lumoti: bitta maktab va ixtiyoriy ravishda unga a’zolik.
  * npm run db:seed -- email@example.com [ROL]
+ * npm run db:seed -- --demo        # diagrammalar uchun o‘ylab topilgan odamlar
+ * npm run db:seed -- --clear-demo  # ularni o‘chirish
  */
 import { NestFactory } from '@nestjs/core';
+import { today } from './common/calendar.js';
 import { AppModule } from './app.module.js';
 import { MembershipsService } from './modules/people/memberships.service.js';
+import { REGIONS } from './modules/people/regions.js';
 import { ROLE_CODES, type RoleCode } from './modules/people/roles.js';
 import { PrismaService } from './prisma/prisma.service.js';
 
 const SCHOOL_ID = '5c400100-0000-4000-8000-000000000001';
+
+// Sinov odamlari shu ID lar bilan yaratiladi va faqat shu ID lar bo‘yicha o‘chiriladi.
+const demoId = (index: number) =>
+  `5c400200-0000-4000-8000-${String(index).padStart(12, '0')}`;
+const DEMO_GROUPS: [RoleCode, string, number][] = [
+  ['STUDENT', 'O‘quvchi', 120],
+  ['PARENT', 'Ota-ona', 60],
+  ['TEACHER', 'O‘qituvchi', 14],
+  ['ACADEMIC_MANAGER', 'Mudir', 1],
+  ['ACCOUNTANT', 'Hisobchi', 1],
+  ['ADMISSION_OFFICER', 'Qabul', 1],
+];
+
+const daysAgo = (days: number) =>
+  new Date(today().getTime() - days * 86_400_000);
+
+/** Tasodifsiz: har safar bir xil odamlar chiqadi. */
+const demoPeople = () =>
+  DEMO_GROUPS.flatMap(([roleCode, name, count]) =>
+    Array.from({ length: count }, (_, i) => ({ roleCode, name, i })),
+  ).map(({ roleCode, name, i }, index) => {
+    const spread = (index * 7919) % 1000;
+    const student = roleCode === 'STUDENT';
+    const joined =
+      student || roleCode === 'PARENT'
+        ? (spread * 420) / 1000
+        : 30 + spread * 2;
+    const left = index % 13 === 0 && joined > 60;
+    return {
+      person: {
+        id: demoId(index),
+        fullName: `Sinov ${name} ${i + 1}`,
+        birthDate:
+          index % 9 === 0
+            ? null
+            : daysAgo(
+                Math.round(
+                  (student ? 6.5 + (spread % 110) / 10 : 27 + (spread % 30)) *
+                    365.25,
+                ),
+              ),
+        region:
+          index % 11 === 0
+            ? null
+            : REGIONS[Math.floor((spread / 1000) ** 2 * 7)],
+      },
+      membership: {
+        personId: demoId(index),
+        schoolId: SCHOOL_ID,
+        roleCode,
+        startsOn: daysAgo(Math.round(joined)),
+        endsOn: left ? daysAgo(Math.round(joined / 3)) : null,
+        status: left ? ('ENDED' as const) : ('ACTIVE' as const),
+      },
+    };
+  });
 
 const [email, role = 'SCHOOL_ADMIN'] = process.argv.slice(2);
 const app = await NestFactory.createApplicationContext(AppModule, {
@@ -19,6 +79,7 @@ try {
   if (!['localhost', '127.0.0.1'].includes(hostname)) {
     throw new Error('Sinov ma’lumoti faqat mahalliy bazaga yoziladi.');
   }
+  const demo = email === '--demo' || email === '--clear-demo';
   if (!ROLE_CODES.includes(role as RoleCode)) {
     throw new Error(`Rol noto‘g‘ri. Mumkin: ${ROLE_CODES.join(', ')}`);
   }
@@ -36,7 +97,26 @@ try {
   });
   console.log(`Maktab: ${school.name}, /school/${school.id}`);
 
-  if (email) {
+  if (demo) {
+    const people = demoPeople();
+    const ids = people.map(({ person }) => person.id);
+    await prisma.$transaction(async (tx) => {
+      await tx.schoolMembership.deleteMany({
+        where: { personId: { in: ids } },
+      });
+      await tx.person.deleteMany({ where: { id: { in: ids } } });
+      if (email === '--clear-demo') return;
+      await tx.person.createMany({ data: people.map(({ person }) => person) });
+      await tx.schoolMembership.createMany({
+        data: people.map(({ membership }) => membership),
+      });
+    });
+    console.log(
+      email === '--demo'
+        ? `Sinov odamlari: ${ids.length}`
+        : 'Sinov odamlari o‘chirildi.',
+    );
+  } else if (email) {
     const account = await prisma.account.findUnique({
       where: { email: email.trim().toLowerCase() },
     });

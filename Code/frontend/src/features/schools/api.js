@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query'
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '../../lib/http.js'
 
 /**
@@ -17,3 +17,39 @@ export const useWorkspace = (schoolId) =>
     queryKey: ['schools', schoolId, 'workspace'],
     queryFn: ({ signal }) => api(`/schools/${encodeURIComponent(schoolId)}/workspace`, { signal }),
   })
+
+const schoolPath = (schoolId) => `/schools/${encodeURIComponent(schoolId)}`
+
+/** `group`: `staff` yoki `students`. Sahifa almashganda eski ro‘yxat ko‘rinib turadi. */
+export const useMembers = (schoolId, { group, search, cursor }) =>
+  useQuery({
+    queryKey: ['schools', schoolId, 'members', { group, search, cursor }],
+    queryFn: ({ signal }) => {
+      const query = new URLSearchParams({ group, ...(search && { search }), ...(cursor && { cursor }) })
+      return api(`${schoolPath(schoolId)}/members?${query}`, { signal })
+    },
+    placeholderData: keepPreviousData,
+  })
+
+/** 8 xonali ID egasi. `publicId` to‘liq bo‘lmaguncha so‘rov yuborilmaydi. */
+export const usePerson = (schoolId, publicId) =>
+  useQuery({
+    queryKey: ['schools', schoolId, 'people', publicId],
+    queryFn: ({ signal }) => api(`${schoolPath(schoolId)}/people/${publicId}`, { signal }),
+    enabled: Boolean(publicId),
+  })
+
+// Rol o‘zgarsa ro‘yxat, statistika va o‘zimizning ruxsatimiz ham yangilanadi.
+function useMembershipMutation(mutationFn) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['schools'] }),
+  })
+}
+
+export const useAssignRole = (schoolId) =>
+  useMembershipMutation((body) => api(`${schoolPath(schoolId)}/memberships`, { method: 'POST', body }))
+
+export const useEndRole = (schoolId) =>
+  useMembershipMutation((id) => api(`${schoolPath(schoolId)}/memberships/${id}`, { method: 'DELETE' }))

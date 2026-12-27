@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { api } from '../../lib/http.js'
+import { api, fileUrl } from '../../lib/http.js'
 import { restoreReminder } from './reminder.js'
 
 const SESSION_KEY = ['session']
@@ -55,7 +55,7 @@ export const useRemovePhoto = () =>
   useProfileMutation(() => api('/me/photo', { method: 'DELETE' }))
 
 /** Rasm manzili `<img>` uchun. */
-export const photoSrc = ({ photoUrl }) => photoUrl && `/api${photoUrl}`
+export const photoSrc = ({ photoUrl }) => fileUrl(photoUrl)
 
 export const useChangeEmail = () =>
   useProfileMutation((values) => api('/me/email', { method: 'POST', body: values }))

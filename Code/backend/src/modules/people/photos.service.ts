@@ -8,6 +8,15 @@ const JPEG_START = Buffer.from([0xff, 0xd8, 0xff]);
 export const photoUrl = (photo: { updatedAt: Date } | null): string | null =>
   photo && `/me/photo?v=${photo.updatedAt.getTime()}`;
 
+/** Maktab xodimlari ko‘radigan manzil: a’zolik va rol har so‘rovda tekshiriladi. */
+export const memberPhotoUrl = (
+  schoolId: string,
+  publicId: string,
+  photo: { updatedAt: Date } | null,
+): string | null =>
+  photo &&
+  `/schools/${schoolId}/people/${publicId}/photo?v=${photo.updatedAt.getTime()}`;
+
 @Injectable()
 export class PhotosService {
   constructor(private readonly prisma: PrismaService) {}

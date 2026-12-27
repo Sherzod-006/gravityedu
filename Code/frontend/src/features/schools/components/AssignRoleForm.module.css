@@ -1,0 +1,17 @@
+.form {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.found {
+  padding: var(--space-3);
+  background: var(--surface-active);
+  border-radius: var(--radius-control);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}

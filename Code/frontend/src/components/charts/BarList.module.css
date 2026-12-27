@@ -1,0 +1,28 @@
+.list {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list p {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.list p span {
+  min-width: 0;
+}
+
+.list strong {
+  font-variant-numeric: tabular-nums;
+}
+
+.bar {
+  display: block;
+  height: 0.625rem;
+  margin-top: var(--space-1);
+  border-radius: 0 4px 4px 0;
+}

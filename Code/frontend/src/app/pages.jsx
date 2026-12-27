@@ -5,7 +5,9 @@ import { StateView } from '../components/StateView.jsx'
 import { ProfileView } from '../features/auth/components/ProfileView.jsx'
 import { PreferencesCard } from '../features/preferences/components/PreferencesCard.jsx'
 import { usePreferencesTexts } from '../features/preferences/texts.js'
+import { SchoolStatistics } from '../features/reporting/components/SchoolStatistics.jsx'
 import { MyRoles } from '../features/schools/components/MyRoles.jsx'
+import { DashboardPage } from '../features/schools/pages/DashboardPage.jsx'
 import { useLanguage } from '../lib/i18n.js'
 import { BRAND, useTexts } from '../lib/texts.js'
 import styles from './pages.module.css'
@@ -33,6 +35,10 @@ export function ProfilePage() {
       />
     </>
   )
+}
+
+export function SchoolDashboardPage() {
+  return <DashboardPage statistics={<SchoolStatistics />} />
 }
 
 export function LoadingPage() {

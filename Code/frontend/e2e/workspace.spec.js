@@ -221,23 +221,6 @@ test('profilda rollar maktabi bilan ko‘rinadi', async ({ page }) => {
   await expect(roles.locator('svg')).toHaveCount(2)
 })
 
-test('boshqaruv panelida bo‘lim qidiriladi', async ({ page }) => {
-  await page.goto('/school/demo')
-  const main = page.getByRole('main')
-  await expect(page.locator('h1')).toContainText(USER.fullName)
-  await main.getByRole('button', { name: 'Eslatmani yopish' }).click()
-  await expect(main.getByRole('link')).toHaveCount(17)
-  const search = main.getByLabel('Bo‘limni topish')
-  await search.fill("o'quv")
-  await expect(main.getByRole('link')).toHaveText(['O‘quvchilar'])
-  await search.fill('yo‘q bo‘lim')
-  await expect(main.getByText('Bunday bo‘lim topilmadi')).toBeVisible()
-  await main.getByRole('button', { name: 'Qidiruvni tozalash' }).click()
-  await search.fill('davom')
-  await main.getByRole('link', { name: 'Davomat' }).click()
-  await expect(page.locator('h1')).toHaveText('Davomat')
-})
-
 test('yon menyu yig‘iladi va holati saqlanadi', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 })
   await page.goto('/school/demo')

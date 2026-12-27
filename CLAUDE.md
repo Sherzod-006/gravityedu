@@ -78,6 +78,7 @@ docker compose up -d --wait
 npm run start:dev     # http://localhost:3000
 npm run db:migrate    # ishchi (mahalliy) bazaga yangi migratsiya
 npm run db:seed -- email@example.com [ROL]   # sinov maktabi va unga a’zolik
+npm run db:seed -- --demo     # diagrammalar uchun o‘ylab topilgan odamlar, `--clear-demo` o‘chiradi
 npm run build && npm run lint && npm test && npm run test:e2e
 # Code/frontend
 npm run dev           # http://localhost:5173, /api/* backendga uzatiladi
@@ -168,6 +169,8 @@ Code/frontend/src/
 
 - To‘rt hudud, har biri o‘z layoutida: **Public** (katalog, profil, taqvim), **Personal** (profil, rol so‘rovi, arizalar), **Platform** (boshqaruv), **School** (tanlangan maktab va rol kabineti).
 - `/design` (faqat dev) umumiy komponentlar va holatlarini ko‘rsatadi. Yangi umumiy komponentni shu yerga ham qo‘sh.
+- Diagrammalar `components/charts/` da qo‘lda chizilgan (kutubxonasiz): `ChartCard` ichida `LineChart`, `ColumnChart`, `DonutChart`, `BarList`. Ranglar faqat `--chart-1…5`, har guruhning rangi o‘zgarmas.
+- Bo‘limni rollarga cheklash: `navigation.js` da `roles`, backendda `@AllowRoles(...)`.
 - Modul qurilganda `routes.jsx` dagi `PendingPage` haqiqiy sahifaga almashtiriladi. Yangi sahifani `e2e/foundation.spec.js` dagi `PAGES` ga qo‘sh.
 - `components/` biznes mantiqni bilmaydi. Feature boshqa feature’ning ichki fayllarini import qilmaydi.
 - Tanlangan maktab URL’da tursin (`/school/:schoolId/...`), shunda havola va yangilash to‘g‘ri ishlaydi. **[Taklif]**

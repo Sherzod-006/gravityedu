@@ -1,7 +1,4 @@
-/**
- * Hududlar menyusi. Modul qurilganda bandiga `ready: true` qo‘shiladi: boshqaruv panelida "Tez orada" yo‘qoladi.
- * (Plan/03 va Plan/04 bo‘limlar xaritasi). Rolga moslash 3-bosqichda.
- */
+/** Hududlar menyusi (Plan/03 va Plan/04 bo‘limlar xaritasi). */
 
 /** Ochiq sahifalar yo‘llari. Navbarda ko‘rsatilmaydi (Plan/QARORLAR.md). */
 export const publicNav = [
@@ -43,13 +40,16 @@ export const platformNav = [
   },
 ]
 
+const MANAGERS = ['SCHOOL_ADMIN', 'DIRECTOR']
+
+/** `roles` — bo‘lim faqat shu rollarga ko‘rinadi. Bu qulaylik, himoya serverda. */
 export const schoolNav = [
   { items: [{ path: '', icon: 'dashboard', label: { uz: 'Boshqaruv paneli', ru: 'Панель управления', en: 'Dashboard' } }] },
   {
     label: { uz: 'Odamlar', ru: 'Люди', en: 'People' },
     items: [
-      { path: 'staff', icon: 'staff', label: { uz: 'Xodimlar', ru: 'Сотрудники', en: 'Staff' } },
-      { path: 'students', icon: 'students', label: { uz: 'O‘quvchilar', ru: 'Ученики', en: 'Students' } },
+      { path: 'staff', icon: 'staff', label: { uz: 'Xodimlar', ru: 'Сотрудники', en: 'Staff' }, roles: MANAGERS },
+      { path: 'students', icon: 'students', label: { uz: 'O‘quvchilar', ru: 'Ученики', en: 'Students' }, roles: MANAGERS },
       { path: 'parents', icon: 'people', label: { uz: 'Ota-onalar', ru: 'Родители', en: 'Parents' } },
       { path: 'class-groups', icon: 'school', label: { uz: 'Sinflar va guruhlar', ru: 'Классы и группы', en: 'Classes and groups' } },
     ],
@@ -78,3 +78,10 @@ export const schoolNav = [
     ],
   },
 ]
+
+/** Shu rollarga ochiq bo‘limlar. */
+export const visibleTo = (roles, groups) =>
+  groups.map((group) => ({
+    ...group,
+    items: group.items.filter((item) => !item.roles || item.roles.some((role) => roles.includes(role))),
+  }))

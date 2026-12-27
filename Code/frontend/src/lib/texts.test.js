@@ -2,6 +2,7 @@ import { afterEach, expect, it, vi } from 'vitest'
 import * as navigation from '../app/navigation.js'
 import { authDictionary } from '../features/auth/texts.js'
 import { preferencesDictionary } from '../features/preferences/texts.js'
+import { reportingDictionary } from '../features/reporting/texts.js'
 import { schoolsDictionary } from '../features/schools/texts.js'
 import { api } from './http.js'
 import { LANGUAGES, setLanguage } from './i18n.js'
@@ -23,6 +24,7 @@ it('kalitlar uchala tilda bir xil', () => {
   for (const code of codes) {
     expect(keys(authDictionary[code])).toEqual(keys(authDictionary.uz))
     expect(keys(preferencesDictionary[code])).toEqual(keys(preferencesDictionary.uz))
+    expect(keys(reportingDictionary[code])).toEqual(keys(reportingDictionary.uz))
     expect(keys(schoolsDictionary[code])).toEqual(keys(schoolsDictionary.uz))
     expect(keys(withoutCodes(dictionary[code]))).toEqual(keys(withoutCodes(dictionary.uz)))
   }
@@ -31,6 +33,7 @@ it('kalitlar uchala tilda bir xil', () => {
 
 it('menyuning har bandi uchala tilda nomlangan', () => {
   const labels = Object.values(navigation)
+    .filter(Array.isArray)
     .flat()
     .flatMap((entry) => [entry, ...(entry.items ?? [])])
     .map((entry) => entry.label)

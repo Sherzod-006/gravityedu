@@ -7,7 +7,7 @@ import { useWorkspace } from '../../features/schools/api.js'
 import { RoleBadges } from '../../features/schools/components/RoleBadges.jsx'
 import { AccessDenied } from '../../features/schools/pages/AccessDenied.jsx'
 import { useTexts } from '../../lib/texts.js'
-import { platformNav, schoolNav } from '../navigation.js'
+import { platformNav, schoolNav, visibleTo } from '../navigation.js'
 import { PublicLayout } from './PublicLayout.jsx'
 import { WorkspaceLayout } from './WorkspaceLayout.jsx'
 
@@ -59,8 +59,8 @@ function SchoolWorkspace() {
       base={`/school/${schoolId}`}
       context={data.school.name}
       role={<RoleBadges roles={data.roles} />}
-      groups={schoolNav}
-      outletContext={{ user: session.data.user, roles: data.roles, groups: schoolNav }}
+      groups={visibleTo(data.roles, schoolNav)}
+      outletContext={{ user: session.data.user, roles: data.roles }}
     />
   )
 }

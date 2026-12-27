@@ -6,6 +6,11 @@ import { z } from 'zod'
 import { Avatar } from '../../../components/Avatar.jsx'
 import { Button } from '../../../components/Button.jsx'
 import { Card } from '../../../components/Card.jsx'
+import { BarList } from '../../../components/charts/BarList.jsx'
+import { ChartCard } from '../../../components/charts/ChartCard.jsx'
+import { ColumnChart } from '../../../components/charts/ColumnChart.jsx'
+import { DonutChart } from '../../../components/charts/DonutChart.jsx'
+import { LineChart } from '../../../components/charts/LineChart.jsx'
 import { Dialog } from '../../../components/Dialog.jsx'
 import { SelectField, TextareaField, TextField } from '../../../components/Field.jsx'
 import { IconButton } from '../../../components/IconButton.jsx'
@@ -114,6 +119,40 @@ function TabsDemo() {
     >
       <p>{tab === 'lessons' ? 'Darslar ro‘yxati' : 'O‘quvchilar ro‘yxati'}</p>
     </Tabs>
+  )
+}
+
+const QUARTERS = ['1-chorak', '2-chorak', '3-chorak', '4-chorak'].map((label) => ({ key: label, label, short: label }))
+const PARTS = [
+  { key: 'a', label: 'Namuna A', color: 'var(--chart-1)', values: [40, 52, 61, 74] },
+  { key: 'b', label: 'Namuna B', color: 'var(--chart-2)', values: [22, 20, 31, 28] },
+]
+
+function ChartsDemo() {
+  const table = {
+    columns: [
+      { key: 'id', header: 'Chorak' },
+      ...PARTS.map(({ key, label }) => ({ key, header: label, numeric: true })),
+    ],
+    rows: QUARTERS.map(({ key }, index) => ({ id: key, a: PARTS[0].values[index], b: PARTS[1].values[index] })),
+  }
+  const last = PARTS.map(({ values, ...part }) => ({ ...part, value: values.at(-1) }))
+  return (
+    <div className={styles.cards}>
+      <ChartCard title="Chiziqli" legend={PARTS} table={table}>
+        <LineChart label="Chiziqli" points={QUARTERS} series={PARTS} />
+      </ChartCard>
+      <ChartCard title="Ustunli" legend={PARTS} table={table}>
+        <ColumnChart label="Ustunli" points={QUARTERS} series={PARTS} />
+      </ChartCard>
+      <ChartCard title="Doiraviy">
+        <DonutChart parts={last} />
+      </ChartCard>
+      <ChartCard title="Reyting">
+        <BarList items={last} color="var(--chart-5)" />
+      </ChartCard>
+      <ChartCard title="Bo‘sh" empty={{ title: 'Hali ma’lumot yo‘q' }} />
+    </div>
   )
 }
 
@@ -322,6 +361,10 @@ export function DesignPage() {
 
       <Section title="Jadval">
         <DemoTable />
+      </Section>
+
+      <Section title="Diagrammalar">
+        <ChartsDemo />
       </Section>
 
       <Section title="Kartalar">

@@ -1,0 +1,86 @@
+.donut {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+}
+
+.ring {
+  position: relative;
+  flex: none;
+  width: min(11rem, 100%);
+}
+
+.ring svg {
+  display: block;
+  transform: rotate(-90deg);
+}
+
+.ring circle {
+  fill: none;
+  stroke-width: 14;
+  transition: opacity var(--motion);
+}
+
+.faded {
+  opacity: 0.35;
+}
+
+.center {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  color: var(--muted);
+  font-size: var(--text-caption);
+  pointer-events: none;
+}
+
+.center strong {
+  color: var(--text);
+  font-size: var(--text-heading);
+  line-height: 1.1;
+}
+
+.parts {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+
+.parts li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-control);
+}
+
+.active {
+  background: var(--surface-hover);
+}
+
+.label {
+  flex: 1;
+  min-width: 0;
+}
+
+.parts strong,
+.share {
+  font-variant-numeric: tabular-nums;
+}
+
+.share {
+  min-width: 3em;
+  color: var(--muted);
+  font-size: var(--text-caption);
+  text-align: end;
+}
+
+.swatch {
+  flex: none;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 2px;
+}

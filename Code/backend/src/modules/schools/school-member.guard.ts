@@ -4,7 +4,9 @@ import {
   ExecutionContext,
   HttpStatus,
   Injectable,
+  SetMetadata,
 } from '@nestjs/common';
+import { Reflector } from '@nestjs/core';
 import { isUUID } from 'class-validator';
 import { AppException } from '../../common/errors/app.exception.js';
 import type { AuthenticatedRequest } from '../auth/session.guard.js';
@@ -12,10 +14,17 @@ import {
   MembershipsService,
   type SchoolRoles,
 } from '../people/memberships.service.js';
+import type { RoleCode } from '../people/roles.js';
 
 interface SchoolRequest extends AuthenticatedRequest {
   membership: SchoolRoles;
 }
+
+const ALLOWED_ROLES = 'allowedRoles';
+
+/** `SchoolMemberGuard` bilan birga: a’zo shu rollardan kamida bittasiga ega bo‘lsin. */
+export const AllowRoles = (...roles: RoleCode[]) =>
+  SetMetadata(ALLOWED_ROLES, roles);
 
 /**
  * Yo‘ldagi `:schoolId` maktabiga amaldagi a’zolikni talab qiladi. `SessionGuard` dan keyin qo‘yiladi.
@@ -23,7 +32,10 @@ interface SchoolRequest extends AuthenticatedRequest {
  */
 @Injectable()
 export class SchoolMemberGuard implements CanActivate {
-  constructor(private readonly memberships: MembershipsService) {}
+  constructor(
+    private readonly memberships: MembershipsService,
+    private readonly reflector: Reflector,
+  ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = context.switchToHttp().getRequest<SchoolRequest>();
@@ -39,6 +51,17 @@ export class SchoolMemberGuard implements CanActivate {
         HttpStatus.FORBIDDEN,
         'SCHOOL_ACCESS_DENIED',
         'Bu maktab kabinetiga ruxsatingiz yo‘q.',
+      );
+    }
+    const allowed = this.reflector.getAllAndOverride<RoleCode[] | undefined>(
+      ALLOWED_ROLES,
+      [context.getHandler(), context.getClass()],
+    );
+    if (allowed && !membership.roles.some((role) => allowed.includes(role))) {
+      throw new AppException(
+        HttpStatus.FORBIDDEN,
+        'ROLE_NOT_ALLOWED',
+        'Bu bo‘lim sizning rolingizga ochiq emas.',
       );
     }
     request.membership = membership;

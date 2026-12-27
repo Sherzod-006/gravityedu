@@ -1,0 +1,35 @@
+.groups {
+  position: absolute;
+  inset: 0;
+  display: flex;
+}
+
+.group {
+  display: flex;
+  flex: 1 1 0;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  padding-inline: 0.8%; /* butun diagramma enidan */
+}
+
+.active {
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+}
+
+.column {
+  position: relative;
+  flex: 0 1 1.5rem;
+  min-width: 0;
+  border-radius: 4px 4px 0 0;
+}
+
+.value {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  color: var(--text);
+  font-weight: 600;
+  transform: translateX(-50%);
+}

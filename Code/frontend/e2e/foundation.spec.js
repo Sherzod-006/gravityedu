@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test'
 import { mockCabinet, USER } from './support/mocks.js'
 
 const WIDTHS = [320, 375, 768, 1024, 1440, 1920]
-const PAGES = ['/', '/schools', '/me', '/me?tab=security', '/me?tab=appearance', '/platform', '/school/demo', '/school/demo/students', '/design', '/yoq']
+const PAGES = ['/', '/schools', '/me', '/me?tab=security', '/me?tab=appearance', '/platform', '/school/demo', '/school/demo/staff', '/school/demo/students', '/school/demo/finance', '/design', '/yoq']
 
 const LANGUAGES = {
   ru: { h1: 'Найдите школу', button: 'Войти', language: 'Язык', submit: 'Войти в аккаунт' },
@@ -19,12 +19,19 @@ test.beforeEach(async ({ page }) => {
 const overflow = (page) =>
   page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
 
+/** Ma’lumotli sahifada o‘lchov yuklanib bo‘lgach qilinadi. */
+const settled = async (page, path) => {
+  if (path === '/school/demo') await expect(page.locator('main h3')).toHaveCount(6)
+  if (/staff|students/.test(path)) await expect(page.locator('main tbody tr')).toHaveCount(1)
+}
+
 for (const width of WIDTHS) {
   test(`${width}px: gorizontal aylanish yo‘q`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 })
     for (const path of PAGES) {
       await page.goto(path)
       await expect(page.locator('h1')).toBeVisible()
+      await settled(page, path)
       expect(await overflow(page), path).toBeLessThanOrEqual(0)
       const menu = page.getByRole('button', { name: 'Menyu' })
       if (await menu.isVisible()) {
@@ -39,6 +46,7 @@ test('matn 200% kattalashganda sahifa sig‘adi', async ({ page }) => {
   await page.setViewportSize({ width: 640, height: 800 })
   for (const path of PAGES) {
     await page.goto(path)
+    await settled(page, path)
     await page.addStyleTag({ content: 'html { font-size: 200% }' })
     await expect(page.locator('h1')).toBeVisible()
     expect(await overflow(page), path).toBeLessThanOrEqual(0)
@@ -53,6 +61,7 @@ for (const colorScheme of ['light', 'dark']) {
       for (const path of PAGES) {
         await page.goto(path)
         await expect(page.locator('h1')).toBeVisible()
+        await settled(page, path)
         if (path === '/design') {
           await page.getByRole('button', { name: 'Saqlash' }).click()
           await expect(page.getByText('Maktab nomini kiriting.')).toBeVisible()
@@ -167,6 +176,7 @@ for (const [code, texts] of Object.entries(LANGUAGES)) {
       await expect(page.locator('html')).toHaveAttribute('lang', code)
       await expect(page.getByLabel(texts.language, { exact: true })).toHaveValue(code)
       await expect(page.locator('h1')).toBeVisible()
+      await settled(page, path)
       expect(await overflow(page), path).toBeLessThanOrEqual(0)
       // `/design` faqat ishlab chiqishda ochiladi va tarjima qilinmaydi.
       if (code === 'ru' && path !== '/design') {

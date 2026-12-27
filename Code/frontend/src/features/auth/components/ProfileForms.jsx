@@ -3,6 +3,7 @@ import { useEffect, useMemo } from 'react'
 import { useForm } from 'react-hook-form'
 import { SelectField, TextField } from '../../../components/Field.jsx'
 import { useToast } from '../../../components/toast-context.js'
+import { useTexts } from '../../../lib/texts.js'
 import { useChangeEmail, useChangePassword, useRename, useSaveDetails } from '../api.js'
 import { DETAIL_FIELDS } from '../completeness.js'
 import { createSchemas, todayValue } from '../schema.js'
@@ -148,6 +149,7 @@ const INPUTS = {
 /** Shaxsiy ma’lumotlardan bittasi. Bo‘sh saqlansa qiymat tozalanadi. */
 export function DetailForm({ field, user, onSaved, onCancel }) {
   const t = useAuthTexts()
+  const { regions } = useTexts()
   const save = useSaveDetails()
   const schema = useMemo(() => createSchemas(t.errors).details.pick({ [field]: true }), [t, field])
   const { register, handleSubmit, setError, setFocus, formState } = useForm({
@@ -176,7 +178,7 @@ export function DetailForm({ field, user, onSaved, onCancel }) {
       {field === 'region' ? (
         <SelectField
           {...props}
-          options={Object.entries(t.regions).map(([value, label]) => ({ value, label }))}
+          options={Object.entries(regions).map(([value, label]) => ({ value, label }))}
         />
       ) : (
         <TextField

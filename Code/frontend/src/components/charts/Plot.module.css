@@ -1,0 +1,105 @@
+.plot {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-2);
+  padding-top: var(--space-2);
+  border-radius: var(--radius-control);
+  color: var(--muted);
+  font-size: var(--text-caption);
+}
+
+/* Har qator nol balandlikda: yozuvlar chiziqlarga aniq to‘g‘ri keladi. */
+.values,
+.grid {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: space-between;
+}
+
+.values span {
+  height: 0;
+  line-height: 0;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.area {
+  position: relative;
+  height: var(--plot-height, 14rem);
+  touch-action: pan-y;
+}
+
+.grid {
+  position: absolute;
+  inset: 0;
+}
+
+.grid span {
+  height: 0;
+  border-top: 1px solid var(--border);
+}
+
+.labels {
+  display: flex;
+  grid-column: 2;
+}
+
+.labels span {
+  flex: 1 1 0;
+  min-width: 0;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* Joy tor bo‘lsa har ikkinchi yozuv qoladi, oxirgisi doim ko‘rinadi. */
+@container (max-width: 36rem) {
+  .sparse span:nth-last-child(even) {
+    display: none;
+  }
+
+  .sparse span {
+    flex-grow: 2;
+  }
+}
+
+.tooltip {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  width: max-content;
+  margin-inline: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  background: var(--surface);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-control);
+  color: var(--text);
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+
+.hidden {
+  border: 0;
+  padding: 0;
+}
+
+.tooltip p {
+  font-weight: 600;
+}
+
+.tooltip li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.tooltip strong {
+  margin-inline-start: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.swatch {
+  flex: none;
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 2px;
+}

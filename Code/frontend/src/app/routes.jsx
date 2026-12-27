@@ -1,8 +1,16 @@
-import { DashboardPage } from '../features/schools/pages/DashboardPage.jsx'
+import { MembersPage } from '../features/schools/pages/MembersPage.jsx'
 import { PersonalLayout, PlatformLayout, SchoolLayout } from './layouts/areas.jsx'
 import { PublicLayout } from './layouts/PublicLayout.jsx'
 import { platformNav, publicNav, schoolNav } from './navigation.js'
-import { ErrorPage, HomePage, LoadingPage, NotFoundPage, PendingPage, ProfilePage } from './pages.jsx'
+import {
+  ErrorPage,
+  HomePage,
+  LoadingPage,
+  NotFoundPage,
+  PendingPage,
+  ProfilePage,
+  SchoolDashboardPage,
+} from './pages.jsx'
 
 // Modul qurilganda uning yo‘li shu yerda haqiqiy sahifaga almashtiriladi.
 const pending = (groups) =>
@@ -13,11 +21,12 @@ const pending = (groups) =>
       element: <PendingPage title={label} />,
     }))
 
-/** Bosh sahifasi tayyor, qolgan bo‘limlari hali qurilmagan hudud. */
-const withIndex = (element, groups) => [
-  { index: true, element },
-  ...pending(groups).filter((route) => !route.index),
-]
+/** `ready` — qurilgan sahifalar (`{ yo‘l: element }`, bosh sahifa `''`), qolgan bo‘limlar kutadi. */
+const withReady = (ready, groups) =>
+  pending(groups).map((route) => {
+    const element = ready[route.path ?? '']
+    return element ? { ...route, element } : route
+  })
 
 const area = (path, layout, children) => ({
   path,
@@ -39,6 +48,13 @@ const designRoute = {
   },
 }
 
+const SCHOOL_PAGES = {
+  '': <SchoolDashboardPage />,
+  // `key`: bir sahifadan ikkinchisiga o‘tganda qidiruv tozalanadi.
+  staff: <MembersPage key="staff" group="staff" />,
+  students: <MembersPage key="students" group="students" />,
+}
+
 export const routes = [
   area('/', <PublicLayout />, [
     { index: true, element: <HomePage /> },
@@ -50,5 +66,5 @@ export const routes = [
   ]),
   area('/me', <PersonalLayout />, [{ index: true, element: <ProfilePage /> }]),
   area('/platform', <PlatformLayout />, pending(platformNav)),
-  area('/school/:schoolId', <SchoolLayout />, withIndex(<DashboardPage />, schoolNav)),
+  area('/school/:schoolId', <SchoolLayout />, withReady(SCHOOL_PAGES, schoolNav)),
 ]

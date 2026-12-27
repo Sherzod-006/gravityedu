@@ -10,6 +10,9 @@ export class ApiError extends Error {
   }
 }
 
+/** Server bergan fayl manzilini brauzer uchun to‘ldiradi. */
+export const fileUrl = (path) => path && `/api${path}`
+
 /** Backendga so‘rov. Har qanday muvaffaqiyatsizlik `ApiError` bo‘lib chiqadi. */
 export async function api(path, { method = 'GET', body, signal } = {}) {
   let response

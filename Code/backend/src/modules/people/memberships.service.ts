@@ -1,12 +1,34 @@
-import { Injectable } from '@nestjs/common';
+import { HttpStatus, Injectable, NotFoundException } from '@nestjs/common';
 import type { Prisma } from '../../../generated/prisma/client.js';
 import { today } from '../../common/calendar.js';
+import { AppException } from '../../common/errors/app.exception.js';
+import {
+  type Page,
+  pageArgs,
+  toPage,
+} from '../../common/pagination/pagination.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
-import type { RoleCode } from './roles.js';
+import type { MemberListQueryDto } from './memberships.dto.js';
+import { memberPhotoUrl } from './photos.service.js';
+import { ASSIGNABLE_ROLES, type RoleCode, STAFF_ROLES } from './roles.js';
 
 export interface SchoolRoles {
   school: { id: string; name: string };
   roles: RoleCode[];
+}
+
+export interface MemberRole {
+  id: string;
+  roleCode: RoleCode;
+  startsOn: string;
+}
+
+export interface Member {
+  id: string;
+  publicId: string;
+  fullName: string;
+  photoUrl: string | null;
+  roles: MemberRole[];
 }
 
 /** Bugun amal qiladigan a’zolik: holati faol va muddati ichida. */
@@ -18,6 +40,28 @@ function effective(): Prisma.SchoolMembershipWhereInput {
     OR: [{ endsOn: null }, { endsOn: { gte: day } }],
   };
 }
+
+const memberInclude = (where: Prisma.SchoolMembershipWhereInput) =>
+  ({
+    photo: { select: { updatedAt: true } },
+    memberships: { where, orderBy: [{ createdAt: 'asc' }, { id: 'asc' }] },
+  }) satisfies Prisma.PersonInclude;
+
+type PersonWithRoles = Prisma.PersonGetPayload<{
+  include: ReturnType<typeof memberInclude>;
+}>;
+
+const toMember = (schoolId: string, person: PersonWithRoles): Member => ({
+  id: person.id,
+  publicId: person.publicId,
+  fullName: person.fullName,
+  photoUrl: memberPhotoUrl(schoolId, person.publicId, person.photo),
+  roles: person.memberships.map(({ id, roleCode, startsOn }) => ({
+    id,
+    roleCode: roleCode as RoleCode,
+    startsOn: startsOn.toISOString().slice(0, 10),
+  })),
+});
 
 @Injectable()
 export class MembershipsService {
@@ -46,12 +90,105 @@ export class MembershipsService {
     return [...schools.values()];
   }
 
+  /** Maktabning amaldagi xodimlari yoki o‘quvchilari, ism bo‘yicha. */
+  async listMembers(
+    schoolId: string,
+    { group, search, limit, cursor }: MemberListQueryDto,
+  ): Promise<Page<Member>> {
+    const where: Prisma.SchoolMembershipWhereInput = {
+      schoolId,
+      roleCode: { in: group === 'staff' ? [...STAFF_ROLES] : ['STUDENT'] },
+      ...effective(),
+    };
+    const people = await this.prisma.person.findMany({
+      where: {
+        memberships: { some: where },
+        ...(search && {
+          OR: [
+            { fullName: { contains: search, mode: 'insensitive' } },
+            // ID ekranda ikkiga bo‘lib ko‘rsatiladi: "4827 1935".
+            { publicId: { startsWith: search.replace(/\s/g, '') } },
+          ],
+        }),
+      },
+      include: memberInclude(where),
+      orderBy: [{ fullName: 'asc' }, { id: 'asc' }],
+      ...pageArgs({ limit, cursor }),
+    });
+    const page = toPage(people, limit);
+    return {
+      ...page,
+      items: page.items.map((person) => toMember(schoolId, person)),
+    };
+  }
+
+  /** ID bo‘yicha shaxs va uning shu maktabdagi rollari. Aloqa ma’lumotlari qaytmaydi. */
+  async findPerson(schoolId: string, publicId: string): Promise<Member> {
+    const person = await this.prisma.person.findUnique({
+      where: { publicId },
+      include: memberInclude({ schoolId, ...effective() }),
+    });
+    if (!person) {
+      const message = 'Bunday ID topilmadi.';
+      throw new AppException(
+        HttpStatus.NOT_FOUND,
+        'PERSON_NOT_FOUND',
+        message,
+        { publicId: [message] },
+      );
+    }
+    return toMember(schoolId, person);
+  }
+
+  /** ID orqali rol beradi. Takroriy so‘rov mavjud a’zolikni o‘zgartirmaydi. */
+  async assign(
+    schoolId: string,
+    publicId: string,
+    roleCode: RoleCode,
+  ): Promise<Member> {
+    const { id } = await this.findPerson(schoolId, publicId);
+    await this.open(id, schoolId, roleCode);
+    return this.findPerson(schoolId, publicId);
+  }
+
+  /** Rolni bugundan tugatadi, yozuv tarixda qoladi. Takroriy so‘rov hech narsani o‘zgartirmaydi. */
+  async end(schoolId: string, membershipId: string): Promise<void> {
+    const membership = await this.prisma.schoolMembership.findUnique({
+      where: { id: membershipId, schoolId },
+    });
+    if (!membership) throw new NotFoundException();
+    if (!ASSIGNABLE_ROLES.includes(membership.roleCode as RoleCode)) {
+      throw new AppException(
+        HttpStatus.FORBIDDEN,
+        'ROLE_NOT_ASSIGNABLE',
+        'Bu rol maktab ichida berilmaydi va bekor qilinmaydi.',
+      );
+    }
+    const day = today();
+    const { startsOn } = membership;
+    await this.prisma.schoolMembership.updateMany({
+      where: { id: membershipId, status: { not: 'ENDED' } },
+      data: { status: 'ENDED', endsOn: startsOn > day ? startsOn : day },
+    });
+  }
+
   /** Faol a’zolik ochadi. Shu rol allaqachon ochiq bo‘lsa, hech narsa o‘zgarmaydi. */
   async open(
     personId: string,
     schoolId: string,
     roleCode: RoleCode,
   ): Promise<void> {
+    // Muddati o‘tgan yozuv ochiq qolsa yangisiga joy bermaydi.
+    await this.prisma.schoolMembership.updateMany({
+      where: {
+        personId,
+        schoolId,
+        roleCode,
+        status: 'ACTIVE',
+        endsOn: { lt: today() },
+      },
+      data: { status: 'ENDED' },
+    });
     await this.prisma.schoolMembership.createMany({
       data: {
         personId,
