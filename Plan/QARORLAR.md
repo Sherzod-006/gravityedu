@@ -11,4 +11,4 @@ Suhbatda qabul qilingan qarorlar. Eng yangisi yuqorida.
 - **Dizayn poydevori.** Tokenlar, umumiy komponentlar, to‘rt hudud layouti. Ranglar vaqtinchalik. Qurilmagan bo‘limlar menyuda bor, ichida "hali qurilmagan" holati chiqadi. Menyuni rolga moslash va kirish himoyasi 3-bosqichda.
 - **Bildirishnomalar.** Muvaffaqiyat va ma’lumot 6 soniyada yopiladi, diqqat va xato foydalanuvchi yopguncha turadi.
 - **NestJS Observe va Mau** (tashqi kuzatuv va deploy xizmatlari) andozadan olib tashlandi, hosting hali tanlanmagan.
-- **GitHub** (foydalanuvchi qarori). Kod yopiq (private) `gravityedu` reposida. Har tugagan va testdan o‘tgan o‘zgarish commit qilinib, darhol push qilinadi.
+- **GitHub** (foydalanuvchi qarori). Kod ochiq (public) `gravityedu` reposida, README uch tilda (o‘zbek, ingliz, rus): birini o‘zgartirsangiz, qolganini ham yangilang. Har tugagan va testdan o‘tgan o‘zgarish commit qilinib, darhol push qilinadi.
