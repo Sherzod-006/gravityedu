@@ -93,12 +93,17 @@
   font-size: var(--text-caption);
 }
 
+.navText {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 .navIcon {
   flex: none;
   color: var(--muted);
 }
 
-.navLink[aria-current='page'] .navIcon {
+.navLink[aria-current] .navIcon {
   color: var(--primary);
 }
 
@@ -119,6 +124,11 @@
 
 .navLink:hover {
   background: var(--surface-hover);
+}
+
+/* Joriy kabinet: sahifa emas, shuning uchun fonsiz. */
+.navLink[aria-current='true'] {
+  font-weight: 600;
 }
 
 .navLink[aria-current='page'] {

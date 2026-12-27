@@ -69,3 +69,29 @@ test('yon menyu yig‘iladi va holati saqlanadi', async ({ page }) => {
   await nav.getByRole('link', { name: 'Davomat' }).click()
   await expect(page.locator('h1')).toHaveText('Davomat')
 })
+
+test('hamburger menyuda kabinetlar chiqadi va almashtiriladi', async ({ page }) => {
+  const schools = ['A', 'B'].map((name) => ({
+    school: { id: name.toLowerCase(), name: `${name} maktab` },
+    roles: ['TEACHER'],
+  }))
+  await page.route('**/api/me/schools', (route) =>
+    route.fulfill({ json: { items: schools, nextCursor: null } }),
+  )
+  await page.route('**/api/schools/*/workspace', (route) =>
+    route.fulfill({
+      json: schools.find(({ school }) => route.request().url().includes(`/${school.id}/`)),
+    }),
+  )
+  await page.setViewportSize({ width: 375, height: 800 })
+  await page.goto('/school/a/students')
+  const list = page.getByRole('list', { name: 'Kabinetlarim' })
+  await expect(page.locator('h1')).toBeVisible()
+  await expect(list).toBeHidden()
+  await page.getByRole('button', { name: 'Menyu' }).click()
+  await expect(list.getByRole('link')).toHaveText(['A maktab', 'B maktab'])
+  await expect(list.locator('[aria-current]')).toHaveText('A maktab')
+  await list.getByRole('link', { name: 'B maktab' }).click()
+  await expect(page.getByRole('banner')).toContainText('B maktab')
+  await expect(list).toBeHidden()
+})

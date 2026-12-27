@@ -15,7 +15,7 @@ export function PersonalLayout() {
   const { shell } = useTexts()
   return (
     <RequireSession frame={PublicLayout}>
-      <WorkspaceLayout base="/me" context={shell.profile} groups={personalNav} />
+      <WorkspaceLayout base="/me" context={shell.profile} groups={personalNav} showWorkspaces />
     </RequireSession>
   )
 }
@@ -61,6 +61,7 @@ function SchoolWorkspace() {
       context={data.school.name}
       role={roleNames(t, data.roles)}
       groups={schoolNav}
+      showWorkspaces
       outletContext={{ user: session.data.user, roles: data.roles, groups: schoolNav }}
     />
   )
