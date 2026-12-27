@@ -6,10 +6,13 @@ import { TextField } from '../../../components/Field.jsx'
 import { Icon } from '../../../components/Icon.jsx'
 import { IconButton } from '../../../components/IconButton.jsx'
 import { PageHeader } from '../../../components/PageHeader.jsx'
+import { Presence } from '../../../components/Presence.jsx'
 import { Table } from '../../../components/Table.jsx'
 import { useToast } from '../../../components/toast-context.js'
 import { formatDate } from '../../../lib/format.js'
 import { useLanguage } from '../../../lib/i18n.js'
+import { CARD_ROLES, hasRole } from '../../../lib/roles.js'
+import { useTexts } from '../../../lib/texts.js'
 import { useEndRole, useMembers } from '../api.js'
 import { AssignRoleForm } from '../components/AssignRoleForm.jsx'
 import { PersonLine } from '../components/PersonLine.jsx'
@@ -32,10 +35,11 @@ function useSettled(value) {
 function Members({ schoolId, group, search, canManage, onAdd, onEnd, onClearSearch }) {
   const texts = useSchoolsTexts()
   const t = texts.members
+  const { roles: roleNames } = useTexts()
   const language = useLanguage()
   // Ochilgan sahifalar kursorlari: oxirgisi joriy sahifa.
   const [cursors, setCursors] = useState([undefined])
-  const { data, error, isFetching, refetch } = useMembers(schoolId, { group, search, cursor: cursors.at(-1) })
+  const { data, error, isPending, isPlaceholderData, refetch } = useMembers(schoolId, { group, search, cursor: cursors.at(-1) })
 
   const empty = search
     ? { title: t.nothingFound, action: <Button onClick={onClearSearch}>{texts.clearSearch}</Button> }
@@ -52,7 +56,7 @@ function Members({ schoolId, group, search, canManage, onAdd, onEnd, onClearSear
   return (
     <Table
       caption={t[group].title}
-      loading={isFetching}
+      loading={isPending || isPlaceholderData}
       rows={data?.items}
       error={!data && error && { message: error.message, onRetry: error.status !== 403 && refetch }}
       empty={empty}
@@ -63,7 +67,16 @@ function Members({ schoolId, group, search, canManage, onAdd, onEnd, onClearSear
         }
       }
       columns={[
-        { key: 'person', header: t.person, render: (person) => <PersonLine person={person} /> },
+        {
+          key: 'person',
+          header: t.person, render: (person) => (
+            <PersonLine person={person} to={`/school/${schoolId}/people/${person.publicId}`}>
+              {hasRole(person.roles.map(({ roleCode }) => roleCode), CARD_ROLES) && (
+                <Presence present={person.present} />
+              )}
+            </PersonLine>
+          ),
+        },
         {
           key: 'roles',
           header: t.roles,
@@ -78,8 +91,8 @@ function Members({ schoolId, group, search, canManage, onAdd, onEnd, onClearSear
                   {canManage && roleCode !== 'SCHOOL_ADMIN' && (
                     <IconButton
                       icon="close"
-                      label={t.end(texts.roles[roleCode], fullName)}
-                      onClick={() => onEnd({ id, fullName, role: texts.roles[roleCode] })}
+                      label={t.end(roleNames[roleCode], fullName)}
+                      onClick={() => onEnd({ id, fullName, role: roleNames[roleCode] })}
                     />
                   )}
                 </span>

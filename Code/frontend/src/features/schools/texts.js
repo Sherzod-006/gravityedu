@@ -14,6 +14,8 @@ export const schoolsDictionary = {
     denied: 'Bu kabinetga ruxsatingiz yo‘q',
     deniedHint: 'Kabinet faqat maktab a’zolariga ochiladi. Rol kerak bo‘lsa, maktabingizga murojaat qiling.',
     members: {
+      profile: 'Profil',
+      notMember: 'Bu odam maktab a’zosi emas.',
       staff: { title: 'Xodimlar', add: 'Rol berish', empty: 'Hali xodim yo‘q' },
       students: { title: 'O‘quvchilar', add: 'O‘quvchi qo‘shish', empty: 'Hali o‘quvchi yo‘q' },
       emptyHint: 'Odam saytda ro‘yxatdan o‘tib, profilidagi 8 xonali ID raqamini beradi.',
@@ -36,16 +38,6 @@ export const schoolsDictionary = {
       noRoles: 'Bu maktabda hali roli yo‘q',
       assigned: (name) => `${name}: rol berildi.`,
     },
-    roles: {
-      SCHOOL_ADMIN: 'Maktab administratori',
-      DIRECTOR: 'Direktor',
-      ACADEMIC_MANAGER: 'O‘quv ishlari mudiri',
-      TEACHER: 'O‘qituvchi',
-      ACCOUNTANT: 'Hisobchi',
-      ADMISSION_OFFICER: 'Qabul mas’uli',
-      STUDENT: 'O‘quvchi',
-      PARENT: 'Ota-ona',
-    },
   },
   ru: {
     mine: 'Мои кабинеты',
@@ -60,6 +52,8 @@ export const schoolsDictionary = {
     denied: 'У вас нет доступа к этому кабинету',
     deniedHint: 'Кабинет открыт только участникам школы. Если вам нужна роль, обратитесь в школу.',
     members: {
+      profile: 'Профиль',
+      notMember: 'Этот человек не состоит в школе.',
       staff: { title: 'Сотрудники', add: 'Выдать роль', empty: 'Сотрудников пока нет' },
       students: { title: 'Ученики', add: 'Добавить ученика', empty: 'Учеников пока нет' },
       emptyHint: 'Человек регистрируется на сайте и сообщает 8-значный ID из своего профиля.',
@@ -82,16 +76,6 @@ export const schoolsDictionary = {
       noRoles: 'В этой школе ролей пока нет',
       assigned: (name) => `${name}: роль выдана.`,
     },
-    roles: {
-      SCHOOL_ADMIN: 'Администратор школы',
-      DIRECTOR: 'Директор',
-      ACADEMIC_MANAGER: 'Завуч',
-      TEACHER: 'Учитель',
-      ACCOUNTANT: 'Бухгалтер',
-      ADMISSION_OFFICER: 'Ответственный за приём',
-      STUDENT: 'Ученик',
-      PARENT: 'Родитель',
-    },
   },
   en: {
     mine: 'My workspaces',
@@ -106,6 +90,8 @@ export const schoolsDictionary = {
     denied: 'You don’t have access to this workspace',
     deniedHint: 'Only members of the school can open it. If you need a role, contact your school.',
     members: {
+      profile: 'Profile',
+      notMember: 'This person isn’t a member of the school.',
       staff: { title: 'Staff', add: 'Assign a role', empty: 'No staff yet' },
       students: { title: 'Students', add: 'Add a student', empty: 'No students yet' },
       emptyHint: 'The person signs up on the site and gives you the 8-digit ID from their profile.',
@@ -127,16 +113,6 @@ export const schoolsDictionary = {
       roleRequired: 'Choose a role.',
       noRoles: 'No roles at this school yet',
       assigned: (name) => `${name}: role assigned.`,
-    },
-    roles: {
-      SCHOOL_ADMIN: 'School administrator',
-      DIRECTOR: 'Director',
-      ACADEMIC_MANAGER: 'Academic manager',
-      TEACHER: 'Teacher',
-      ACCOUNTANT: 'Accountant',
-      ADMISSION_OFFICER: 'Admissions officer',
-      STUDENT: 'Student',
-      PARENT: 'Parent',
     },
   },
 }

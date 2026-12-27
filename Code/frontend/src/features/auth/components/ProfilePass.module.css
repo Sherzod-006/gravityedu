@@ -31,6 +31,12 @@
   overflow-wrap: anywhere;
 }
 
+.roles {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+}
+
 .roles:empty {
   display: none;
 }
@@ -141,6 +147,7 @@
 
   .roles {
     grid-area: roles;
+    justify-items: start;
   }
 
   .id {

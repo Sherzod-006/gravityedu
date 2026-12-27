@@ -24,6 +24,9 @@ model Person {
   account     Account?
   memberships SchoolMembership[]
   photo       PersonPhoto?
+  passages    GatePassage[]
+  activity    ActivityEvent[]    @relation("actor")
+  mentionedIn ActivityEvent[]    @relation("subject")
 }
 
 /// Profil rasmi: brauzer 256x256 JPEG qilib yuboradi. Hajm chegarasi migratsiyada (CHECK).
@@ -85,6 +88,9 @@ model School {
   address     String
   status      SchoolStatus       @default(SETUP)
   memberships SchoolMembership[]
+  passages    GatePassage[]
+  activity    ActivityEvent[]    @relation("about")
+  hosted      ActivityEvent[]    @relation("place")
 }
 
 /// Shaxsning bitta maktabdagi bitta roli. Tugagan a'zolik o'chirilmaydi.
@@ -104,4 +110,49 @@ model SchoolMembership {
 
   @@index([personId])
   @@index([schoolId, roleCode])
+}
+
+enum PassageDirection {
+  IN
+  OUT
+}
+
+/// Turniketdan bitta o'tish. Yozuv o'zgartirilmaydi: hozir maktabdami — bugungi oxirgi o'tishdan bilinadi.
+model GatePassage {
+  id         String           @id @default(uuid()) @db.Uuid
+  createdAt  DateTime         @default(now()) @db.Timestamptz(3)
+  updatedAt  DateTime         @updatedAt @db.Timestamptz(3)
+  personId   String           @db.Uuid
+  person     Person           @relation(fields: [personId], references: [id], onDelete: Restrict)
+  schoolId   String           @db.Uuid
+  school     School           @relation(fields: [schoolId], references: [id], onDelete: Restrict)
+  direction  PassageDirection
+  occurredAt DateTime         @db.Timestamptz(3)
+
+  @@index([schoolId, occurredAt])
+  @@index([personId, schoolId, occurredAt])
+}
+
+/// Shaxsning saytda bajargan amali. Qiymatlar (telefon, email, manzil) yozilmaydi, faqat nima o'zgargani.
+model ActivityEvent {
+  id            String   @id @default(uuid()) @db.Uuid
+  createdAt     DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime @updatedAt @db.Timestamptz(3)
+  personId      String   @db.Uuid
+  person        Person   @relation("actor", fields: [personId], references: [id], onDelete: Restrict)
+  action        String
+  /// O'zgargan maydonlar yoki rol kodi.
+  details       String[]
+  /// Amal kimga tegishli (masalan, rol berilgan odam).
+  subjectId     String?  @db.Uuid
+  subject       Person?  @relation("subject", fields: [subjectId], references: [id], onDelete: Restrict)
+  /// Amal qaysi maktab ishiga tegishli. Shaxsiy amalda bo'sh.
+  schoolId      String?  @db.Uuid
+  school        School?  @relation("about", fields: [schoolId], references: [id], onDelete: Restrict)
+  /// Turniket bo'yicha o'sha payt maktabda edimi. Kartasi yo'q odamda bo'sh.
+  atSchool      Boolean?
+  placeSchoolId String?  @db.Uuid
+  placeSchool   School?  @relation("place", fields: [placeSchoolId], references: [id], onDelete: Restrict)
+
+  @@index([personId, createdAt])
 }

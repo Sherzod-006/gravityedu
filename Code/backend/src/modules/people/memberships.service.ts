@@ -32,7 +32,7 @@ export interface Member {
 }
 
 /** Bugun amal qiladigan a’zolik: holati faol va muddati ichida. */
-function effective(): Prisma.SchoolMembershipWhereInput {
+export function effective(): Prisma.SchoolMembershipWhereInput {
   const day = today();
   return {
     status: 'ACTIVE',
@@ -140,19 +140,29 @@ export class MembershipsService {
     return toMember(schoolId, person);
   }
 
+  /** Maktabning amaldagi a’zosi. Roli yo‘q odam topilmagan hisoblanadi. */
+  async findMember(schoolId: string, publicId: string): Promise<Member> {
+    const person = await this.findPerson(schoolId, publicId);
+    if (person.roles.length === 0) throw new NotFoundException();
+    return person;
+  }
+
   /** ID orqali rol beradi. Takroriy so‘rov mavjud a’zolikni o‘zgartirmaydi. */
   async assign(
     schoolId: string,
     publicId: string,
     roleCode: RoleCode,
-  ): Promise<Member> {
+  ): Promise<{ member: Member; opened: boolean }> {
     const { id } = await this.findPerson(schoolId, publicId);
-    await this.open(id, schoolId, roleCode);
-    return this.findPerson(schoolId, publicId);
+    const opened = await this.open(id, schoolId, roleCode);
+    return { member: await this.findPerson(schoolId, publicId), opened };
   }
 
   /** Rolni bugundan tugatadi, yozuv tarixda qoladi. Takroriy so‘rov hech narsani o‘zgartirmaydi. */
-  async end(schoolId: string, membershipId: string): Promise<void> {
+  async end(
+    schoolId: string,
+    membershipId: string,
+  ): Promise<{ personId: string; roleCode: string; ended: boolean }> {
     const membership = await this.prisma.schoolMembership.findUnique({
       where: { id: membershipId, schoolId },
     });
@@ -166,10 +176,12 @@ export class MembershipsService {
     }
     const day = today();
     const { startsOn } = membership;
-    await this.prisma.schoolMembership.updateMany({
+    const { count } = await this.prisma.schoolMembership.updateMany({
       where: { id: membershipId, status: { not: 'ENDED' } },
       data: { status: 'ENDED', endsOn: startsOn > day ? startsOn : day },
     });
+    const { personId, roleCode } = membership;
+    return { personId, roleCode, ended: count > 0 };
   }
 
   /** Faol a’zolik ochadi. Shu rol allaqachon ochiq bo‘lsa, hech narsa o‘zgarmaydi. */
@@ -177,7 +189,7 @@ export class MembershipsService {
     personId: string,
     schoolId: string,
     roleCode: RoleCode,
-  ): Promise<void> {
+  ): Promise<boolean> {
     // Muddati o‘tgan yozuv ochiq qolsa yangisiga joy bermaydi.
     await this.prisma.schoolMembership.updateMany({
       where: {
@@ -189,7 +201,7 @@ export class MembershipsService {
       },
       data: { status: 'ENDED' },
     });
-    await this.prisma.schoolMembership.createMany({
+    const { count } = await this.prisma.schoolMembership.createMany({
       data: {
         personId,
         schoolId,
@@ -199,5 +211,6 @@ export class MembershipsService {
       },
       skipDuplicates: true,
     });
+    return count > 0;
   }
 }

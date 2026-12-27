@@ -1,5 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '../../lib/http.js'
+import { pollEvery } from '../../lib/poll.js'
 
 /**
  * Kirgan shaxsga rol berilgan maktablar. Ro‘yxat kelmaguncha yoki roli yo‘q odamda bo‘sh:
@@ -29,6 +30,7 @@ export const useMembers = (schoolId, { group, search, cursor }) =>
       return api(`${schoolPath(schoolId)}/members?${query}`, { signal })
     },
     placeholderData: keepPreviousData,
+    refetchInterval: pollEvery(15_000),
   })
 
 /** 8 xonali ID egasi. `publicId` to‘liq bo‘lmaguncha so‘rov yuborilmaydi. */
@@ -53,3 +55,11 @@ export const useAssignRole = (schoolId) =>
 
 export const useEndRole = (schoolId) =>
   useMembershipMutation((id) => api(`${schoolPath(schoolId)}/memberships/${id}`, { method: 'DELETE' }))
+
+/** A’zoning maktabdagi profili. Faqat administrator va direktorga ochiq. */
+export const useMember = (schoolId, publicId) =>
+  useQuery({
+    queryKey: ['schools', schoolId, 'members', publicId],
+    queryFn: ({ signal }) => api(`${schoolPath(schoolId)}/members/${encodeURIComponent(publicId)}`, { signal }),
+    refetchInterval: pollEvery(15_000),
+  })

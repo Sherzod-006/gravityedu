@@ -23,9 +23,9 @@ const formatPhone = (phone) =>
 
 /**
  * Profil: guvohnoma va bo‘limlar. Tanlangan bo‘lim manzilda (`?tab=`) turadi.
- * `roles` va `appearance` (`{ label, content }`) boshqa modullardan, sahifa ularni birlashtiradi.
+ * `roles`, `presence`, `activity` va `appearance` (`{ label, content }`) boshqa modullardan, sahifa ularni birlashtiradi.
  */
-export function ProfileView({ roles, appearance }) {
+export function ProfileView({ roles, presence, activity, appearance }) {
   const t = useAuthTexts()
   const { regions } = useTexts()
   const toast = useToast()
@@ -46,6 +46,7 @@ export function ProfileView({ roles, appearance }) {
   const tabs = [
     { id: 'details', label: t.details, icon: 'user' },
     { id: 'security', label: t.security, icon: 'shield' },
+    { id: 'activity', label: activity.label, icon: 'history' },
     { id: 'appearance', label: appearance.label, icon: 'palette' },
   ]
   const tab = tabs.some(({ id }) => id === params.get('tab')) ? params.get('tab') : 'details'
@@ -86,6 +87,7 @@ export function ProfileView({ roles, appearance }) {
       <ProfilePass
         user={user}
         roles={roles}
+        presence={presence}
         onFill={(field) => {
           if (tab !== 'details') openTab('details')
           edit(field)
@@ -133,6 +135,7 @@ export function ProfileView({ roles, appearance }) {
             </div>
           </>
         )}
+        {tab === 'activity' && activity.content}
         {tab === 'appearance' && appearance.content}
       </Tabs>
     </div>

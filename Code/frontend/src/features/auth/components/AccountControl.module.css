@@ -8,6 +8,7 @@
 }
 
 .profile {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -24,8 +25,23 @@
   background: var(--surface-hover);
 }
 
+/* Tor ekranda chiroq rasm burchagida turadi, yozuvi ekran o‘quvchi uchun qoladi. */
+.presence {
+  position: absolute;
+  right: 0.25rem;
+  bottom: 0.25rem;
+  display: flex;
+  background: var(--surface);
+  border-radius: 50%;
+}
+
+.presence:empty {
+  display: none;
+}
+
 /* Tor ekranda faqat rasm ko‘rinadi, ism ekran o‘quvchi uchun qoladi. */
-.name {
+.name,
+.presence [data-presence-label] {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -45,6 +61,24 @@
 
   .profile {
     padding-inline: var(--space-2);
+  }
+
+  .text {
+    display: grid;
+    min-width: 0;
+    line-height: 1.25;
+  }
+
+  .presence {
+    position: static;
+    background: none;
+  }
+
+  .presence [data-presence-label] {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
   }
 
   .name {

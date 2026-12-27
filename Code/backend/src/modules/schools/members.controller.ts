@@ -12,8 +12,17 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import type { Response } from 'express';
-import type { Page } from '../../common/pagination/pagination.js';
-import { SessionGuard } from '../auth/session.guard.js';
+import { ListQueryDto, type Page } from '../../common/pagination/pagination.js';
+import {
+  type ActivityDto,
+  ActivityService,
+} from '../activity/activity.service.js';
+import {
+  type Presence,
+  PresenceService,
+} from '../attendance/presence.service.js';
+import type { UserDto } from '../auth/auth.dto.js';
+import { CurrentUser, SessionGuard } from '../auth/session.guard.js';
 import {
   AssignRoleDto,
   MemberListQueryDto,
@@ -33,16 +42,57 @@ export class MembersController {
   constructor(
     private readonly memberships: MembershipsService,
     private readonly photos: PhotosService,
+    private readonly presence: PresenceService,
+    private readonly activity: ActivityService,
   ) {}
 
   @Get('members')
   @Header('Cache-Control', 'no-store')
   @AllowRoles('SCHOOL_ADMIN', 'DIRECTOR')
-  list(
+  async list(
     @Param('schoolId') schoolId: string,
     @Query() query: MemberListQueryDto,
-  ): Promise<Page<Member>> {
-    return this.memberships.listMembers(schoolId, query);
+  ): Promise<Page<Member & { present: boolean }>> {
+    const page = await this.memberships.listMembers(schoolId, query);
+    const status = await this.presence.statusOf(
+      schoolId,
+      page.items.map(({ id }) => id),
+    );
+    return {
+      ...page,
+      items: page.items.map((member) => ({
+        ...member,
+        present: status.get(member.id)?.present ?? false,
+      })),
+    };
+  }
+
+  /** Odamning maktabdagi profili: rollari va hozir maktabdami. Aloqa ma’lumotlari qaytmaydi. */
+  @Get('members/:publicId')
+  @Header('Cache-Control', 'no-store')
+  @AllowRoles('SCHOOL_ADMIN', 'DIRECTOR')
+  async member(
+    @Param('schoolId') schoolId: string,
+    @Param('publicId') publicId: string,
+  ): Promise<Member & { presence: Presence | null }> {
+    const member = await this.memberships.findMember(schoolId, publicId);
+    const roles = member.roles.map(({ roleCode }) => roleCode);
+    return {
+      ...member,
+      presence: await this.presence.mine(schoolId, member.id, roles),
+    };
+  }
+
+  @Get('members/:publicId/activity')
+  @Header('Cache-Control', 'no-store')
+  @AllowRoles('SCHOOL_ADMIN', 'DIRECTOR')
+  async memberActivity(
+    @Param('schoolId') schoolId: string,
+    @Param('publicId') publicId: string,
+    @Query() query: ListQueryDto,
+  ): Promise<Page<ActivityDto>> {
+    const { id } = await this.memberships.findMember(schoolId, publicId);
+    return this.activity.listForSchool(schoolId, id, query);
   }
 
   /** Rol berishdan oldin tekshirish uchun: ism, rasm va shu maktabdagi rollar. */
@@ -69,19 +119,43 @@ export class MembersController {
   }
 
   @Post('memberships')
-  assign(
+  async assign(
+    @CurrentUser() user: UserDto,
     @Param('schoolId') schoolId: string,
     @Body() { publicId, roleCode }: AssignRoleDto,
   ): Promise<Member> {
-    return this.memberships.assign(schoolId, publicId, roleCode);
+    const { member, opened } = await this.memberships.assign(
+      schoolId,
+      publicId,
+      roleCode,
+    );
+    if (opened) {
+      await this.activity.record(user.personId, 'ROLE_ASSIGNED', {
+        details: [roleCode],
+        subjectId: member.id,
+        schoolId,
+      });
+    }
+    return member;
   }
 
   @Delete('memberships/:id')
   async end(
+    @CurrentUser() user: UserDto,
     @Param('schoolId') schoolId: string,
     @Param('id', ParseUUIDPipe) id: string,
   ): Promise<{ id: string; status: 'ENDED' }> {
-    await this.memberships.end(schoolId, id);
+    const { personId, roleCode, ended } = await this.memberships.end(
+      schoolId,
+      id,
+    );
+    if (ended) {
+      await this.activity.record(user.personId, 'ROLE_ENDED', {
+        details: [roleCode],
+        subjectId: personId,
+        schoolId,
+      });
+    }
     return { id, status: 'ENDED' };
   }
 }

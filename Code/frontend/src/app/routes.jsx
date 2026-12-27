@@ -1,3 +1,4 @@
+import { GatePage } from '../features/attendance/pages/GatePage.jsx'
 import { MembersPage } from '../features/schools/pages/MembersPage.jsx'
 import { PersonalLayout, PlatformLayout, SchoolLayout } from './layouts/areas.jsx'
 import { PublicLayout } from './layouts/PublicLayout.jsx'
@@ -10,6 +11,7 @@ import {
   PendingPage,
   ProfilePage,
   SchoolDashboardPage,
+  SchoolMemberPage,
 } from './pages.jsx'
 
 // Modul qurilganda uning yo‘li shu yerda haqiqiy sahifaga almashtiriladi.
@@ -53,6 +55,7 @@ const SCHOOL_PAGES = {
   // `key`: bir sahifadan ikkinchisiga o‘tganda qidiruv tozalanadi.
   staff: <MembersPage key="staff" group="staff" />,
   students: <MembersPage key="students" group="students" />,
+  gate: <GatePage />,
 }
 
 export const routes = [
@@ -66,5 +69,8 @@ export const routes = [
   ]),
   area('/me', <PersonalLayout />, [{ index: true, element: <ProfilePage /> }]),
   area('/platform', <PlatformLayout />, pending(platformNav)),
-  area('/school/:schoolId', <SchoolLayout />, withReady(SCHOOL_PAGES, schoolNav)),
+  area('/school/:schoolId', <SchoolLayout />, [
+    ...withReady(SCHOOL_PAGES, schoolNav),
+    { path: 'people/:publicId', element: <SchoolMemberPage /> },
+  ]),
 ]

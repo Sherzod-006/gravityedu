@@ -1,0 +1,29 @@
+.profile {
+  --avatar-size: 5rem;
+
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+}
+
+.text {
+  display: grid;
+  flex: 1 1 12rem;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.id {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.since {
+  color: var(--muted);
+  font-size: var(--text-caption);
+}

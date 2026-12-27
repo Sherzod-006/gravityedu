@@ -20,6 +20,10 @@ export function formatDate(day, language) {
   return new Intl.DateTimeFormat(language, { dateStyle: 'long' }).format(new Date(year, month - 1, date))
 }
 
+/** Shu kundagi soat: 09:05. */
+export const formatTime = (iso) =>
+  new Intl.DateTimeFormat('ru', { hour: '2-digit', minute: '2-digit' }).format(new Date(iso))
+
 /** ISO vaqtni tanlangan tilda, qurilmaning vaqt mintaqasida ko‘rsatadi. */
 export function formatDateTime(iso, language) {
   const date = new Date(iso)

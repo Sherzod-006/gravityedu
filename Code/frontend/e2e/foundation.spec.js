@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test'
 import { mockCabinet, USER } from './support/mocks.js'
 
 const WIDTHS = [320, 375, 768, 1024, 1440, 1920]
-const PAGES = ['/', '/schools', '/me', '/me?tab=security', '/me?tab=appearance', '/platform', '/school/demo', '/school/demo/staff', '/school/demo/students', '/school/demo/finance', '/design', '/yoq']
+const PAGES = ['/', '/schools', '/me', '/me?tab=security', '/me?tab=activity', '/me?tab=appearance', '/platform', '/school/demo', '/school/demo/staff', '/school/demo/students', '/school/demo/people/48271935', '/school/demo/gate', '/school/demo/finance', '/design', '/yoq']
 
 const LANGUAGES = {
   ru: { h1: 'Найдите школу', button: 'Войти', language: 'Язык', submit: 'Войти в аккаунт' },
@@ -22,6 +22,8 @@ const overflow = (page) =>
 /** Ma’lumotli sahifada o‘lchov yuklanib bo‘lgach qilinadi. */
 const settled = async (page, path) => {
   if (path === '/school/demo') await expect(page.locator('main h3')).toHaveCount(6)
+  if (path === '/school/demo') await expect(page.getByText('96')).toBeVisible()
+  if (/activity|people/.test(path)) await expect(page.getByRole('main').getByRole('list').last().getByRole('listitem')).toHaveCount(3)
   if (/staff|students/.test(path)) await expect(page.locator('main tbody tr')).toHaveCount(1)
 }
 

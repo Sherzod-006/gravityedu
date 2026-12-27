@@ -171,6 +171,7 @@ Code/frontend/src/
 - `/design` (faqat dev) umumiy komponentlar va holatlarini ko‘rsatadi. Yangi umumiy komponentni shu yerga ham qo‘sh.
 - Diagrammalar `components/charts/` da qo‘lda chizilgan (kutubxonasiz): `ChartCard` ichida `LineChart`, `ColumnChart`, `DonutChart`, `BarList`. Ranglar faqat `--chart-1…5`, har guruhning rangi o‘zgarmas.
 - Bo‘limni rollarga cheklash: `navigation.js` da `roles`, backendda `@AllowRoles(...)`.
+- Foydalanuvchi amalini bajargan har yangi endpoint `ActivityService.record(...)` ni chaqiradi, amal nomi `features/activity/texts.js` ga uch tilda qo‘shiladi. "Maktabda" chirog‘i — `Presence`.
 - Modul qurilganda `routes.jsx` dagi `PendingPage` haqiqiy sahifaga almashtiriladi. Yangi sahifani `e2e/foundation.spec.js` dagi `PAGES` ga qo‘sh.
 - `components/` biznes mantiqni bilmaydi. Feature boshqa feature’ning ichki fayllarini import qilmaydi.
 - Tanlangan maktab URL’da tursin (`/school/:schoolId/...`), shunda havola va yangilash to‘g‘ri ishlaydi. **[Taklif]**

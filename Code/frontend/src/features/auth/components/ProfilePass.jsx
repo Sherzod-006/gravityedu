@@ -34,8 +34,8 @@ function PublicId({ value }) {
   )
 }
 
-/** Shaxsiy guvohnoma. `roles` — rollar ro‘yxati, `onFill(field)` yetishmayotgan maydonni ochadi. */
-export function ProfilePass({ user, roles, onFill }) {
+/** Shaxsiy guvohnoma. `roles` — rollar ro‘yxati, `presence` — "Maktabda" chirog‘i, `onFill(field)` yetishmayotgan maydonni ochadi. */
+export function ProfilePass({ user, roles, presence, onFill }) {
   const t = useAuthTexts()
   const photoRef = useRef(null)
   const percent = profilePercent(user)
@@ -47,7 +47,10 @@ export function ProfilePass({ user, roles, onFill }) {
       <div className={styles.person}>
         <PhotoControl user={user} percent={percent} chooseRef={photoRef} />
         <h2 className={styles.name}>{user.fullName}</h2>
-        <div className={styles.roles}>{roles}</div>
+        <div className={styles.roles}>
+          {presence}
+          {roles}
+        </div>
       </div>
       <PublicId value={user.publicId} />
       <div className={styles.progress}>

@@ -1,6 +1,6 @@
 import { Fragment } from 'react'
 import { Icon } from '../../../components/Icon.jsx'
-import { useSchoolsTexts } from '../texts.js'
+import { useTexts } from '../../../lib/texts.js'
 import styles from './RoleBadges.module.css'
 
 const ICONS = {
@@ -16,7 +16,7 @@ const ICONS = {
 
 /** Rollar: har birining o‘z belgisi va nomi. Rol hamma joyda shu ko‘rinishda chiqadi. */
 export function RoleBadges({ roles }) {
-  const t = useSchoolsTexts()
+  const t = useTexts()
   return (
     <span className={styles.roles}>
       {roles.map((role, index) => (

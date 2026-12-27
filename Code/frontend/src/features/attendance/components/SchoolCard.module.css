@@ -1,0 +1,55 @@
+.card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-5);
+  max-width: 40rem;
+  padding: var(--space-5);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+}
+
+.qr {
+  flex: none;
+  width: min(13rem, 100%);
+  border-radius: var(--radius-control);
+}
+
+.info {
+  display: grid;
+  flex: 1 1 14rem;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.person {
+  --avatar-size: 3.5rem;
+
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  max-width: 100%;
+}
+
+.person div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.id {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.presence span {
+  font-size: var(--text-section);
+}
+
+.hint {
+  color: var(--muted);
+  font-size: var(--text-caption);
+}

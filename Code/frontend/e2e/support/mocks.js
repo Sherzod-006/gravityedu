@@ -31,6 +31,7 @@ export const MEMBER = {
   publicId: USER.publicId,
   fullName: USER.fullName,
   photoUrl: null,
+  present: true,
   roles: [
     { id: 'm1', roleCode: 'DIRECTOR', startsOn: '2025-09-01' },
     { id: 'm2', roleCode: 'TEACHER', startsOn: '2024-09-02' },
@@ -64,6 +65,18 @@ export const STATISTICS = {
   ],
 }
 
+export const PRESENT = {
+  students: { present: 96, total: 128 },
+  teachers: { present: 12, total: 14 },
+  otherStaff: { present: 0, total: 5 },
+}
+
+export const ACTIVITY = [
+  { id: 'a1', occurredAt: '2026-12-27T05:10:00.000Z', action: 'DETAILS_CHANGED', details: ['phone', 'region'], subjectName: null, atSchool: true },
+  { id: 'a2', occurredAt: '2026-12-26T15:00:00.000Z', action: 'ROLE_ASSIGNED', details: ['TEACHER'], subjectName: USER.fullName, atSchool: false },
+  { id: 'a3', occurredAt: '2026-12-20T05:00:00.000Z', action: 'SIGNED_UP', details: [], subjectName: null, atSchool: null },
+]
+
 /** Kabinet sahifalarida (`/me`, `/school`) foydalanuvchi kirgan, qolganlarida mehmon. */
 export async function mockCabinet(page) {
   await page.route('**/api/auth/session', (route) => {
@@ -79,6 +92,21 @@ export async function mockCabinet(page) {
   )
   await page.route('**/api/schools/*/workspace', (route) => route.fulfill({ json: SCHOOL }))
   await page.route('**/api/schools/*/statistics', (route) => route.fulfill({ json: STATISTICS }))
+  await page.route('**/api/me/presence', (route) =>
+    route.fulfill({
+      json: { presence: { present: true, changedAt: '2026-12-27T04:05:00.000Z', school: SCHOOL.school } },
+    }),
+  )
+  await page.route('**/api/{me,schools/*/members/*}/activity*', (route) =>
+    route.fulfill({ json: { items: ACTIVITY, nextCursor: null } }),
+  )
+  await page.route(/\/api\/schools\/[^/]+\/members\/\d+$/, (route) =>
+    route.fulfill({ json: { ...MEMBER, presence: { present: true, changedAt: null } } }),
+  )
+  await page.route('**/api/schools/*/my-presence', (route) =>
+    route.fulfill({ json: { presence: { present: true, changedAt: '2026-12-27T04:05:00.000Z' } } }),
+  )
+  await page.route('**/api/schools/*/presence', (route) => route.fulfill({ json: PRESENT }))
   await page.route('**/api/schools/*/members?*', (route) =>
     route.fulfill({ json: { items: [MEMBER], nextCursor: null } }),
   )

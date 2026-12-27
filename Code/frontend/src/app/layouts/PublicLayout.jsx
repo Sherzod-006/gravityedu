@@ -1,4 +1,5 @@
 import { Link, Outlet, ScrollRestoration } from 'react-router'
+import { MyPresence } from '../../features/attendance/components/MyPresence.jsx'
 import { AccountControl } from '../../features/auth/components/AccountControl.jsx'
 import { ProfileReminder } from '../../features/auth/components/ProfileReminder.jsx'
 import { BRAND } from '../../lib/texts.js'
@@ -20,7 +21,7 @@ export function PublicLayout({ children }) {
         <div className={styles.headerActions}>
           <WorkspaceSwitcher />
           <LanguageSwitcher />
-          <AccountControl />
+          <AccountControl presence={<MyPresence />} />
         </div>
       </header>
       <main id="main" ref={mainRef} tabIndex={-1} className={styles.main}>

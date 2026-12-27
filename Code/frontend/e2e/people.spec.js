@@ -104,10 +104,11 @@ test('o‘qituvchi ko‘rsatkich va odamlar bo‘limini ko‘rmaydi', async ({ p
     route.fulfill({ status: 403, json: { code: 'ROLE_NOT_ALLOWED', message: 'Bu bo‘lim sizning rolingizga ochiq emas.' } }),
   )
   await page.goto('/school/demo')
-  await expect(page.getByText('Bu yerda hali ko‘rsatkich yo‘q')).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Maktab kartasi' })).toBeVisible()
   await expect(page.getByRole('navigation').getByRole('link', { name: 'Davomat' })).toBeVisible()
   await expect(page.getByRole('link', { name: 'Xodimlar' })).toHaveCount(0)
   await expect(page.getByRole('heading', { name: 'Ko‘rsatkichlar' })).toHaveCount(0)
+  await expect(page.getByRole('heading', { name: 'Hozir maktabda' })).toHaveCount(0)
   expect(asked).toBe(false)
   await page.goto('/school/demo/staff')
   await expect(page.getByText('Bu bo‘lim sizning rolingizga ochiq emas.')).toBeVisible()

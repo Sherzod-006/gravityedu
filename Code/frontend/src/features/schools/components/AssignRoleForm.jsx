@@ -6,6 +6,7 @@ import { Button } from '../../../components/Button.jsx'
 import { SelectField, TextField } from '../../../components/Field.jsx'
 import { Spinner } from '../../../components/Spinner.jsx'
 import { useToast } from '../../../components/toast-context.js'
+import { useTexts } from '../../../lib/texts.js'
 import { useAssignRole, usePerson } from '../api.js'
 import { useSchoolsTexts } from '../texts.js'
 import styles from './AssignRoleForm.module.css'
@@ -19,8 +20,8 @@ const digits = (value) => value.replace(/\s/g, '')
 
 /** ID kiritilishi bilan egasi ko‘rsatiladi: rol boshqa odamga berilib qolmasin. */
 export function AssignRoleForm({ schoolId, group, onDone, onCancel }) {
-  const texts = useSchoolsTexts()
-  const t = texts.members
+  const { roles } = useTexts()
+  const t = useSchoolsTexts().members
   const toast = useToast()
   const assign = useAssignRole(schoolId)
   const schema = useMemo(
@@ -85,7 +86,7 @@ export function AssignRoleForm({ schoolId, group, onDone, onCancel }) {
           error={errors.roleCode?.message}
           options={STAFF_ROLES.filter((role) => !held.includes(role)).map((role) => ({
             value: role,
-            label: texts.roles[role],
+            label: roles[role],
           }))}
         />
       )}

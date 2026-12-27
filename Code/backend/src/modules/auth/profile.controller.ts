@@ -10,11 +10,17 @@ import {
   Patch,
   Post,
   Put,
+  Query,
   Req,
   Res,
   UseGuards,
 } from '@nestjs/common';
 import type { Request, Response } from 'express';
+import {
+  type ActivityDto,
+  ActivityService,
+} from '../activity/activity.service.js';
+import { ListQueryDto, type Page } from '../../common/pagination/pagination.js';
 import { PeopleService } from '../people/people.service.js';
 import { PhotosService } from '../people/photos.service.js';
 import { AuthService } from './auth.service.js';
@@ -44,6 +50,7 @@ export class ProfileController {
     private readonly people: PeopleService,
     private readonly photos: PhotosService,
     private readonly auth: AuthService,
+    private readonly activity: ActivityService,
   ) {}
 
   @Patch()
@@ -52,6 +59,9 @@ export class ProfileController {
     @Body() dto: ProfileDto,
   ): Promise<SessionDto> {
     const { fullName } = await this.people.rename(user.personId, dto.fullName);
+    if (fullName !== user.fullName) {
+      await this.activity.record(user.personId, 'NAME_CHANGED');
+    }
     return { user: { ...user, fullName } };
   }
 
@@ -62,6 +72,14 @@ export class ProfileController {
   ): Promise<SessionDto> {
     const details = { birthDate, phone, region, district, address };
     await this.people.updateDetails(user.personId, details);
+    const changed = (Object.keys(details) as (keyof typeof details)[]).filter(
+      (field) => details[field] !== user[field],
+    );
+    if (changed.length > 0) {
+      await this.activity.record(user.personId, 'DETAILS_CHANGED', {
+        details: changed,
+      });
+    }
     return { user: { ...user, ...details } };
   }
 
@@ -71,12 +89,16 @@ export class ProfileController {
     @Body() dto: PhotoDto,
   ): Promise<SessionDto> {
     const photoUrl = await this.photos.save(user.personId, dto.photo);
+    await this.activity.record(user.personId, 'PHOTO_CHANGED');
     return { user: { ...user, photoUrl } };
   }
 
   @Delete('photo')
   async removePhoto(@CurrentUser() user: UserDto): Promise<SessionDto> {
     await this.photos.remove(user.personId);
+    if (user.photoUrl) {
+      await this.activity.record(user.personId, 'PHOTO_REMOVED');
+    }
     return { user: { ...user, photoUrl: null } };
   }
 
@@ -100,6 +122,7 @@ export class ProfileController {
   ): Promise<SessionDto> {
     const token = readSessionToken(request);
     await this.auth.changePassword(user.personId, token, dto);
+    await this.activity.record(user.personId, 'PASSWORD_CHANGED');
     return { user };
   }
 
@@ -109,7 +132,21 @@ export class ProfileController {
     @CurrentUser() user: UserDto,
     @Body() dto: ChangeEmailDto,
   ): Promise<SessionDto> {
-    return { user: await this.auth.changeEmail(user.personId, dto) };
+    const changed = await this.auth.changeEmail(user.personId, dto);
+    if (changed.email !== user.email) {
+      await this.activity.record(user.personId, 'EMAIL_CHANGED');
+    }
+    return { user: changed };
+  }
+
+  /** O‘z faoliyati: har kim ko‘radi. */
+  @Get('activity')
+  @Header('Cache-Control', 'no-store')
+  listActivity(
+    @CurrentUser() user: UserDto,
+    @Query() query: ListQueryDto,
+  ): Promise<Page<ActivityDto>> {
+    return this.activity.listOwn(user.personId, query);
   }
 
   @Get('sessions')
@@ -127,7 +164,7 @@ export class ProfileController {
     @CurrentUser() user: UserDto,
     @Req() request: Request,
   ): Promise<SessionListDto> {
-    await this.auth.closeSessions(user.personId, readSessionToken(request));
+    await this.closeSessions(user, request);
     return this.listSessions(user, request);
   }
 
@@ -138,8 +175,19 @@ export class ProfileController {
     @Req() request: Request,
     @Param('id', ParseUUIDPipe) id: string,
   ): Promise<SessionListDto> {
-    await this.auth.closeSessions(user.personId, readSessionToken(request), id);
+    await this.closeSessions(user, request, id);
     return this.listSessions(user, request);
+  }
+
+  private async closeSessions(
+    user: UserDto,
+    request: Request,
+    id?: string,
+  ): Promise<void> {
+    const token = readSessionToken(request);
+    if (await this.auth.closeSessions(user.personId, token, id)) {
+      await this.activity.record(user.personId, 'SESSIONS_CLOSED');
+    }
   }
 
   private async listSessions(

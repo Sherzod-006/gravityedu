@@ -101,6 +101,10 @@ try {
     const people = demoPeople();
     const ids = people.map(({ person }) => person.id);
     await prisma.$transaction(async (tx) => {
+      await tx.activityEvent.deleteMany({
+        where: { OR: [{ personId: { in: ids } }, { subjectId: { in: ids } }] },
+      });
+      await tx.gatePassage.deleteMany({ where: { personId: { in: ids } } });
       await tx.schoolMembership.deleteMany({
         where: { personId: { in: ids } },
       });
@@ -109,6 +113,21 @@ try {
       await tx.person.createMany({ data: people.map(({ person }) => person) });
       await tx.schoolMembership.createMany({
         data: people.map(({ membership }) => membership),
+      });
+      // Bugun kelganlar. Ertaga hamma yana "maktabda emas" bo‘ladi.
+      const arrived = people.filter(
+        ({ membership }, index) =>
+          membership.roleCode !== 'PARENT' &&
+          membership.status === 'ACTIVE' &&
+          index % 5 !== 0,
+      );
+      await tx.gatePassage.createMany({
+        data: arrived.map(({ person }) => ({
+          personId: person.id,
+          schoolId: SCHOOL_ID,
+          direction: 'IN' as const,
+          occurredAt: new Date(),
+        })),
       });
     });
     console.log(

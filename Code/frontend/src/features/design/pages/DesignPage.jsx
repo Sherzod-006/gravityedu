@@ -15,6 +15,7 @@ import { Dialog } from '../../../components/Dialog.jsx'
 import { SelectField, TextareaField, TextField } from '../../../components/Field.jsx'
 import { IconButton } from '../../../components/IconButton.jsx'
 import { PageHeader } from '../../../components/PageHeader.jsx'
+import { Presence } from '../../../components/Presence.jsx'
 import { SegmentedControl } from '../../../components/SegmentedControl.jsx'
 import { StateView } from '../../../components/StateView.jsx'
 import { Status } from '../../../components/Status.jsx'
@@ -361,6 +362,13 @@ export function DesignPage() {
 
       <Section title="Jadval">
         <DemoTable />
+      </Section>
+
+      <Section title="Maktabda belgisi">
+        <div className={styles.row}>
+          <Presence present />
+          <Presence present={false} />
+        </div>
       </Section>
 
       <Section title="Diagrammalar">

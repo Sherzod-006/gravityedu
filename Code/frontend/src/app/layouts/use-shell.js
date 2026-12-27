@@ -4,6 +4,13 @@ import { useLocation } from 'react-router'
 // Qobiq almashganda (kirish, chiqish, boshqa hudud) ichidagi fokus yo‘qolganini keyingi qobiq biladi.
 let focusLost = false
 
+// Sahifaning o‘zi fokusni maydonga qo‘ygan bo‘lsa (turniket), tegilmaydi.
+const focusMain = (main) => {
+  if (main && !main.contains(document.activeElement)) {
+    main.focus({ preventScroll: true })
+  }
+}
+
 /** Yig‘iladigan menyu holati va sahifa almashganda fokusni mazmunga o‘tkazish. */
 export function useShell() {
   const { pathname } = useLocation()
@@ -17,7 +24,7 @@ export function useShell() {
   useLayoutEffect(() => {
     if (focusLost) {
       focusLost = false
-      mainRef.current.focus({ preventScroll: true })
+      focusMain(mainRef.current)
     }
     return () => {
       focusLost = document.activeElement !== document.body
@@ -27,7 +34,7 @@ export function useShell() {
   useEffect(() => {
     if (previousPath.current === pathname) return
     previousPath.current = pathname
-    mainRef.current?.focus({ preventScroll: true })
+    focusMain(mainRef.current)
   }, [pathname])
 
   return {

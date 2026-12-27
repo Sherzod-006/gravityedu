@@ -11,8 +11,8 @@ import { useLeave } from '../use-leave.js'
 import styles from './AccountControl.module.css'
 import { AuthForm } from './AuthForm.jsx'
 
-/** Navbardagi hisob: kirilmagan bo‘lsa kirish tugmasi va oynasi, kirilgan bo‘lsa ism va chiqish. */
-export function AccountControl() {
+/** Navbardagi hisob: kirilmagan bo‘lsa kirish tugmasi va oynasi, kirilgan bo‘lsa ism va chiqish. `presence` — rasm yonidagi chiroq. */
+export function AccountControl({ presence }) {
   const t = useAuthTexts()
   const toast = useToast()
   const { data, isPending } = useSession()
@@ -47,7 +47,10 @@ export function AccountControl() {
         <>
           <Link to="/me" className={styles.profile} title={user.fullName}>
             <Avatar name={user.fullName} src={photoSrc(user)} />
-            <span className={styles.name}>{user.fullName}</span>
+            <span className={styles.text}>
+              <span className={styles.name}>{user.fullName}</span>
+              <span className={styles.presence}>{presence}</span>
+            </span>
           </Link>
           <IconButton
             icon="logout"

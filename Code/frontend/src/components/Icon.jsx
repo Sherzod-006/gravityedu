@@ -50,6 +50,8 @@ const PATHS = {
   warning: 'M12 9v5M12 17v.01M12 3.5L2.5 20h19z',
   error: 'M12 7v6M12 16.5v.01M8.3 3h7.4L21 8.3v7.4L15.7 21H8.3L3 15.7V8.3z',
   empty: 'M4 13l3-8h10l3 8v6H4zM4 13h5l1 2h4l1-2h5',
+  history: 'M4 12a8 8 0 108-8 8 8 0 00-6.5 3.3M5 3v5h5M12 8v4l3 2',
+  gate: 'M5 3v18M5 8h11M5 14h11M19 3v18M10 21h.01',
   table: 'M4 5h16v14H4zM4 10h16M4 14.5h16M10 10v9',
   ascending: 'M12 19V5M6 11l6-6 6 6',
   descending: 'M12 5v14M6 13l6 6 6-6',

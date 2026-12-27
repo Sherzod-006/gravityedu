@@ -161,19 +161,20 @@ export class AuthService {
     }));
   }
 
-  /** Faqat o‘z sessiyasini yopadi. `id` berilmasa joriysidan boshqa hammasini. */
+  /** Biror sessiya yopilganini qaytaradi. Faqat o‘z sessiyasini yopadi. `id` berilmasa joriysidan boshqa hammasini. */
   async closeSessions(
     personId: string,
     token: string | undefined,
     id?: string,
-  ): Promise<void> {
-    await this.prisma.session.deleteMany({
+  ): Promise<boolean> {
+    const { count } = await this.prisma.session.deleteMany({
       where: {
         id,
         account: { personId },
         tokenHash: { not: hashToken(token ?? '') },
       },
     });
+    return count > 0;
   }
 
   async logout(token: string | undefined): Promise<void> {

@@ -2,12 +2,18 @@ import { isRouteErrorResponse, useRouteError } from 'react-router'
 import { Button } from '../components/Button.jsx'
 import { PageHeader } from '../components/PageHeader.jsx'
 import { StateView } from '../components/StateView.jsx'
+import { MemberActivity, MyActivity } from '../features/activity/components/ActivityList.jsx'
+import { useActivityTexts } from '../features/activity/texts.js'
+import { MyPresence } from '../features/attendance/components/MyPresence.jsx'
+import { PresentNow } from '../features/attendance/components/PresentNow.jsx'
+import { SchoolCard } from '../features/attendance/components/SchoolCard.jsx'
 import { ProfileView } from '../features/auth/components/ProfileView.jsx'
 import { PreferencesCard } from '../features/preferences/components/PreferencesCard.jsx'
 import { usePreferencesTexts } from '../features/preferences/texts.js'
 import { SchoolStatistics } from '../features/reporting/components/SchoolStatistics.jsx'
 import { MyRoles } from '../features/schools/components/MyRoles.jsx'
 import { DashboardPage } from '../features/schools/pages/DashboardPage.jsx'
+import { MemberPage } from '../features/schools/pages/MemberPage.jsx'
 import { useLanguage } from '../lib/i18n.js'
 import { BRAND, useTexts } from '../lib/texts.js'
 import styles from './pages.module.css'
@@ -26,11 +32,14 @@ export function HomePage() {
 export function ProfilePage() {
   const { shell } = useTexts()
   const preferences = usePreferencesTexts()
+  const activity = useActivityTexts()
   return (
     <>
       <PageHeader title={shell.profile} />
       <ProfileView
         roles={<MyRoles />}
+        presence={<MyPresence />}
+        activity={{ label: activity.title, content: <MyActivity /> }}
         appearance={{ label: preferences.title, content: <PreferencesCard /> }}
       />
     </>
@@ -38,7 +47,21 @@ export function ProfilePage() {
 }
 
 export function SchoolDashboardPage() {
-  return <DashboardPage statistics={<SchoolStatistics />} />
+  return (
+    <DashboardPage
+      Card={SchoolCard}
+      statistics={
+        <>
+          <PresentNow />
+          <SchoolStatistics />
+        </>
+      }
+    />
+  )
+}
+
+export function SchoolMemberPage() {
+  return <MemberPage Activity={MemberActivity} />
 }
 
 export function LoadingPage() {

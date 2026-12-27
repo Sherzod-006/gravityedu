@@ -9,6 +9,7 @@ import {
   Res,
 } from '@nestjs/common';
 import type { Request, Response } from 'express';
+import { ActivityService } from '../activity/activity.service.js';
 import { LoginDto, RegisterDto, type SessionDto } from './auth.dto.js';
 import { AuthService, type OpenedSession } from './auth.service.js';
 import {
@@ -19,14 +20,19 @@ import {
 
 @Controller('auth')
 export class AuthController {
-  constructor(private readonly auth: AuthService) {}
+  constructor(
+    private readonly auth: AuthService,
+    private readonly activity: ActivityService,
+  ) {}
 
   @Post('register')
   async register(
     @Body() dto: RegisterDto,
     @Res({ passthrough: true }) response: Response,
   ): Promise<SessionDto> {
-    return this.start(response, await this.auth.register(dto));
+    const opened = await this.auth.register(dto);
+    await this.activity.record(opened.user.personId, 'SIGNED_UP');
+    return this.start(response, opened);
   }
 
   @Post('login')
@@ -35,7 +41,9 @@ export class AuthController {
     @Body() dto: LoginDto,
     @Res({ passthrough: true }) response: Response,
   ): Promise<SessionDto> {
-    return this.start(response, await this.auth.login(dto));
+    const opened = await this.auth.login(dto);
+    await this.activity.record(opened.user.personId, 'SIGNED_IN');
+    return this.start(response, opened);
   }
 
   @Post('logout')
@@ -44,7 +52,10 @@ export class AuthController {
     @Req() request: Request,
     @Res({ passthrough: true }) response: Response,
   ): Promise<SessionDto> {
-    await this.auth.logout(readSessionToken(request));
+    const token = readSessionToken(request);
+    const user = await this.auth.findUser(token);
+    await this.auth.logout(token);
+    if (user) await this.activity.record(user.personId, 'SIGNED_OUT');
     clearSessionToken(response);
     return { user: null };
   }

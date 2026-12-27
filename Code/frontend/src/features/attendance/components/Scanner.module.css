@@ -1,0 +1,10 @@
+/* Ko‘zgudagidek: kartani to‘g‘rilash oson. */
+.video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  background: var(--surface-active);
+  border-radius: var(--radius-control);
+  object-fit: cover;
+  transform: scaleX(-1);
+}

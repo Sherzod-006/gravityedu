@@ -1,3 +1,5 @@
+import { hasRole, MANAGER_ROLES } from '../lib/roles.js'
+
 /** Hududlar menyusi (Plan/03 va Plan/04 bo‘limlar xaritasi). */
 
 /** Ochiq sahifalar yo‘llari. Navbarda ko‘rsatilmaydi (Plan/QARORLAR.md). */
@@ -40,16 +42,14 @@ export const platformNav = [
   },
 ]
 
-const MANAGERS = ['SCHOOL_ADMIN', 'DIRECTOR']
-
 /** `roles` — bo‘lim faqat shu rollarga ko‘rinadi. Bu qulaylik, himoya serverda. */
 export const schoolNav = [
   { items: [{ path: '', icon: 'dashboard', label: { uz: 'Boshqaruv paneli', ru: 'Панель управления', en: 'Dashboard' } }] },
   {
     label: { uz: 'Odamlar', ru: 'Люди', en: 'People' },
     items: [
-      { path: 'staff', icon: 'staff', label: { uz: 'Xodimlar', ru: 'Сотрудники', en: 'Staff' }, roles: MANAGERS },
-      { path: 'students', icon: 'students', label: { uz: 'O‘quvchilar', ru: 'Ученики', en: 'Students' }, roles: MANAGERS },
+      { path: 'staff', icon: 'staff', label: { uz: 'Xodimlar', ru: 'Сотрудники', en: 'Staff' }, roles: MANAGER_ROLES },
+      { path: 'students', icon: 'students', label: { uz: 'O‘quvchilar', ru: 'Ученики', en: 'Students' }, roles: MANAGER_ROLES },
       { path: 'parents', icon: 'people', label: { uz: 'Ota-onalar', ru: 'Родители', en: 'Parents' } },
       { path: 'class-groups', icon: 'school', label: { uz: 'Sinflar va guruhlar', ru: 'Классы и группы', en: 'Classes and groups' } },
     ],
@@ -59,6 +59,7 @@ export const schoolNav = [
     items: [
       { path: 'academic-plan', icon: 'book', label: { uz: 'Akademik reja', ru: 'Учебный план', en: 'Academic plan' } },
       { path: 'timetable', icon: 'calendar', label: { uz: 'Dars jadvali', ru: 'Расписание', en: 'Timetable' } },
+      { path: 'gate', icon: 'gate', label: { uz: 'Turniket', ru: 'Турникет', en: 'Gate' }, roles: ['SCHOOL_ADMIN'] },
       { path: 'attendance', icon: 'checklist', label: { uz: 'Davomat', ru: 'Посещаемость', en: 'Attendance' } },
       { path: 'assignments', icon: 'document', label: { uz: 'Topshiriqlar', ru: 'Задания', en: 'Assignments' } },
       { path: 'results', icon: 'award', label: { uz: 'Imtihon va natijalar', ru: 'Экзамены и результаты', en: 'Exams and results' } },
@@ -83,5 +84,5 @@ export const schoolNav = [
 export const visibleTo = (roles, groups) =>
   groups.map((group) => ({
     ...group,
-    items: group.items.filter((item) => !item.roles || item.roles.some((role) => roles.includes(role))),
+    items: group.items.filter((item) => !item.roles || hasRole(roles, item.roles)),
   }))
