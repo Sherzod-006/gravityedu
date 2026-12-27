@@ -23,13 +23,15 @@ export class LoginDto {
   password: string;
 }
 
-export class RegisterDto {
+export class ProfileDto {
   @Transform(trim)
   @IsString({ message: 'Ism va familiyangizni kiriting.' })
   @IsNotEmpty({ message: 'Ism va familiyangizni kiriting.' })
   @MaxLength(200, { message: 'Ism va familiya 200 ta belgidan oshmasin.' })
   fullName: string;
+}
 
+export class RegisterDto extends ProfileDto {
   @Transform(normalizeEmail)
   @IsEmail({}, { message: 'Email manzilini to‘g‘ri kiriting.' })
   email: string;

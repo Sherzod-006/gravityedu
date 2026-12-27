@@ -1,0 +1,78 @@
+.schools {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(18rem, 100%), 1fr));
+  gap: var(--space-4);
+}
+
+/* Havola butun kartani egallaydi, lekin nomi faqat bo‘lim nomi bo‘lib qoladi. */
+.school {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--space-4);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  transition:
+    border-color var(--motion),
+    transform var(--motion);
+}
+
+.school div {
+  flex: 1;
+  min-width: 0;
+}
+
+.school a {
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.school a::after {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-card);
+  content: '';
+}
+
+.school a:focus-visible {
+  outline: none;
+}
+
+.school a:focus-visible::after {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.school:hover {
+  border-color: var(--primary);
+  transform: translateY(-2px);
+}
+
+.icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  background: var(--surface-active);
+  border-radius: var(--radius-control);
+  color: var(--primary);
+}
+
+.roles {
+  color: var(--muted);
+  font-size: var(--text-caption);
+}
+
+.arrow {
+  flex: none;
+  color: var(--muted);
+}
+
+.school:hover .arrow {
+  color: var(--primary);
+}

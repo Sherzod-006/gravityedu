@@ -31,4 +31,13 @@ export const useEnter = () =>
     api(`/auth/${mode}`, { method: 'POST', body: values }),
   )
 
+/** Ism o‘zgaradi, sessiya va boshqa kesh o‘z joyida qoladi. */
+export function useRename() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (values) => api('/me', { method: 'PATCH', body: values }),
+    onSuccess: (session) => queryClient.setQueryData(SESSION_KEY, session),
+  })
+}
+
 export const useLogout = () => useSessionMutation(() => api('/auth/logout', { method: 'POST' }))

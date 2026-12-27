@@ -1,6 +1,7 @@
 import { useParams } from 'react-router'
 import { Button } from '../../components/Button.jsx'
 import { StateView } from '../../components/StateView.jsx'
+import { useSession } from '../../features/auth/api.js'
 import { RequireSession } from '../../features/auth/components/RequireSession.jsx'
 import { useWorkspace } from '../../features/schools/api.js'
 import { AccessDenied } from '../../features/schools/pages/AccessDenied.jsx'
@@ -29,6 +30,7 @@ function SchoolWorkspace() {
   const t = useSchoolsTexts()
   const { common } = useTexts()
   const { schoolId } = useParams()
+  const session = useSession()
   const { data, isPending, error, refetch } = useWorkspace(schoolId)
 
   if (error?.status === 403) {
@@ -59,6 +61,7 @@ function SchoolWorkspace() {
       context={data.school.name}
       role={roleNames(t, data.roles)}
       groups={schoolNav}
+      outletContext={{ user: session.data.user, roles: data.roles, groups: schoolNav }}
     />
   )
 }

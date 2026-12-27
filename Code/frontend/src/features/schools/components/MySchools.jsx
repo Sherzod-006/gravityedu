@@ -1,14 +1,14 @@
 import { Link } from 'react-router'
 import { Button } from '../../../components/Button.jsx'
-import { Card } from '../../../components/Card.jsx'
-import { PageHeader } from '../../../components/PageHeader.jsx'
+import { Icon } from '../../../components/Icon.jsx'
 import { StateView } from '../../../components/StateView.jsx'
 import { useTexts } from '../../../lib/texts.js'
 import { useMySchools } from '../api.js'
 import { roleNames, useSchoolsTexts } from '../texts.js'
-import styles from './ProfilePage.module.css'
+import styles from './MySchools.module.css'
 
-function Schools() {
+/** Kirgan shaxsning maktab kabinetlari. */
+export function MySchools() {
   const t = useSchoolsTexts()
   const { common } = useTexts()
   const { data, isPending, error, refetch } = useMySchools()
@@ -29,27 +29,19 @@ function Schools() {
   return (
     <ul className={styles.schools}>
       {data.items.map(({ school, roles }) => (
-        <li key={school.id}>
-          <Card>
+        <li key={school.id} className={styles.school}>
+          <span className={styles.icon}>
+            <Icon name="school" />
+          </span>
+          <div>
             <h3>
               <Link to={`/school/${school.id}`}>{school.name}</Link>
             </h3>
-            <p>{roleNames(t, roles)}</p>
-          </Card>
+            <p className={styles.roles}>{roleNames(t, roles)}</p>
+          </div>
+          <Icon name="forward" className={styles.arrow} />
         </li>
       ))}
     </ul>
-  )
-}
-
-export function ProfilePage() {
-  const t = useSchoolsTexts()
-  const { shell } = useTexts()
-  return (
-    <>
-      <PageHeader title={shell.profile} />
-      <h2>{t.mine}</h2>
-      <Schools />
-    </>
   )
 }

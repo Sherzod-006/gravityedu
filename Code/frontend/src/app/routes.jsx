@@ -1,8 +1,8 @@
-import { ProfilePage } from '../features/schools/pages/ProfilePage.jsx'
+import { DashboardPage } from '../features/schools/pages/DashboardPage.jsx'
 import { PersonalLayout, PlatformLayout, SchoolLayout } from './layouts/areas.jsx'
 import { PublicLayout } from './layouts/PublicLayout.jsx'
 import { personalNav, platformNav, publicNav, schoolNav } from './navigation.js'
-import { ErrorPage, HomePage, LoadingPage, NotFoundPage, PendingPage } from './pages.jsx'
+import { ErrorPage, HomePage, LoadingPage, NotFoundPage, PendingPage, ProfilePage } from './pages.jsx'
 
 // Modul qurilganda uning yo‘li shu yerda haqiqiy sahifaga almashtiriladi.
 const pending = (groups) =>
@@ -12,6 +12,12 @@ const pending = (groups) =>
       ...(path ? { path } : { index: true }),
       element: <PendingPage title={label} />,
     }))
+
+/** Bosh sahifasi tayyor, qolgan bo‘limlari hali qurilmagan hudud. */
+const withIndex = (element, groups) => [
+  { index: true, element },
+  ...pending(groups).filter((route) => !route.index),
+]
 
 const area = (path, layout, children) => ({
   path,
@@ -42,10 +48,7 @@ export const routes = [
     })),
     ...(import.meta.env.DEV ? [designRoute] : []),
   ]),
-  area('/me', <PersonalLayout />, [
-    { index: true, element: <ProfilePage /> },
-    ...pending(personalNav).filter((route) => !route.index),
-  ]),
+  area('/me', <PersonalLayout />, withIndex(<ProfilePage />, personalNav)),
   area('/platform', <PlatformLayout />, pending(platformNav)),
-  area('/school/:schoolId', <SchoolLayout />, pending(schoolNav)),
+  area('/school/:schoolId', <SchoolLayout />, withIndex(<DashboardPage />, schoolNav)),
 ]

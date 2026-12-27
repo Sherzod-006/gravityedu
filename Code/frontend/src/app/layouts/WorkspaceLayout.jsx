@@ -1,4 +1,6 @@
 import { NavLink, Outlet, ScrollRestoration } from 'react-router'
+import { Icon } from '../../components/Icon.jsx'
+import { IconButton } from '../../components/IconButton.jsx'
 import { AccountControl } from '../../features/auth/components/AccountControl.jsx'
 import { cx } from '../../lib/cx.js'
 import { useLanguage } from '../../lib/i18n.js'
@@ -7,6 +9,7 @@ import { LanguageSwitcher } from './LanguageSwitcher.jsx'
 import styles from './Shell.module.css'
 import { Brand, MenuButton, SkipLink } from './ShellParts.jsx'
 import { useShell } from './use-shell.js'
+import { useSidebar } from './use-sidebar.js'
 
 function NavGroup({ base, label, items }) {
   const language = useLanguage()
@@ -14,10 +17,11 @@ function NavGroup({ base, label, items }) {
     <div className={styles.navGroup}>
       {label && <p className={styles.navGroupLabel}>{label[language]}</p>}
       <ul aria-label={label?.[language]}>
-        {items.map(({ path, label: itemLabel }) => (
+        {items.map(({ path, icon, label: itemLabel }) => (
           <li key={path}>
-            <NavLink to={path ? `${base}/${path}` : base} end={!path} className={styles.navLink}>
-              {itemLabel[language]}
+            <NavLink to={path ? `${base}/${path}` : base} end={!path} className={styles.navLink} title={itemLabel[language]}>
+              <Icon name={icon} className={styles.navIcon} />
+              <span className={styles.navText}>{itemLabel[language]}</span>
             </NavLink>
           </li>
         ))}
@@ -27,12 +31,13 @@ function NavGroup({ base, label, items }) {
 }
 
 /** Personal, Platform va School uchun umumiy qobiq. `context` — hudud yoki maktab, `role` — faol rol. */
-export function WorkspaceLayout({ base, context, role, groups }) {
+export function WorkspaceLayout({ base, context, role, groups, outletContext }) {
   const texts = useTexts()
+  const [collapsed, toggleCollapsed] = useSidebar()
   const { mainRef, menuButtonRef, menuOpen, toggleMenu, closeMenuOnEscape } = useShell()
 
   return (
-    <div className={styles.workspace}>
+    <div className={cx(styles.workspace, collapsed && styles.collapsed)}>
       <SkipLink />
       <header className={styles.header} onKeyDown={closeMenuOnEscape}>
         <Brand />
@@ -57,12 +62,19 @@ export function WorkspaceLayout({ base, context, role, groups }) {
         className={cx(styles.sidebar, menuOpen && styles.open)}
         onKeyDown={closeMenuOnEscape}
       >
+        <IconButton
+          icon="sidebar"
+          label={collapsed ? texts.shell.expand : texts.shell.collapse}
+          className={styles.collapseButton}
+          aria-expanded={!collapsed}
+          onClick={toggleCollapsed}
+        />
         {groups.map((group, index) => (
           <NavGroup key={index} base={base} {...group} />
         ))}
       </nav>
       <main id="main" ref={mainRef} tabIndex={-1} className={styles.main}>
-        <Outlet />
+        <Outlet context={outletContext} />
       </main>
       <ScrollRestoration />
     </div>

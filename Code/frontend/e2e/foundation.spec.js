@@ -1,9 +1,9 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
-import { mockCabinet } from './support/mocks.js'
+import { mockCabinet, USER } from './support/mocks.js'
 
 const WIDTHS = [320, 375, 768, 1024, 1440, 1920]
-const PAGES = ['/', '/schools', '/me', '/platform', '/school/demo/students', '/design', '/yoq']
+const PAGES = ['/', '/schools', '/me', '/platform', '/school/demo', '/school/demo/students', '/design', '/yoq']
 
 const LANGUAGES = {
   ru: { h1: 'Найдите школу', button: 'Войти', language: 'Язык', submit: 'Войти в аккаунт' },
@@ -109,7 +109,7 @@ test('mobil menyu klaviatura bilan ishlaydi', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 800 })
   await page.goto('/school/demo')
   const menu = page.getByRole('button', { name: 'Menyu' })
-  const link = page.getByRole('link', { name: 'Davomat' })
+  const link = page.getByRole('navigation').getByRole('link', { name: 'Davomat' })
   await expect(link).toBeHidden()
   await menu.focus()
   await page.keyboard.press('Enter')
@@ -171,7 +171,7 @@ for (const [code, texts] of Object.entries(LANGUAGES)) {
       // `/design` faqat ishlab chiqishda ochiladi va tarjima qilinmaydi.
       if (code === 'ru' && path !== '/design') {
         const main = await page.locator('main').innerText()
-        expect(main.replace('GravityEdu', ''), path).not.toMatch(/[a-z]{3}/i)
+        expect(main.replace('GravityEdu', '').replace(USER.fullName, '').replace(USER.email, ''), path).not.toMatch(/[a-z]{3}/i)
       }
     }
   })

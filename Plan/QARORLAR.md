@@ -3,6 +3,7 @@
 Suhbatda qabul qilingan qarorlar. Eng yangisi yuqorida.
 
 ## 2026-12-27
+- **Profil va kabinet interaktiv** (foydalanuvchi qarori). Profilda ism shu yerda tahrirlanadi (`PATCH /me`), kabinet kartalari butunicha bosiladi. Kabinet bosh sahifasida bo‘lim qidiruvi va belgili kartalar, yon menyu belgilargacha yig‘iladi. Qurilmagan bo‘limda "Tez orada" turadi, soxta raqam ko‘rsatilmaydi: modul tayyor bo‘lganda `navigation.js` dagi bandiga `ready: true` qo‘yiladi.
 - **Maktab kabineti himoyasi** (foydalanuvchi qarori). `School` va `SchoolMembership` jadvallari. Kabinet faqat amaldagi (holati `ACTIVE`, muddati ichida, Toshkent sanasi bo‘yicha) a’zoga ochiladi, tekshiruv har so‘rovda serverda (`SessionGuard`, `SchoolMemberGuard`). Bir shaxsda bir maktabda bir nechta rol bo‘lishi mumkin. `/me` ham kirishni talab qiladi. Platforma rollari hali belgilanmagan, `/platform` ochiq va bo‘sh. A’zolik hozircha `npm run db:seed -- email ROL` bilan ochiladi. Rolga qarab menyu va amallar cheklovi har modul bilan qo‘shiladi.
 - **Uch til** (foydalanuvchi qarori). Interfeys o‘zbek, rus va ingliz tilida. Standart — o‘zbekcha, tanlov brauzerda saqlanadi. Server xatolari `code` bo‘yicha frontendda tarjima qilinadi.
 - **Yozuv o‘rniga belgi** (foydalanuvchi qarori). Butun loyihada ma’nosi tushunarli amallarda matn o‘rniga belgi afzal (`IconButton`). Nomi `aria-label` va `title` da doim bo‘ladi. Asosiy amal (masalan, "Kirish") va ma’nosi noaniq amallarda matn qoladi.

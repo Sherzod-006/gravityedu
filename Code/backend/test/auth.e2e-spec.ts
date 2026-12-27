@@ -129,4 +129,22 @@ describe('Kirish (e2e)', () => {
     expect(await session('gravityedu_session=soxta')).toBeNull();
     expect(await session()).toBeNull();
   });
+
+  it('faqat o‘z ismini o‘zgartiradi', async () => {
+    const cookie = cookieOf(await post('/auth/register', USER));
+    const other = cookieOf(
+      await post('/auth/register', { ...USER, email: 'boshqa@example.com' }),
+    );
+    const patch = (body: object, as = cookie) =>
+      request(app.getHttpServer()).patch('/me').set('Cookie', as).send(body);
+
+    const { body } = await patch({ fullName: ' Yangi Ism ' }).expect(200);
+    expect(body.user.fullName).toBe('Yangi Ism');
+    expect((await session(cookie)).fullName).toBe('Yangi Ism');
+    expect((await session(other)).fullName).toBe(USER.fullName);
+
+    await patch({ fullName: ' ' }).expect(400);
+    await patch({ fullName: 'A', email: 'x@example.com' }).expect(400);
+    await patch({ fullName: 'A' }, '').expect(401);
+  });
 });
