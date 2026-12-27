@@ -26,7 +26,10 @@ export type ActivityAction =
   | 'GUARDIAN_ACCEPTED'
   | 'GUARDIAN_REJECTED'
   | 'GUARDIAN_ADDED'
-  | 'GUARDIAN_ENDED';
+  | 'GUARDIAN_ENDED'
+  | 'CHILD_CREATED'
+  | 'CHILD_CHANGED'
+  | 'CHILD_ACCOUNT_OPENED';
 
 export interface ActivityDto {
   id: string;

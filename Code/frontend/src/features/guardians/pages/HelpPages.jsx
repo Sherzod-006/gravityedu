@@ -45,7 +45,7 @@ export function HelpPage() {
 }
 
 export function ServicesPage() {
-  const { help, request } = useGuardiansTexts()
+  const { help, request, create, handOver } = useGuardiansTexts()
   return (
     <>
       <PageHeader title={help.services} />
@@ -57,6 +57,26 @@ export function ServicesPage() {
           action={
             <Button variant="primary" to="/help/services/parent">
               {request.start}
+            </Button>
+          }
+        />
+        <Topic
+          icon="students"
+          title={create.title}
+          text={create.hint}
+          action={
+            <Button variant="primary" to="/help/services/child">
+              {create.start}
+            </Button>
+          }
+        />
+        <Topic
+          icon="key"
+          title={handOver.title}
+          text={handOver.hint}
+          action={
+            <Button variant="primary" to="/help/services/handover">
+              {handOver.start}
             </Button>
           }
         />

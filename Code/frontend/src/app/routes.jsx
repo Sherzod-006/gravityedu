@@ -1,5 +1,6 @@
 import { GatePage } from '../features/attendance/pages/GatePage.jsx'
 import { ChildrenPage } from '../features/guardians/pages/ChildrenPage.jsx'
+import { CreateChildPage } from '../features/guardians/pages/CreateChildPage.jsx'
 import { HelpPage, RequestChildPage, ServicesPage } from '../features/guardians/pages/HelpPages.jsx'
 import { SchoolGuardiansPage } from '../features/guardians/pages/SchoolGuardiansPage.jsx'
 import { MembersPage } from '../features/schools/pages/MembersPage.jsx'
@@ -7,9 +8,11 @@ import { PersonalLayout, PlatformLayout, SchoolLayout } from './layouts/areas.js
 import { PublicLayout } from './layouts/PublicLayout.jsx'
 import { platformNav, publicNav, schoolNav } from './navigation.js'
 import {
+  ChildHandOverPage,
   ErrorPage,
   HomePage,
   LoadingPage,
+  MyChildPage,
   MyGuardiansPage,
   NotFoundPage,
   PendingPage,
@@ -75,9 +78,14 @@ export const routes = [
     ...(import.meta.env.DEV ? [designRoute] : []),
   ]),
   area('/me', <PersonalLayout />, [{ index: true, element: <ProfilePage /> }]),
-  area('/children', <PersonalLayout />, [{ index: true, element: <ChildrenPage /> }]),
+  area('/children', <PersonalLayout />, [
+    { index: true, element: <ChildrenPage /> },
+    { path: ':childId', element: <MyChildPage /> },
+  ]),
   area('/guardians', <PersonalLayout />, [{ index: true, element: <MyGuardiansPage /> }]),
   area('/help/services/parent', <PersonalLayout />, [{ index: true, element: <RequestChildPage /> }]),
+  area('/help/services/child', <PersonalLayout />, [{ index: true, element: <CreateChildPage /> }]),
+  area('/help/services/handover', <PersonalLayout />, [{ index: true, element: <ChildHandOverPage /> }]),
   area('/platform', <PlatformLayout />, pending(platformNav)),
   area('/school/:schoolId', <SchoolLayout />, [
     ...withReady(SCHOOL_PAGES, schoolNav),

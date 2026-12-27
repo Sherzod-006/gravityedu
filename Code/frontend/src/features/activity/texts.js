@@ -17,6 +17,8 @@ export const activityDictionary = {
       region: 'viloyat',
       district: 'tuman',
       address: 'manzil',
+      fullName: 'ism',
+      photo: 'rasm',
     },
     actions: {
       SIGNED_UP: 'Ro‘yxatdan o‘tdi',
@@ -36,6 +38,9 @@ export const activityDictionary = {
       GUARDIAN_REJECTED: 'Ota-onalik so‘rovini rad etdi',
       GUARDIAN_ADDED: 'Ota-onasini qo‘shdi',
       GUARDIAN_ENDED: 'Ota-onalik bog‘lanishini uzdi',
+      CHILD_CREATED: 'Farzandiga profil ochdi',
+      CHILD_CHANGED: 'Farzandining ma’lumotini o‘zgartirdi',
+      CHILD_ACCOUNT_OPENED: 'Hisobni farzandiga topshirdi',
     },
   },
   ru: {
@@ -54,6 +59,8 @@ export const activityDictionary = {
       region: 'регион',
       district: 'район',
       address: 'адрес',
+      fullName: 'имя',
+      photo: 'фото',
     },
     actions: {
       SIGNED_UP: 'Регистрация',
@@ -73,6 +80,9 @@ export const activityDictionary = {
       GUARDIAN_REJECTED: 'Отклонение родительского запроса',
       GUARDIAN_ADDED: 'Добавление родителя',
       GUARDIAN_ENDED: 'Разрыв родительской связи',
+      CHILD_CREATED: 'Создание профиля ребёнка',
+      CHILD_CHANGED: 'Изменение данных ребёнка',
+      CHILD_ACCOUNT_OPENED: 'Передача аккаунта ребёнку',
     },
   },
   en: {
@@ -91,6 +101,8 @@ export const activityDictionary = {
       region: 'region',
       district: 'district',
       address: 'address',
+      fullName: 'name',
+      photo: 'photo',
     },
     actions: {
       SIGNED_UP: 'Signed up',
@@ -110,6 +122,9 @@ export const activityDictionary = {
       GUARDIAN_REJECTED: 'Declined a parent request',
       GUARDIAN_ADDED: 'Added a parent',
       GUARDIAN_ENDED: 'Removed a parent link',
+      CHILD_CREATED: 'Created a child’s profile',
+      CHILD_CHANGED: 'Changed a child’s details',
+      CHILD_ACCOUNT_OPENED: 'Handed over an account to a child',
     },
   },
 }

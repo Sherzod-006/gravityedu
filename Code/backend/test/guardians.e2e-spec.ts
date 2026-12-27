@@ -123,6 +123,9 @@ describe('Ota-ona va farzand (e2e)', () => {
         status: 'ACTIVE',
         child: {
           fullName: 'Bola Sinov',
+          photoUrl: null,
+          hasAccount: true,
+          pendingGuardians: 0,
           schools: ['A maktab'],
           presence: expect.objectContaining({ present: true }),
           passages: [expect.objectContaining({ direction: 'IN' })],

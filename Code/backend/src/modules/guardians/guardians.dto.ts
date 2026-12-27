@@ -7,6 +7,7 @@ import {
   Matches,
   MaxLength,
 } from 'class-validator';
+import { IsBirthDate, IsFullName } from '../auth/auth.dto.js';
 import { ListQueryDto } from '../../common/pagination/pagination.js';
 
 export const RELATIONSHIPS = ['FATHER', 'MOTHER', 'GUARDIAN'] as const;
@@ -19,6 +20,17 @@ const trim = ({ value }: { value: unknown }) =>
 export class LinkDto {
   @Matches(/^\d{8}$/, { message: 'ID 8 ta raqamdan iborat.' })
   publicId: string;
+
+  @IsIn(RELATIONSHIPS, { message: 'Ota, ona yoki vasiyni tanlang.' })
+  relationship: Relationship;
+}
+
+export class CreateChildDto {
+  @IsFullName()
+  fullName: string;
+
+  @IsBirthDate()
+  birthDate: string;
 
   @IsIn(RELATIONSHIPS, { message: 'Ota, ona yoki vasiyni tanlang.' })
   relationship: Relationship;

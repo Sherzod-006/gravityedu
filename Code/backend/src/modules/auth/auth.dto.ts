@@ -1,3 +1,4 @@
+import { applyDecorators } from '@nestjs/common';
 import { Transform } from 'class-transformer';
 import {
   IsBase64,
@@ -30,15 +31,20 @@ export class LoginDto {
   password: string;
 }
 
+export const IsFullName = () =>
+  applyDecorators(
+    Transform(trim),
+    IsString({ message: 'Ism va familiyani kiriting.' }),
+    IsNotEmpty({ message: 'Ism va familiyani kiriting.' }),
+    MaxLength(200, { message: 'Ism va familiya 200 ta belgidan oshmasin.' }),
+  );
+
 export class ProfileDto {
-  @Transform(trim)
-  @IsString({ message: 'Ism va familiyangizni kiriting.' })
-  @IsNotEmpty({ message: 'Ism va familiyangizni kiriting.' })
-  @MaxLength(200, { message: 'Ism va familiya 200 ta belgidan oshmasin.' })
+  @IsFullName()
   fullName: string;
 }
 
-export class RegisterDto extends ProfileDto {
+export class NewAccountDto {
   @Transform(normalizeEmail)
   @IsEmail({}, { message: 'Email manzilini to‘g‘ri kiriting.' })
   email: string;
@@ -47,6 +53,11 @@ export class RegisterDto extends ProfileDto {
   @MinLength(8, { message: 'Parol kamida 8 ta belgidan iborat bo‘lsin.' })
   @MaxLength(128, { message: 'Parol 128 ta belgidan oshmasin.' })
   password: string;
+}
+
+export class RegisterDto extends NewAccountDto {
+  @IsFullName()
+  fullName: string;
 }
 
 export interface UserDto {
@@ -123,14 +134,17 @@ function isBirthDate(value: unknown): boolean {
   );
 }
 
+export const IsBirthDate = () =>
+  ValidateBy(
+    { name: 'isBirthDate', validator: { validate: isBirthDate } },
+    { message: 'Tug‘ilgan sanani to‘g‘ri kiriting.' },
+  );
+
 /** Shaxsiy ma’lumotlar to‘liq almashtiriladi. */
 export class DetailsDto {
   @Transform(emptyToNull)
   @Clearable()
-  @ValidateBy(
-    { name: 'isBirthDate', validator: { validate: isBirthDate } },
-    { message: 'Tug‘ilgan sanani to‘g‘ri kiriting.' },
-  )
+  @IsBirthDate()
   birthDate: string | null;
 
   @Transform(emptyToNull)

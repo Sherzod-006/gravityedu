@@ -7,9 +7,9 @@ import styles from './SettingRow.module.css'
 
 /**
  * Bosilganda shu joyda formaga aylanadigan qator. `children` — forma.
- * `active` — hozir tahrirlanayotgan qator nomi: forma yopilib, boshqasi ochilmasa fokus tugmaga qaytadi.
+ * `readOnly` — tahrirlab bo‘lmaydi. `active` — hozir tahrirlanayotgan qator nomi: forma yopilib, boshqasi ochilmasa fokus tugmaga qaytadi.
  */
-export function SettingRow({ name, active, icon, label, value, onEdit, children }) {
+export function SettingRow({ name, active, icon, label, value, readOnly, onEdit, children }) {
   const t = useAuthTexts()
   const triggerRef = useRef(null)
   const wasEditing = useRef(false)
@@ -28,13 +28,15 @@ export function SettingRow({ name, active, icon, label, value, onEdit, children 
         <p className={styles.label}>{label}</p>
         <p className={cx(styles.value, !value && styles.missing)}>{value || t.missing}</p>
       </div>
-      <IconButton
-        ref={triggerRef}
-        icon={value ? 'edit' : 'add'}
-        label={value ? t.edit(label) : t.add(label)}
-        className={styles.trigger}
-        onClick={() => onEdit(name)}
-      />
+      {!readOnly && (
+        <IconButton
+          ref={triggerRef}
+          icon={value ? 'edit' : 'add'}
+          label={value ? t.edit(label) : t.add(label)}
+          className={styles.trigger}
+          onClick={() => onEdit(name)}
+        />
+      )}
     </li>
   )
 }

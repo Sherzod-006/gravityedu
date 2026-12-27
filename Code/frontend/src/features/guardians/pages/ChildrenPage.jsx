@@ -9,6 +9,7 @@ import { StateView } from '../../../components/StateView.jsx'
 import { Status } from '../../../components/Status.jsx'
 import { useToast } from '../../../components/toast-context.js'
 import { formatTime } from '../../../lib/format.js'
+import { fileUrl } from '../../../lib/http.js'
 import { useTexts } from '../../../lib/texts.js'
 import { useChildren, useEndChild } from '../api.js'
 import { ConfirmDialog } from '../components/ConfirmDialog.jsx'
@@ -31,12 +32,17 @@ function Passages({ passages }) {
   )
 }
 
-function Child({ link: { publicId, relationship, child }, onEnd }) {
-  const { children: t, relationships } = useGuardiansTexts()
+function Child({ link: { id, publicId, relationship, child }, onEnd }) {
+  const { children: t, child: childTexts, notice, relationships } = useGuardiansTexts()
   return (
     <Card>
       <div className={styles.cardHead}>
-        <PersonName fullName={child.fullName} publicId={publicId}>
+        <PersonName
+          fullName={child.fullName}
+          publicId={publicId}
+          src={fileUrl(child.photoUrl)}
+          to={`/children/${id}`}
+        >
           <span className={styles.muted}>{child.schools.join(', ')}</span>
         </PersonName>
         <IconButton icon="close" label={`${t.end}: ${child.fullName}`} onClick={onEnd} />
@@ -44,9 +50,16 @@ function Child({ link: { publicId, relationship, child }, onEnd }) {
       {child.presence && <Presence present={child.presence.present} />}
       <h2 className={styles.subtitle}>{t.today}</h2>
       <Passages passages={child.passages} />
+      {!child.hasAccount && <p className={styles.muted}>{childTexts.noAccount}</p>}
+      {child.pendingGuardians > 0 && <Status tone="warning">{notice.waiting}</Status>}
       <p className={styles.muted}>
         <Icon name="people" className={styles.passageIcon} /> {relationships[relationship]}
       </p>
+      <div>
+        <Button to={`/children/${id}`} aria-label={`${childTexts.open}: ${child.fullName}`}>
+          {childTexts.open}
+        </Button>
+      </div>
     </Card>
   )
 }
@@ -79,7 +92,7 @@ export function ChildrenPage() {
   const end = useEndChild()
   const [ending, setEnding] = useState(null)
   const add = (
-    <Button variant="primary" to="/help/services/parent">
+    <Button variant="primary" to="/help/services">
       <Icon name="add" />
       {t.add}
     </Button>

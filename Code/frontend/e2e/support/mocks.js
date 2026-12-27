@@ -87,6 +87,9 @@ export const CHILD_LINKS = [
     publicId: USER.publicId,
     child: {
       fullName: USER.fullName,
+      photoUrl: null,
+      hasAccount: false,
+      pendingGuardians: 0,
       schools: ['12-M'],
       presence: { present: true, changedAt: '2026-12-27T03:05:00.000Z', school: SCHOOL.school },
       passages: [
@@ -98,6 +101,23 @@ export const CHILD_LINKS = [
   { id: 'l2', status: 'PENDING', relationship: 'MOTHER', createdAt: '2026-12-27T05:00:00.000Z', publicId: '11112222', child: null },
   { id: 'l3', status: 'REJECTED', relationship: 'GUARDIAN', createdAt: '2026-12-27T05:00:00.000Z', publicId: '33334444', child: null },
 ]
+export const CHILD = {
+  id: 'l1',
+  relationship: 'MOTHER',
+  publicId: USER.publicId,
+  fullName: USER.fullName,
+  photoUrl: null,
+  hasAccount: false,
+  editable: true,
+  ...DETAILS,
+  birthDate: '2018-03-04',
+  schools: ['12-M'],
+  presence: CHILD_LINKS[0].child.presence,
+  days: [
+    { date: '2026-12-27', arrivedAt: '2026-12-27T03:05:00.000Z', leftAt: null },
+    { date: '2026-12-25', arrivedAt: '2026-12-25T03:01:00.000Z', leftAt: '2026-12-25T08:10:00.000Z' },
+  ],
+}
 export const GUARDIAN_LINKS = [
   { id: 'g1', status: 'PENDING', relationship: 'MOTHER', createdAt: '2026-12-27T05:00:00.000Z', ...NAMED },
   { id: 'g2', status: 'ACTIVE', relationship: 'FATHER', createdAt: '2026-12-20T05:00:00.000Z', ...NAMED, publicId: '22223333', fullName: 'Botir Karimov' },
@@ -121,16 +141,20 @@ export const SCHOOL_LINKS = [
 export async function mockCabinet(page) {
   await page.route('**/api/auth/session', (route) => {
     const { pathname } = new URL(route.request().headers().referer)
-    const user = /^\/(me|school|children|guardians|help\/services\/parent)(\/|$)/.test(pathname) ? USER : null
+    const user = /^\/(me|school|children|guardians|help\/services\/.+)(\/|$)/.test(pathname) ? USER : null
     return route.fulfill({ json: { user } })
   })
   // Boshqa sahifalarda ro‘yxat bo‘sh: navbardagi kabinetlar soni o‘zgarmaydi.
   const listOn = (path, items) => (route) => {
     const { pathname } = new URL(route.request().headers().referer)
-    return route.fulfill({ json: { items: pathname === path ? items : [], nextCursor: null } })
+    return route.fulfill({ json: { items: path.test(pathname) ? items : [], nextCursor: null } })
   }
-  await page.route('**/api/me/children', listOn('/children', CHILD_LINKS))
-  await page.route('**/api/me/guardians', listOn('/guardians', GUARDIAN_LINKS))
+  await page.route('**/api/me/children', listOn(/^\/(children|help\/services\/handover)$/, CHILD_LINKS))
+  await page.route(/\/api\/me\/children\/l1$/, (route) => route.fulfill({ json: CHILD }))
+  await page.route('**/api/me/children/l1/guardians', (route) =>
+    route.fulfill({ json: { items: GUARDIAN_LINKS, nextCursor: null } }),
+  )
+  await page.route('**/api/me/guardians', listOn(/^\/guardians$/, GUARDIAN_LINKS))
   await page.route('**/api/schools/*/guardian-links?*', (route) =>
     route.fulfill({ json: { items: SCHOOL_LINKS, nextCursor: null } }),
   )

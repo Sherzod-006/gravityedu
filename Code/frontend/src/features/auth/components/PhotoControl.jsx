@@ -24,12 +24,13 @@ function Ring({ percent }) {
   )
 }
 
-/** Profil rasmi: qurilmadan tanlanadi, brauzerda kichraytiriladi va darhol saqlanadi. */
-export function PhotoControl({ user, percent, chooseRef }) {
+/**
+ * Profil rasmi: qurilmadan tanlanadi, brauzerda kichraytiriladi va darhol saqlanadi.
+ * `save` va `remove` — saqlash amallari (`useMutation`): o‘ziniki yoki farzandniki.
+ */
+export function PhotoEditor({ user, percent, save, remove, chooseRef }) {
   const t = useAuthTexts()
   const toast = useToast()
-  const save = useSavePhoto()
-  const remove = useRemovePhoto()
   const [reading, setReading] = useState(false)
   const inputRef = useRef(null)
   const saving = reading || save.isPending
@@ -68,7 +69,7 @@ export function PhotoControl({ user, percent, chooseRef }) {
 
   return (
     <div className={styles.photo}>
-      <Ring percent={percent} />
+      {percent !== undefined && <Ring percent={percent} />}
       <Avatar size="large" name={user.fullName} src={photoSrc(user)} />
       <input ref={inputRef} type="file" accept="image/*" hidden onChange={onChoose} />
       <IconButton
@@ -93,4 +94,8 @@ export function PhotoControl({ user, percent, chooseRef }) {
       )}
     </div>
   )
+}
+
+export function PhotoControl(props) {
+  return <PhotoEditor {...props} save={useSavePhoto()} remove={useRemovePhoto()} />
 }

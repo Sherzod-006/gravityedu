@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
-import { CHILD_LINKS, GUARDIAN_LINKS, mockCabinet, NEW_USER, SCHOOL, SCHOOL_LINKS } from './support/mocks.js'
+import { CHILD, CHILD_LINKS, GUARDIAN_LINKS, mockCabinet, NEW_USER, SCHOOL, SCHOOL_LINKS } from './support/mocks.js'
 
 // Bu testlar backendsiz ishlaydi.
 test.beforeEach(async ({ page }) => {
@@ -190,4 +190,93 @@ test('xodim rad etish sababini ko‘radi, faqat administrator uzadi', async ({ p
   await page.goto('/school/demo')
   await expect(page.getByRole('navigation').getByRole('link', { name: 'Davomat' })).toBeVisible()
   await expect(page.getByRole('navigation').getByRole('link', { name: 'Ota-onalar' })).toHaveCount(0)
+})
+
+test('ota-ona 16 ga to‘lmagan farzandini tahrirlaydi, keyin faqat ko‘radi', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 800 })
+  await signIn(page)
+  let child = { ...CHILD, hasAccount: true, phone: null }
+  let sent
+  await page.route(/\/api\/me\/children\/l1(\/details)?$/, (route) => {
+    if (route.request().method() === 'PUT') {
+      sent = route.request().postDataJSON()
+      child = { ...child, ...sent }
+    }
+    return route.fulfill({ json: child })
+  })
+  await page.goto('/children/l1')
+  const main = page.getByRole('main')
+  await expect(main.getByRole('list', { name: 'Maktabga kelishi' }).getByRole('listitem')).toHaveCount(2)
+  await expect(main.getByText('Ketdi: belgilanmagan')).toBeVisible()
+  // Hisobi bor farzandda sana, karta va topshirish yo‘q.
+  await expect(main.getByRole('button', { name: 'Tug‘ilgan sana: tahrirlash' })).toHaveCount(0)
+  await expect(main.getByRole('img', { name: 'Turniket uchun QR kod' })).toHaveCount(0)
+  await expect(main.getByRole('link', { name: 'Hisobni topshirish' })).toHaveCount(0)
+
+  await main.getByRole('button', { name: 'Telefon: qo‘shish' }).click()
+  await main.getByLabel('Telefon').fill('901234567')
+  await main.getByRole('button', { name: 'Saqlash' }).click()
+  await expect(page.getByText('Farzandingiz ma’lumoti saqlandi.')).toBeVisible()
+  await expect(main.getByText('+998 90 123 45 67')).toBeVisible()
+  expect(sent).toMatchObject({ phone: '+998901234567', birthDate: CHILD.birthDate })
+
+  child = { ...child, editable: false }
+  await page.reload()
+  await expect(main.getByText('faqat farzandingiz 16 yoshga to‘lguncha')).toBeVisible()
+  await expect(main.getByRole('button', { name: /tahrirlash|qo‘shish|qo‘yish/ })).toHaveCount(0)
+
+  await page.route(/\/api\/me\/children\/l1$/, (route) =>
+    route.fulfill({ status: 404, json: { code: 'NOT_FOUND', message: 'Topilmadi.' } }),
+  )
+  await page.reload()
+  await expect(main.getByText('Topilmadi yoki bog‘lanish uzilgan.')).toBeVisible()
+})
+
+test('telefoni yo‘q farzandga profil ochiladi va hisob topshiriladi', async ({ page }) => {
+  await signIn(page)
+  let child = { ...CHILD, schools: [], presence: null, days: [] }
+  let created = false
+  const posts = []
+  await page.route('**/api/me/children', (route) =>
+    route.fulfill(list(created ? [{ ...ACTIVE, child: { ...ACTIVE.child, hasAccount: child.hasAccount } }] : [])),
+  )
+  await page.route(/\/api\/me\/children\/(profiles|l1|l1\/account)$/, (route) => {
+    if (route.request().method() === 'POST') {
+      const body = route.request().postDataJSON()
+      posts.push(body)
+      if (body.email === 'band@example.com') {
+        const message = 'Bu email bilan hisob ochilgan.'
+        return route.fulfill({ status: 409, json: { code: 'EMAIL_TAKEN', message } })
+      }
+      if (body.email) child = { ...child, hasAccount: true }
+      created = true
+    }
+    return route.fulfill({ json: child })
+  })
+  await page.goto('/help/services')
+  await page.getByRole('link', { name: 'Profil ochish' }).click()
+  await page.getByLabel('Siz farzandingizga kimsiz?').selectOption('MOTHER')
+  await page.getByLabel('Farzandingizning ism va familiyasi').fill('Sinov Shaxs')
+  await page.getByLabel('Tug‘ilgan sanasi').fill('2001-01-01')
+  await page.getByRole('button', { name: 'Profil ochish' }).click()
+  await expect(page.getByText('16 yoshga to‘lmagan farzandning')).toBeVisible()
+  await page.getByLabel('Tug‘ilgan sanasi').fill('2018-03-04')
+  await page.getByRole('button', { name: 'Profil ochish' }).click()
+  await expect(page.locator('h1')).toHaveText('Sinov Shaxs')
+  await expect(page.getByText('Hali maktabga qo‘shilmagan')).toBeVisible()
+  expect(posts).toEqual([{ relationship: 'MOTHER', fullName: 'Sinov Shaxs', birthDate: '2018-03-04' }])
+
+  await page.getByRole('link', { name: 'Hisobni topshirish' }).click()
+  await expect(page.getByLabel('Qaysi farzandingizga?')).toHaveValue('l1')
+  const email = page.getByLabel('Farzandingizning emaili')
+  await email.fill('band@example.com')
+  await page.getByLabel('Birinchi parol').fill('bola-parol')
+  await axe(page)
+  await page.getByRole('button', { name: 'Hisobni topshirish' }).click()
+  await expect(page.getByText('Bu email bilan hisob ochilgan.')).toBeVisible()
+  await email.fill('bola@example.com')
+  await page.getByRole('button', { name: 'Hisobni topshirish' }).click()
+  await expect(page.getByText('Hisob topshirildi.')).toBeVisible()
+  await expect(page.locator('h1')).toHaveText('Sinov Shaxs')
+  await expect(page.getByRole('link', { name: 'Hisobni topshirish' })).toHaveCount(0)
 })

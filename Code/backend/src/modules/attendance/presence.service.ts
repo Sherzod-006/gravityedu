@@ -1,5 +1,5 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
-import { startOfToday } from '../../common/calendar.js';
+import { startOfToday, today } from '../../common/calendar.js';
 import { AppException } from '../../common/errors/app.exception.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import {
@@ -28,6 +28,17 @@ export interface Passage {
   direction: 'IN' | 'OUT';
   occurredAt: string;
 }
+
+/** Turniket bo‘yicha bir kun. Bu dars davomati emas. */
+export interface GateDay {
+  date: string;
+  /** Birinchi kirish. */
+  arrivedAt: string | null;
+  /** Oxirgi chiqish. Hali ichkarida bo‘lsa yoki chiqish belgilanmasa `null`. */
+  leftAt: string | null;
+}
+
+const DAY_MS = 86_400_000;
 
 export interface PresentCounts {
   students: { present: number; total: number };
@@ -139,6 +150,29 @@ export class PresenceService {
       direction,
       occurredAt: occurredAt.toISOString(),
     }));
+  }
+
+  /** Shaxs o‘tgan kunlar, eng yangisi birinchi. O‘tmagan kun ro‘yxatda yo‘q: u dam olish kuni bo‘lishi mumkin. */
+  async recentDays(personId: string, days: number): Promise<GateDay[]> {
+    const passages = await this.prisma.gatePassage.findMany({
+      where: {
+        personId,
+        occurredAt: {
+          gte: new Date(startOfToday().getTime() - (days - 1) * DAY_MS),
+        },
+      },
+      orderBy: { occurredAt: 'asc' },
+    });
+    const byDate = new Map<string, GateDay>();
+    for (const { direction, occurredAt } of passages) {
+      const date = today(occurredAt).toISOString().slice(0, 10);
+      const day = byDate.get(date) ?? { date, arrivedAt: null, leftAt: null };
+      const time = occurredAt.toISOString();
+      if (direction === 'IN') day.arrivedAt ??= time;
+      day.leftAt = direction === 'OUT' ? time : null;
+      byDate.set(date, day);
+    }
+    return [...byDate.values()].reverse();
   }
 
   /** Bitta a’zoning shu maktabdagi holati. Karta berilmaydigan rolda `null`. */

@@ -13,7 +13,8 @@ import { PasswordField } from './PasswordField.jsx'
 
 // Har forma bitta qatorni tahrirlaydi. `onSaved` saqlangach, `onCancel` bekor qilinganda chaqiriladi.
 
-export function NameForm({ fullName, onSaved, onCancel }) {
+/** `onSave` berilsa boshqa odamning (farzandning) ismi saqlanadi, xabarni ham o‘sha tomon beradi. */
+export function NameForm({ fullName, onSave, onSaved, onCancel }) {
   const t = useAuthTexts()
   const toast = useToast()
   const rename = useRename()
@@ -29,12 +30,12 @@ export function NameForm({ fullName, onSaved, onCancel }) {
   const save = async (values) => {
     if (values.fullName !== fullName) {
       try {
-        await rename.mutateAsync(values)
+        await (onSave ?? rename.mutateAsync)(values)
       } catch ({ message }) {
         setError('fullName', { message })
         return
       }
-      toast({ type: 'success', message: t.renamed })
+      if (!onSave) toast({ type: 'success', message: t.renamed })
     }
     onSaved()
   }
@@ -147,7 +148,7 @@ const INPUTS = {
 }
 
 /** Shaxsiy ma’lumotlardan bittasi. Bo‘sh saqlansa qiymat tozalanadi. */
-export function DetailForm({ field, user, onSaved, onCancel }) {
+export function DetailForm({ field, user, onSave, onSaved, onCancel }) {
   const t = useAuthTexts()
   const { regions } = useTexts()
   const save = useSaveDetails()
@@ -164,7 +165,7 @@ export function DetailForm({ field, user, onSaved, onCancel }) {
     // Server hamma maydonni birga almashtiradi: qolganlari o‘z qiymatida yuboriladi.
     const details = Object.fromEntries(DETAIL_FIELDS.map((key) => [key, user[key]]))
     try {
-      await save.mutateAsync({ ...details, ...values })
+      await (onSave ?? save.mutateAsync)({ ...details, ...values })
     } catch ({ message }) {
       setError(field, { message }, { shouldFocus: true })
       return

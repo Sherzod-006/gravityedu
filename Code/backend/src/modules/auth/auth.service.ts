@@ -10,6 +10,7 @@ import type {
   ChangePasswordDto,
   DeviceSessionDto,
   LoginDto,
+  NewAccountDto,
   RegisterDto,
   UserDto,
 } from './auth.dto.js';
@@ -82,6 +83,25 @@ export class AuthService {
         return this.openSession(tx, account);
       });
     } catch (error) {
+      throw emailTaken(error);
+    }
+  }
+
+  /** Bor shaxsga kirish huquqini ochadi: farzand hisobi topshirilganda. */
+  async openAccount(personId: string, dto: NewAccountDto): Promise<void> {
+    const passwordHash = await hashPassword(dto.password);
+    try {
+      await this.prisma.account.create({
+        data: { personId, email: dto.email, passwordHash },
+      });
+    } catch (error) {
+      if (await this.prisma.account.findUnique({ where: { personId } })) {
+        throw new AppException(
+          HttpStatus.CONFLICT,
+          'CHILD_HAS_ACCOUNT',
+          'Farzandingizning o‘z hisobi bor.',
+        );
+      }
       throw emailTaken(error);
     }
   }

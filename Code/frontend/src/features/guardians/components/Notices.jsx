@@ -45,6 +45,17 @@ export function ParentNotice({ isNew }) {
   const { data } = useChildren()
   if (!data) return null
   const has = (status) => data.items.some((item) => item.status === status)
+  const waiting = data.items.find(({ child }) => child?.pendingGuardians > 0)
+  if (waiting) {
+    return (
+      <Notice
+        title={t.waiting}
+        text={waiting.child.fullName}
+        action={t.review}
+        to={`/children/${waiting.id}`}
+      />
+    )
+  }
   if (has('PENDING')) return <Notice title={t.pending} action={t.view} to="/children" />
   if (has('ACTIVE')) return null
   if (has('REJECTED')) return <Notice title={t.rejected} action={t.view} to="/children" />

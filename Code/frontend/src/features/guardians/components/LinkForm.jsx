@@ -13,7 +13,7 @@ const digits = (value) => value.replace(/\s/g, '')
  * Kimligi va ID raqami. Ikkala tomonda ham shu: ota-ona farzandini, farzand ota-onasini kiritadi.
  * `useLookup(id)` — ID egasini tekshiruvchi hook: `{ ready, error, content }`.
  */
-export function LinkForm({ labels, useLookup, onSubmit, onCancel }) {
+export function LinkForm({ labels, useLookup, childId, onSubmit, onCancel }) {
   const { relationships, request, children } = useGuardiansTexts()
   const schema = useMemo(
     () =>
@@ -29,7 +29,7 @@ export function LinkForm({ labels, useLookup, onSubmit, onCancel }) {
   })
   const { errors, isSubmitting } = formState
   const typed = digits(useWatch({ control, name: 'publicId' }))
-  const lookup = useLookup(/^\d{8}$/.test(typed) ? typed : null)
+  const lookup = useLookup(/^\d{8}$/.test(typed) ? typed : null, childId)
 
   const submit = async (values) => {
     // Egasi hali ko‘rinmagan ID yuborilmaydi.

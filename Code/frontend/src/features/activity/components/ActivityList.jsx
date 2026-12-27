@@ -28,6 +28,9 @@ const ICONS = {
   GUARDIAN_REJECTED: 'close',
   GUARDIAN_ADDED: 'people',
   GUARDIAN_ENDED: 'close',
+  CHILD_CREATED: 'students',
+  CHILD_CHANGED: 'edit',
+  CHILD_ACCOUNT_OPENED: 'key',
 }
 
 /** Amal paytida qayerda edi. Turniketdan aniqlanadi, kartasi yo‘q odamda noma’lum. */

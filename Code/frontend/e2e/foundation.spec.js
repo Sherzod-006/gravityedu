@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test'
 import { mockCabinet, USER } from './support/mocks.js'
 
 const WIDTHS = [320, 375, 768, 1024, 1440, 1920]
-const PAGES = ['/', '/schools', '/me', '/me?tab=security', '/me?tab=activity', '/me?tab=appearance', '/help', '/help/services', '/help/services/parent', '/children', '/guardians', '/platform', '/school/demo', '/school/demo/parents', '/school/demo/staff', '/school/demo/students', '/school/demo/people/48271935', '/school/demo/gate', '/school/demo/finance', '/design', '/yoq']
+const PAGES = ['/', '/schools', '/me', '/me?tab=security', '/me?tab=activity', '/me?tab=appearance', '/help', '/help/services', '/help/services/parent', '/help/services/child', '/help/services/handover', '/children', '/children/l1', '/guardians', '/platform', '/school/demo', '/school/demo/parents', '/school/demo/staff', '/school/demo/students', '/school/demo/people/48271935', '/school/demo/gate', '/school/demo/finance', '/design', '/yoq']
 
 const LANGUAGES = {
   ru: { h1: 'Найдите школу', button: 'Войти', language: 'Язык', submit: 'Войти в аккаунт' },
@@ -189,7 +189,7 @@ for (const [code, texts] of Object.entries(LANGUAGES)) {
       if (code === 'ru' && path !== '/design') {
         const main = await page.locator('main').innerText()
         // Nomlar va uchala tilda bir xil yoziladigan so‘zlar.
-        const same = ['GravityEdu', USER.fullName, USER.email, 'Email', 'English', 'O‘zbekcha', 'Aziza Karimova', 'Botir Karimov', 'Bu odamni tanimayman']
+        const same = ['GravityEdu', USER.fullName, USER.email, 'Email', 'email', 'English', 'O‘zbekcha', 'Aziza Karimova', 'Botir Karimov', 'Bu odamni tanimayman']
         const rest = same.reduce((text, word) => text.replaceAll(word, ''), main)
         expect(rest, path).not.toMatch(/[a-z]{3}/i)
       }

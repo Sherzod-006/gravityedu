@@ -40,6 +40,11 @@ export interface ChildLink {
   /** Farzand qabul qilmaguncha `null`: ismi ham oshkor bo‘lmaydi. */
   child: {
     fullName: string;
+    photoUrl: string | null;
+    /** `false` — telefoni yo‘q, uning o‘rniga ota-ona foydalanadi. */
+    hasAccount: boolean;
+    /** Hisobi yo‘q farzandga kelgan so‘rovlar: ularga ota-ona javob beradi. */
+    pendingGuardians: number;
     schools: string[];
     presence: Whereabouts | null;
     passages: Omit<Passage, 'person'>[];
@@ -74,6 +79,21 @@ export interface SchoolLink {
 }
 
 const personName = { select: { publicId: true, fullName: true } } as const;
+const CHILD_SELECT = {
+  ...personName.select,
+  photo: { select: { updatedAt: true } },
+  account: { select: { id: true } },
+  guardians: { where: { status: 'PENDING' }, select: { id: true } },
+} satisfies Prisma.PersonSelect;
+type ChildRow = Prisma.PersonGetPayload<{ select: typeof CHILD_SELECT }>;
+
+/** Ota-ona ko‘radigan manzil: bog‘lanish har so‘rovda tekshiriladi. */
+export const childPhotoUrl = (
+  linkId: string,
+  photo: { updatedAt: Date } | null,
+): string | null =>
+  photo && `/me/children/${linkId}/photo?v=${photo.updatedAt.getTime()}`;
+
 const activeStudent = (schoolId?: string) =>
   ({
     memberships: { some: { schoolId, roleCode: 'STUDENT', ...effective() } },
@@ -100,7 +120,7 @@ export class GuardianLinksService {
   async listChildren(guardianId: string): Promise<ChildLink[]> {
     const links = await this.prisma.guardianLink.findMany({
       where: { guardianId, status: { not: 'ENDED' } },
-      include: { student: personName },
+      include: { student: { select: CHILD_SELECT } },
       orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
     });
     const active = new Set(
@@ -118,13 +138,17 @@ export class GuardianLinksService {
           publicId: link.student.publicId,
           child:
             link.status === 'ACTIVE'
-              ? await this.describeChild(link.studentId, link.student.fullName)
+              ? await this.describeChild(link.id, link.studentId, link.student)
               : null,
         })),
     );
   }
 
-  private async describeChild(studentId: string, fullName: string) {
+  private async describeChild(
+    linkId: string,
+    studentId: string,
+    { fullName, photo, account, guardians }: ChildRow,
+  ) {
     const [schools, presence, passages] = await Promise.all([
       this.memberships.listSchools(studentId),
       this.presence.whereabouts(studentId),
@@ -132,6 +156,9 @@ export class GuardianLinksService {
     ]);
     return {
       fullName,
+      photoUrl: childPhotoUrl(linkId, photo),
+      hasAccount: account !== null,
+      pendingGuardians: account ? 0 : guardians.length,
       schools: schools
         .filter(({ roles }) => roles.includes('STUDENT'))
         .map(({ school }) => school.name),
@@ -354,11 +381,33 @@ export class GuardianLinksService {
   ) {
     const link = await this.prisma.guardianLink.findFirst({ where });
     if (!link) throw new NotFoundException();
-    const { count } = await this.prisma.guardianLink.updateMany({
-      where: { id: link.id, status: { in: from } },
-      data: { status: 'ENDED', endsOn: today() },
+    return this.prisma.$transaction(async (tx) => {
+      // Ikki ota-ona bir vaqtda uzsa ham, hisobi yo‘q farzand egasiz qolmasin.
+      await tx.$queryRaw`SELECT 1 FROM "Person" WHERE "id" = ${link.studentId}::uuid FOR UPDATE`;
+      const { count } = await tx.guardianLink.updateMany({
+        where: { id: link.id, status: { in: from } },
+        data: { status: 'ENDED', endsOn: today() },
+      });
+      if (count > 0 && link.status === 'ACTIVE') {
+        const cared = await tx.person.findFirst({
+          where: {
+            id: link.studentId,
+            OR: [
+              { account: { isNot: null } },
+              { guardians: { some: { status: 'ACTIVE' } } },
+            ],
+          },
+        });
+        if (!cared) {
+          throw new AppException(
+            HttpStatus.CONFLICT,
+            'CHILD_NEEDS_GUARDIAN',
+            'Farzandning o‘z hisobi yo‘q. Avval hisobni unga topshiring yoki boshqa ota-onasini bog‘lang.',
+          );
+        }
+      }
+      return { link, ended: count > 0 };
     });
-    return { link, ended: count > 0 };
   }
 
   private async findGuardian(studentId: string, publicId: string) {
@@ -385,7 +434,7 @@ export class GuardianLinksService {
   }
 
   /** Bolalar bir-birini ota-ona qilib qo‘shmasin. */
-  private async assertNotStudent(personId: string): Promise<void> {
+  async assertNotStudent(personId: string): Promise<void> {
     const student = await this.prisma.person.findFirst({
       where: { id: personId, ...activeStudent() },
     });

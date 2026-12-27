@@ -6,11 +6,17 @@ import { MemberActivity, MyActivity } from '../features/activity/components/Acti
 import { useActivityTexts } from '../features/activity/texts.js'
 import { MyPresence } from '../features/attendance/components/MyPresence.jsx'
 import { PresentNow } from '../features/attendance/components/PresentNow.jsx'
+import { QrCode } from '../features/attendance/components/QrCode.jsx'
 import { SchoolCard } from '../features/attendance/components/SchoolCard.jsx'
 import { useSession } from '../features/auth/api.js'
+import { PasswordField } from '../features/auth/components/PasswordField.jsx'
+import { PersonDetails } from '../features/auth/components/PersonDetails.jsx'
+import { PhotoEditor } from '../features/auth/components/PhotoControl.jsx'
 import { ProfileView } from '../features/auth/components/ProfileView.jsx'
 import { ParentNotice } from '../features/guardians/components/Notices.jsx'
+import { ChildPage } from '../features/guardians/pages/ChildPage.jsx'
 import { GuardiansPage } from '../features/guardians/pages/GuardiansPage.jsx'
+import { HandOverPage } from '../features/guardians/pages/HandOverPage.jsx'
 import { PreferencesCard } from '../features/preferences/components/PreferencesCard.jsx'
 import { usePreferencesTexts } from '../features/preferences/texts.js'
 import { SchoolStatistics } from '../features/reporting/components/SchoolStatistics.jsx'
@@ -25,6 +31,14 @@ import styles from './pages.module.css'
 /** `isNew` ro‘yxat kelgach aniqlanadi: xodimga yangi foydalanuvchi eslatmasi bir lahza ham chiqmasin. */
 function HomeNotice() {
   return <ParentNotice isNew={useMySchoolsQuery().data?.items.length === 0} />
+}
+
+export function MyChildPage() {
+  return <ChildPage PersonDetails={PersonDetails} PhotoEditor={PhotoEditor} QrCode={QrCode} />
+}
+
+export function ChildHandOverPage() {
+  return <HandOverPage PasswordField={PasswordField} />
 }
 
 export function MyGuardiansPage() {

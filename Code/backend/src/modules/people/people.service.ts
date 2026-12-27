@@ -11,9 +11,15 @@ export type PersonDetails = Record<
 export class PeopleService {
   constructor(private readonly prisma: PrismaService) {}
 
-  /** Chaqiruvchi tranzaksiyasi ichida yaratadi: shaxs hisobsiz qolib ketmaydi. */
-  create(tx: Prisma.TransactionClient, fullName: string): Promise<Person> {
-    return tx.person.create({ data: { fullName } });
+  /** Chaqiruvchi tranzaksiyasi ichida yaratadi: shaxs hisobsiz yoki ota-onasiz qolib ketmaydi. */
+  create(
+    tx: Prisma.TransactionClient,
+    fullName: string,
+    birthDate?: string,
+  ): Promise<Person> {
+    return tx.person.create({
+      data: { fullName, birthDate: birthDate && new Date(birthDate) },
+    });
   }
 
   /** `birthDate` — `YYYY-MM-DD`. `null` maydonni tozalaydi. */

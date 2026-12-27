@@ -10,3 +10,12 @@ export function today(now = new Date()): Date {
 /** Toshkentdagi bugungi yarim tun, aniq vaqt bilan solishtirish uchun (UTC+5, yozgi vaqt yo‘q). */
 export const startOfToday = (now = new Date()): Date =>
   new Date(today(now).getTime() - 5 * 3_600_000);
+
+/** To‘lgan yosh. Ikkala kun ham `date` ustuni ko‘rinishida (UTC yarim tun). */
+export function ageOn(birthDate: Date, day = today()): number {
+  const years = day.getUTCFullYear() - birthDate.getUTCFullYear();
+  const birthday =
+    day.getUTCMonth() - birthDate.getUTCMonth() ||
+    day.getUTCDate() - birthDate.getUTCDate();
+  return birthday < 0 ? years - 1 : years;
+}
