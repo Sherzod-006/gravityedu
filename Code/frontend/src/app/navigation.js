@@ -1,5 +1,6 @@
 /** Hududlar menyusi (Plan/03 va Plan/04 bo‘limlar xaritasi). Rolga moslash 3-bosqichda. */
 
+/** Ochiq sahifalar yo‘llari. Navbarda ko‘rsatilmaydi (Plan/QARORLAR.md). */
 export const publicNav = [
   { to: '/schools', label: 'Maktablar' },
   { to: '/calendar', label: 'Taqvim' },
