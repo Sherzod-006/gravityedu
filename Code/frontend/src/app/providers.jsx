@@ -1,9 +1,15 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { QueryCache, QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { useState } from 'react'
 import { ToastProvider } from '../components/Toast.jsx'
 
 function createQueryClient() {
-  return new QueryClient({
+  const client = new QueryClient({
+    queryCache: new QueryCache({
+      // Sessiya boshqa joyda tugagan: holat yangilanadi va sahifa kirish formasini ko‘rsatadi.
+      onError: (error) => {
+        if (error.status === 401) client.invalidateQueries({ queryKey: ['session'] })
+      },
+    }),
     defaultOptions: {
       queries: {
         // 4xx takrorlansa ham o‘zgarmaydi, faqat aloqa va server xatosi qayta uriniladi.
@@ -11,6 +17,7 @@ function createQueryClient() {
       },
     },
   })
+  return client
 }
 
 export function Providers({ children }) {

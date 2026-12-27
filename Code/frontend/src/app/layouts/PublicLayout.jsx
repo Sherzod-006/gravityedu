@@ -6,7 +6,8 @@ import styles from './Shell.module.css'
 import { Brand, SkipLink } from './ShellParts.jsx'
 import { useShell } from './use-shell.js'
 
-export function PublicLayout() {
+/** `children` berilmasa ichki yo‘l (`Outlet`) ko‘rsatiladi. */
+export function PublicLayout({ children }) {
   const { mainRef } = useShell()
 
   return (
@@ -20,7 +21,7 @@ export function PublicLayout() {
         </div>
       </header>
       <main id="main" ref={mainRef} tabIndex={-1} className={styles.main}>
-        <Outlet />
+        {children ?? <Outlet />}
       </main>
       <footer className={styles.footer}>
         <p>{BRAND}</p>

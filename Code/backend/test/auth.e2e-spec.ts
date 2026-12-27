@@ -4,6 +4,7 @@ import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { AppModule } from '../src/app.module.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
+import { cleanDatabase } from './support/clean-database.js';
 
 const USER = {
   fullName: 'Sinov Shaxs',
@@ -25,8 +26,7 @@ describe('Kirish (e2e)', () => {
   });
 
   beforeEach(async () => {
-    await prisma.account.deleteMany();
-    await prisma.person.deleteMany();
+    await cleanDatabase(prisma);
   });
 
   afterAll(async () => {

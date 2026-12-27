@@ -17,7 +17,7 @@
 <p align="center"><a href="#features">Imkoniyatlar</a> · <a href="#screenshots">Ko‘rinishi</a> · <a href="#start">Ishga tushirish</a> · <a href="#architecture">Arxitektura</a> · <a href="#roadmap">Yo‘l xaritasi</a></p>
 
 > [!NOTE]
-> **Loyiha ishlab chiqilmoqda.** Hozir texnik va dizayn poydevori hamda email orqali kirish tayyor. Quyidagi modullar rejalashtirilgan, hali qurilmagan. Kirish oynasi ishlaydi, lekin kabinetlar hali himoyalanmagan, shuning uchun ilovani internetga chiqarmang.
+> **Loyiha ishlab chiqilmoqda.** Hozir texnik va dizayn poydevori email orqali kirish va himoyalangan maktab kabineti tayyor. Quyidagi modullar rejalashtirilgan, hali qurilmagan. Email tasdig‘i va parol urinishlari cheklovi hali yo‘q, shuning uchun ilovani internetga chiqarmang.
 
 <a id="features"></a>
 
@@ -148,6 +148,13 @@ npm run dev
 ```
 
 Brauzerda <http://localhost:5173> ni oching. Backend holati: <http://localhost:3000/health>. Komponentlar: <http://localhost:5173/design>.
+
+Maktab kabinetini ko‘rish uchun saytda ro‘yxatdan o‘ting, so‘ng o‘z emailingizni sinov maktabiga qo‘shing:
+
+```bash
+cd gravityedu/Code/backend
+npm run db:seed -- email@example.com
+```
 
 <details>
 <summary><b>Testlarni ishga tushirish</b></summary>

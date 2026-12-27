@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { Providers } from '../../../app/providers.jsx'
 import { AccountControl } from './AccountControl.jsx'
@@ -29,7 +30,12 @@ afterEach(() => vi.unstubAllGlobals())
 const click = async (name) => userEvent.click(await screen.findByRole('button', { name }))
 const type = (label, text) => userEvent.type(screen.getByLabelText(label), text)
 const open = async () => {
-  render(<AccountControl />, { wrapper: Providers })
+  render(
+    <MemoryRouter>
+      <AccountControl />
+    </MemoryRouter>,
+    { wrapper: Providers },
+  )
   await click('Kirish')
 }
 

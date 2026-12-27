@@ -1,3 +1,4 @@
+import { ProfilePage } from '../features/schools/pages/ProfilePage.jsx'
 import { PersonalLayout, PlatformLayout, SchoolLayout } from './layouts/areas.jsx'
 import { PublicLayout } from './layouts/PublicLayout.jsx'
 import { personalNav, platformNav, publicNav, schoolNav } from './navigation.js'
@@ -41,7 +42,10 @@ export const routes = [
     })),
     ...(import.meta.env.DEV ? [designRoute] : []),
   ]),
-  area('/me', <PersonalLayout />, pending(personalNav)),
+  area('/me', <PersonalLayout />, [
+    { index: true, element: <ProfilePage /> },
+    ...pending(personalNav).filter((route) => !route.index),
+  ]),
   area('/platform', <PlatformLayout />, pending(platformNav)),
   area('/school/:schoolId', <SchoolLayout />, pending(schoolNav)),
 ]

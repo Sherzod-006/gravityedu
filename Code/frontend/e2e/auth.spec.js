@@ -1,7 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
-
-const USER = { personId: '1', fullName: 'Sinov Shaxs', email: 'sinov@example.com' }
+import { SCHOOL, USER } from './support/mocks.js'
 
 // Bu testlar backendsiz ishlaydi. Server tomoni Code/backend/test/auth.e2e-spec.ts da.
 test.beforeEach(async ({ page }) => {
@@ -75,3 +74,48 @@ for (const colorScheme of ['light', 'dark']) {
     })
   }
 }
+
+test('maktab kabineti avval kirishni so‘raydi, keyin shu sahifani ochadi', async ({ page }) => {
+  await page.route('**/api/schools/*/workspace', (route) => route.fulfill({ json: SCHOOL }))
+  await page.goto('/school/1/students')
+  await expect(page.locator('h1')).toHaveText('Davom etish uchun kiring')
+  await expect(page.getByRole('link', { name: 'Davomat' })).toHaveCount(0)
+  const main = page.getByRole('main')
+  await main.getByLabel('Email').fill(USER.email)
+  await main.getByLabel('Parol', { exact: true }).fill('sinov-parol')
+  await main.getByRole('button', { name: 'Hisobga kirish' }).click()
+  await expect(page.locator('h1')).toHaveText('O‘quvchilar')
+  await expect(page.getByRole('banner')).toContainText('O‘qituvchi, Direktor')
+  await expect(main).toBeFocused()
+
+  await page.getByRole('button', { name: 'Chiqish' }).click()
+  await expect(page.locator('h1')).toHaveText('Davom etish uchun kiring')
+})
+
+test('begona maktab kabineti ochilmaydi', async ({ page }) => {
+  await page.route('**/api/auth/session', (route) => route.fulfill({ json: { user: USER } }))
+  await page.route('**/api/me/schools', (route) => route.fulfill({ json: { items: [] } }))
+  await page.route('**/api/schools/*/workspace', (route) =>
+    route.fulfill({ status: 403, json: { code: 'SCHOOL_ACCESS_DENIED', message: '-' } }),
+  )
+  await page.goto('/school/begona/students')
+  await expect(page.locator('h1')).toHaveText('Bu kabinetga ruxsatingiz yo‘q')
+  await expect(page.getByRole('link', { name: 'Davomat' })).toHaveCount(0)
+  const { violations } = await new AxeBuilder({ page }).analyze()
+  expect(violations.map(({ id }) => id)).toEqual([])
+  await page.getByRole('link', { name: 'Kabinetlarimga o‘tish' }).click()
+  await expect(page.getByText('Sizda hali maktab kabineti yo‘q')).toBeVisible()
+})
+
+test('server sessiyani rad etsa kirish formasi chiqadi', async ({ page }) => {
+  let expired = false
+  await page.route('**/api/auth/session', (route) =>
+    route.fulfill({ json: { user: expired ? null : USER } }),
+  )
+  await page.route('**/api/me/schools', (route) => {
+    expired = true
+    return route.fulfill({ status: 401, json: { code: 'UNAUTHENTICATED', message: '-' } })
+  })
+  await page.goto('/me')
+  await expect(page.locator('h1')).toHaveText('Davom etish uchun kiring')
+})

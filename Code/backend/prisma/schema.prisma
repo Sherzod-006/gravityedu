@@ -10,11 +10,12 @@ datasource db {
 
 /// Platformadagi yagona shaxs. Rol va maktab alohida a'zolikda bo'ladi.
 model Person {
-  id        String   @id @default(uuid()) @db.Uuid
-  createdAt DateTime @default(now()) @db.Timestamptz(3)
-  updatedAt DateTime @updatedAt @db.Timestamptz(3)
-  fullName  String
-  account   Account?
+  id          String             @id @default(uuid()) @db.Uuid
+  createdAt   DateTime           @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime           @updatedAt @db.Timestamptz(3)
+  fullName    String
+  account     Account?
+  memberships SchoolMembership[]
 }
 
 /// Kirish ma'lumoti. Email kichik harfda saqlanadi (bazada CHECK bor).
@@ -40,4 +41,48 @@ model Session {
   expiresAt DateTime @db.Timestamptz(3)
 
   @@index([accountId])
+}
+
+enum SchoolStatus {
+  SETUP
+  ACTIVE
+  UNDER_REVIEW
+  SUSPENDED
+  ARCHIVED
+}
+
+enum MembershipStatus {
+  PENDING
+  ACTIVE
+  ENDED
+}
+
+model School {
+  id          String             @id @default(uuid()) @db.Uuid
+  createdAt   DateTime           @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime           @updatedAt @db.Timestamptz(3)
+  name        String
+  region      String
+  address     String
+  status      SchoolStatus       @default(SETUP)
+  memberships SchoolMembership[]
+}
+
+/// Shaxsning bitta maktabdagi bitta roli. Tugagan a'zolik o'chirilmaydi.
+/// Ochiq a'zolik yagonaligi va sana tartibi migratsiyada SQL bilan yozilgan.
+model SchoolMembership {
+  id        String           @id @default(uuid()) @db.Uuid
+  createdAt DateTime         @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime         @updatedAt @db.Timestamptz(3)
+  personId  String           @db.Uuid
+  person    Person           @relation(fields: [personId], references: [id], onDelete: Restrict)
+  schoolId  String           @db.Uuid
+  school    School           @relation(fields: [schoolId], references: [id], onDelete: Restrict)
+  roleCode  String
+  startsOn  DateTime         @db.Date
+  endsOn    DateTime?        @db.Date
+  status    MembershipStatus @default(PENDING)
+
+  @@index([personId])
+  @@index([schoolId, roleCode])
 }

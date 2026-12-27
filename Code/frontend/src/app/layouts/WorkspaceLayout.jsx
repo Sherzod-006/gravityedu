@@ -1,4 +1,5 @@
-import { Link, NavLink, Outlet, ScrollRestoration } from 'react-router'
+import { NavLink, Outlet, ScrollRestoration } from 'react-router'
+import { AccountControl } from '../../features/auth/components/AccountControl.jsx'
 import { cx } from '../../lib/cx.js'
 import { useLanguage } from '../../lib/i18n.js'
 import { useTexts } from '../../lib/texts.js'
@@ -40,10 +41,8 @@ export function WorkspaceLayout({ base, context, role, groups }) {
           {role && <p className={styles.contextRole}>{role}</p>}
         </div>
         <div className={styles.headerActions}>
-          <Link to="/me" className={styles.profileLink}>
-            {texts.shell.profile}
-          </Link>
           <LanguageSwitcher />
+          <AccountControl />
           <MenuButton
             ref={menuButtonRef}
             open={menuOpen}

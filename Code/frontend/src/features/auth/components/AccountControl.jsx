@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router'
 import { Button } from '../../../components/Button.jsx'
 import { Dialog } from '../../../components/Dialog.jsx'
+import { Icon } from '../../../components/Icon.jsx'
 import { IconButton } from '../../../components/IconButton.jsx'
 import { useToast } from '../../../components/toast-context.js'
 import { useLogout, useSession } from '../api.js'
@@ -51,7 +53,10 @@ export function AccountControl() {
     >
       {user ? (
         <>
-          <span className={styles.name}>{user.fullName}</span>
+          <Link to="/me" className={styles.profile} title={user.fullName}>
+            <Icon name="user" />
+            <span className={styles.name}>{user.fullName}</span>
+          </Link>
           <IconButton
             icon="logout"
             label={t.logout}

@@ -1,0 +1,13 @@
+import type { PrismaService } from '../../src/prisma/prisma.service.js';
+
+/** Bog‘lanish tartibida tozalaydi. Faqat test bazasida ishlaydi. */
+export async function cleanDatabase(prisma: PrismaService): Promise<void> {
+  const [{ name }] = await prisma.$queryRaw<
+    { name: string }[]
+  >`SELECT current_database()::text AS name`;
+  if (!name.endsWith('_test')) throw new Error('Bu test bazasi emas.');
+  await prisma.schoolMembership.deleteMany();
+  await prisma.school.deleteMany();
+  await prisma.account.deleteMany();
+  await prisma.person.deleteMany();
+}

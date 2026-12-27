@@ -6,6 +6,7 @@ import { createValidationPipe } from './common/validation/validation.pipe.js';
 import { validateEnv } from './config/env.js';
 import { HealthController } from './health/health.controller.js';
 import { AuthModule } from './modules/auth/auth.module.js';
+import { SchoolsModule } from './modules/schools/schools.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 
 @Module({
@@ -13,6 +14,7 @@ import { PrismaModule } from './prisma/prisma.module.js';
     ConfigModule.forRoot({ isGlobal: true, validate: validateEnv }),
     PrismaModule,
     AuthModule,
+    SchoolsModule,
   ],
   controllers: [HealthController],
   providers: [

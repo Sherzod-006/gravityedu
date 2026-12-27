@@ -77,6 +77,7 @@ docker compose up -d --wait
 # Code/backend (.env ni .env.example dan yarating)
 npm run start:dev     # http://localhost:3000
 npm run db:migrate    # ishchi (mahalliy) bazaga yangi migratsiya
+npm run db:seed -- email@example.com [ROL]   # sinov maktabi va unga a’zolik
 npm run build && npm run lint && npm test && npm run test:e2e
 # Code/frontend
 npm run dev           # http://localhost:5173, /api/* backendga uzatiladi
@@ -118,6 +119,7 @@ Code/backend/
 
 **Maktab izolyatsiyasi**
 - Bir shaxs turli maktablarda turli rolga ega. Ruxsat `person + school + role` va faol `SchoolMembership` bo‘yicha tekshiriladi.
+- Maktab endpointi `/schools/:schoolId/...` ko‘rinishida, `@UseGuards(SessionGuard, SchoolMemberGuard)` bilan. Rol `@CurrentMembership()` dan olinadi.
 - Klient yuborgan `schoolId` ga ishonma, har so‘rovda a’zolikni serverda tekshir. **[Taklif]**
 - `Lesson`, `AttendanceRecord`, `Submission` kabi modellarda `schoolId` yo‘q. Maktabni bog‘lanish orqali aniqla va filtrla.
 - Parent faqat tasdiqlangan `GuardianLink` dagi farzandini, Student faqat o‘zini ko‘radi.

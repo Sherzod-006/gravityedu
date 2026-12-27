@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
+import { mockCabinet } from './support/mocks.js'
 
 const WIDTHS = [320, 375, 768, 1024, 1440, 1920]
 const PAGES = ['/', '/schools', '/me', '/platform', '/school/demo/students', '/design', '/yoq']
@@ -12,7 +13,7 @@ const LANGUAGES = {
 // Bu testlar backendsiz ishlaydi.
 test.beforeEach(async ({ page }) => {
   await page.route('**/api/health', (route) => route.fulfill({ json: { status: 'ok' } }))
-  await page.route('**/api/auth/session', (route) => route.fulfill({ json: { user: null } }))
+  await mockCabinet(page)
 })
 
 const overflow = (page) =>

@@ -17,7 +17,7 @@
 <p align="center"><a href="#features">Features</a> · <a href="#screenshots">Screenshots</a> · <a href="#start">Getting started</a> · <a href="#architecture">Architecture</a> · <a href="#roadmap">Roadmap</a></p>
 
 > [!NOTE]
-> **This project is in development.** The technical and design foundation and email sign-in are ready. The modules below are planned and not built yet. Sign-in works, but the workspaces are not protected yet, so do not expose the app to the internet.
+> **This project is in development.** The technical and design foundation, email sign-in and the protected school workspace are ready. The modules below are planned and not built yet. Email verification and sign-in rate limiting are still missing, so do not expose the app to the internet.
 
 <a id="features"></a>
 
@@ -148,6 +148,13 @@ npm run dev
 ```
 
 Open <http://localhost:5173> in your browser. Backend status: <http://localhost:3000/health>. Components: <http://localhost:5173/design>.
+
+To see the school workspace, sign up on the site, then add your email to the sample school:
+
+```bash
+cd gravityedu/Code/backend
+npm run db:seed -- email@example.com
+```
 
 <details>
 <summary><b>Run the tests</b></summary>

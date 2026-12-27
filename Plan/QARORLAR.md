@@ -3,9 +3,10 @@
 Suhbatda qabul qilingan qarorlar. Eng yangisi yuqorida.
 
 ## 2026-12-27
+- **Maktab kabineti himoyasi** (foydalanuvchi qarori). `School` va `SchoolMembership` jadvallari. Kabinet faqat amaldagi (holati `ACTIVE`, muddati ichida, Toshkent sanasi bo‘yicha) a’zoga ochiladi, tekshiruv har so‘rovda serverda (`SessionGuard`, `SchoolMemberGuard`). Bir shaxsda bir maktabda bir nechta rol bo‘lishi mumkin. `/me` ham kirishni talab qiladi. Platforma rollari hali belgilanmagan, `/platform` ochiq va bo‘sh. A’zolik hozircha `npm run db:seed -- email ROL` bilan ochiladi. Rolga qarab menyu va amallar cheklovi har modul bilan qo‘shiladi.
 - **Uch til** (foydalanuvchi qarori). Interfeys o‘zbek, rus va ingliz tilida. Standart — o‘zbekcha, tanlov brauzerda saqlanadi. Server xatolari `code` bo‘yicha frontendda tarjima qilinadi.
 - **Yozuv o‘rniga belgi** (foydalanuvchi qarori). Butun loyihada ma’nosi tushunarli amallarda matn o‘rniga belgi afzal (`IconButton`). Nomi `aria-label` va `title` da doim bo‘ladi. Asosiy amal (masalan, "Kirish") va ma’nosi noaniq amallarda matn qoladi.
-- **Kirish: email va parol** (foydalanuvchi qarori). Navbarda asosiy rangdagi "Kirish" tugmasi, kirish va ro‘yxatdan o‘tish bitta oynada. Jadvallar: `Person`, `Account`, `Session`. Parol `scrypt` xeshi, sessiya 30 kunlik `httpOnly` cookie. Yangi hisobda rol yo‘q. Email tasdig‘i, parolni tiklash, urinishlar cheklovi va sahifalar himoyasi hali yo‘q, internetga chiqarishdan oldin kerak.
+- **Kirish: email va parol** (foydalanuvchi qarori). Navbarda asosiy rangdagi "Kirish" tugmasi, kirish va ro‘yxatdan o‘tish bitta oynada. Jadvallar: `Person`, `Account`, `Session`. Parol `scrypt` xeshi, sessiya 30 kunlik `httpOnly` cookie. Yangi hisobda rol yo‘q. Email tasdig‘i, parolni tiklash, urinishlar cheklovi hali yo‘q, internetga chiqarishdan oldin kerak.
 - **Bosh sahifa navbari** (foydalanuvchi qarori). Ochiq sahifalar navbarida logotip va "Kirish" tugmasi qoladi, bo‘lim tugmalari va menyu olib tashlandi. Yo‘llar saqlangan.
 - **Avval bitta maktab** (foydalanuvchi qarori). Tartib: o‘qituvchilar → sinflar → o‘quvchilar → butun maktab → ko‘p maktabli platforma. `schoolId` boshidan saqlanadi. Bu qaror `Plan/06-roadmap` va BUILD-GUIDE dagi ketma-ketlikdan ustun.
 - **Kod noldan quriladi** (foydalanuvchi qarori). Eski `GravityEd` kodi olinmaydi, undan faqat `Plan/` ko‘chirildi.

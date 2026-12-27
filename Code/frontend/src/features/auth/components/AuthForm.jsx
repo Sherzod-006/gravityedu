@@ -25,7 +25,7 @@ function PasswordProgress({ control }) {
   )
 }
 
-/** Muvaffaqiyatda `onEntered(user)` chaqiriladi. */
+/** Muvaffaqiyatda sessiya yangilanadi va berilgan bo‘lsa `onEntered(user)` chaqiriladi. */
 export function AuthForm({ onEntered }) {
   const t = useAuthTexts()
   const schemas = useMemo(() => createSchemas(t.errors), [t])
@@ -47,7 +47,7 @@ export function AuthForm({ onEntered }) {
   const submit = async (values) => {
     try {
       const { user } = await enter.mutateAsync({ mode, values })
-      onEntered(user)
+      onEntered?.(user)
     } catch (error) {
       // Maydon matnlari serverda faqat o‘zbekcha, shuning uchun tarjima qilingan umumiy xabar olinadi.
       const { message } = error
