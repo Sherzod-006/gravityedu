@@ -11,16 +11,6 @@ export const publicNav = [
   { to: '/join', label: { uz: 'Maktabni ulash', ru: 'Подключить школу', en: 'Connect a school' } },
 ]
 
-export const personalNav = [
-  {
-    items: [
-      { path: '', icon: 'user', label: { uz: 'Profil', ru: 'Профиль', en: 'Profile' } },
-      { path: 'role-requests', icon: 'invite', label: { uz: 'Rol so‘rovlari', ru: 'Запросы ролей', en: 'Role requests' } },
-      { path: 'applications', icon: 'document', label: { uz: 'Arizalar', ru: 'Заявления', en: 'Applications' } },
-    ],
-  },
-]
-
 export const platformNav = [
   { items: [{ path: '', icon: 'dashboard', label: { uz: 'Boshqaruv paneli', ru: 'Панель управления', en: 'Dashboard' } }] },
   {

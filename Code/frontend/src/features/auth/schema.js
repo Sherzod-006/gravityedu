@@ -20,6 +20,10 @@ export function createSchemas(errors) {
   // Sxemada yo‘q maydon (kirishda `fullName`) natijaga tushmaydi, serverga ham yuborilmaydi.
   return {
     profile: z.object({ fullName }),
+    password: z.object({
+      currentPassword: password.min(1, errors.passwordRequired),
+      newPassword: password.min(PASSWORD_MIN, errors.passwordShort(PASSWORD_MIN)),
+    }),
     login: z.object({ email, password: password.min(1, errors.passwordRequired) }),
     register: z.object({
       fullName,

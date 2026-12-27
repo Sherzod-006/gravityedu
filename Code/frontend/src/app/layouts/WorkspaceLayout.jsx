@@ -8,7 +8,7 @@ import { useTexts } from '../../lib/texts.js'
 import { LanguageSwitcher } from './LanguageSwitcher.jsx'
 import styles from './Shell.module.css'
 import { Brand, MenuButton, SkipLink } from './ShellParts.jsx'
-import { WorkspacesNav } from './WorkspacesNav.jsx'
+import { WorkspaceSwitcher } from './WorkspaceSwitcher.jsx'
 import { useShell } from './use-shell.js'
 import { useSidebar } from './use-sidebar.js'
 
@@ -31,15 +31,8 @@ function NavGroup({ base, label, items }) {
   )
 }
 
-/** Personal, Platform va School uchun umumiy qobiq. `context` — hudud yoki maktab, `role` — faol rol. */
-export function WorkspaceLayout({
-  base,
-  context,
-  role,
-  groups,
-  outletContext,
-  showWorkspaces = false,
-}) {
+/** Platform va School uchun umumiy qobiq. `context` — hudud yoki maktab, `role` — faol rol. */
+export function WorkspaceLayout({ base, context, role, groups, outletContext }) {
   const texts = useTexts()
   const [collapsed, toggleCollapsed] = useSidebar()
   const { mainRef, menuButtonRef, menuOpen, toggleMenu, closeMenuOnEscape } = useShell()
@@ -54,6 +47,7 @@ export function WorkspaceLayout({
           {role && <p className={styles.contextRole}>{role}</p>}
         </div>
         <div className={styles.headerActions}>
+          <WorkspaceSwitcher />
           <LanguageSwitcher />
           <AccountControl />
           <MenuButton
@@ -77,7 +71,6 @@ export function WorkspaceLayout({
           aria-expanded={!collapsed}
           onClick={toggleCollapsed}
         />
-        {showWorkspaces && <WorkspacesNav />}
         {groups.map((group, index) => (
           <NavGroup key={index} base={base} {...group} />
         ))}

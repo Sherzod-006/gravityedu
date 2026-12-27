@@ -4,11 +4,11 @@ import { useForm, useWatch } from 'react-hook-form'
 import { Button } from '../../../components/Button.jsx'
 import { TextField } from '../../../components/Field.jsx'
 import { Icon } from '../../../components/Icon.jsx'
-import { IconButton } from '../../../components/IconButton.jsx'
 import { cx } from '../../../lib/cx.js'
 import { useEnter } from '../api.js'
 import { createSchemas, PASSWORD_MIN } from '../schema.js'
 import { useAuthTexts } from '../texts.js'
+import { PasswordField } from './PasswordField.jsx'
 import styles from './AuthForm.module.css'
 
 const MODES = ['login', 'register']
@@ -30,7 +30,6 @@ export function AuthForm({ onEntered }) {
   const t = useAuthTexts()
   const schemas = useMemo(() => createSchemas(t.errors), [t])
   const [mode, setMode] = useState('login')
-  const [visible, setVisible] = useState(false)
   const enter = useEnter()
   const { register, control, handleSubmit, clearErrors, setError, formState } = useForm({
     resolver: zodResolver(schemas[mode]),
@@ -94,20 +93,10 @@ export function AuthForm({ onEntered }) {
         {...register('email')}
       />
       <div className={styles.password}>
-        <TextField
+        <PasswordField
           label={t.password}
-          type={visible ? 'text' : 'password'}
           autoComplete={registering ? 'new-password' : 'current-password'}
-          autoCapitalize="none"
-          spellCheck={false}
           error={errors.password?.message}
-          suffix={
-            <IconButton
-              icon={visible ? 'hide' : 'show'}
-              label={visible ? t.hidePassword : t.showPassword}
-              onClick={() => setVisible(!visible)}
-            />
-          }
           {...register('password')}
         />
         {registering && !errors.password && <PasswordProgress control={control} />}

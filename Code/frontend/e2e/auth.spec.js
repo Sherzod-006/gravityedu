@@ -47,6 +47,7 @@ test('klaviatura bilan kirish va chiqish', async ({ page }) => {
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth),
   ).toBeLessThanOrEqual(0)
+  await page.setViewportSize({ width: 1280, height: 800 })
   await account.getByRole('button', { name: 'Chiqish' }).click()
   await expect(trigger).toBeVisible()
   await expect(account).toBeFocused()
@@ -103,19 +104,29 @@ test('begona maktab kabineti ochilmaydi', async ({ page }) => {
   await expect(page.getByRole('link', { name: 'Davomat' })).toHaveCount(0)
   const { violations } = await new AxeBuilder({ page }).analyze()
   expect(violations.map(({ id }) => id)).toEqual([])
-  await page.getByRole('link', { name: 'Kabinetlarimga o‘tish' }).click()
   await expect(page.getByText('Sizda hali maktab kabineti yo‘q')).toBeVisible()
 })
 
-test('server sessiyani rad etsa kirish formasi chiqadi', async ({ page }) => {
-  let expired = false
-  await page.route('**/api/auth/session', (route) =>
-    route.fulfill({ json: { user: expired ? null : USER } }),
-  )
-  await page.route('**/api/me/schools', (route) => {
-    expired = true
-    return route.fulfill({ status: 401, json: { code: 'UNAUTHENTICATED', message: '-' } })
+for (const action of ['o‘qish', 'saqlash']) {
+  test(`server sessiyani rad etsa kirish formasi chiqadi: ${action}`, async ({ page }) => {
+    let expired = false
+    const reject = (route) => {
+      expired = true
+      return route.fulfill({ status: 401, json: { code: 'UNAUTHENTICATED', message: '-' } })
+    }
+    await page.route('**/api/auth/session', (route) =>
+      route.fulfill({ json: { user: expired ? null : USER } }),
+    )
+    await page.route('**/api/me/schools', reject)
+    await page.route('**/api/me', reject)
+    await page.goto('/me')
+    if (action === 'o‘qish') {
+      await page.getByRole('button', { name: 'Kabinetlar' }).click()
+    } else {
+      await page.getByRole('button', { name: 'Ismni tahrirlash' }).click()
+      await page.getByLabel('Ism va familiya').fill('Yangi Ism')
+      await page.keyboard.press('Enter')
+    }
+    await expect(page.locator('h1')).toHaveText('Davom etish uchun kiring')
   })
-  await page.goto('/me')
-  await expect(page.locator('h1')).toHaveText('Davom etish uchun kiring')
-})
+}

@@ -2,9 +2,9 @@ import { isRouteErrorResponse, useRouteError } from 'react-router'
 import { Button } from '../components/Button.jsx'
 import { PageHeader } from '../components/PageHeader.jsx'
 import { StateView } from '../components/StateView.jsx'
+import { LogoutButton } from '../features/auth/components/LogoutButton.jsx'
+import { PasswordCard } from '../features/auth/components/PasswordCard.jsx'
 import { ProfileCard } from '../features/auth/components/ProfileCard.jsx'
-import { MySchools } from '../features/schools/components/MySchools.jsx'
-import { useSchoolsTexts } from '../features/schools/texts.js'
 import { useLanguage } from '../lib/i18n.js'
 import { BRAND, useTexts } from '../lib/texts.js'
 import styles from './pages.module.css'
@@ -22,13 +22,14 @@ export function HomePage() {
 
 export function ProfilePage() {
   const { shell } = useTexts()
-  const t = useSchoolsTexts()
   return (
     <>
       <PageHeader title={shell.profile} />
       <ProfileCard />
-      <h2>{t.mine}</h2>
-      <MySchools />
+      <PasswordCard />
+      <div>
+        <LogoutButton />
+      </div>
     </>
   )
 }

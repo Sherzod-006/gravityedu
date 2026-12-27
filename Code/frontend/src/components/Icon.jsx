@@ -7,6 +7,7 @@ const PATHS = {
   edit: 'M4 20l1-4L16 5l3 3L8 19zM14 7l3 3',
   search: 'M11 18a7 7 0 100-14 7 7 0 000 14zM16 16l5 5',
   forward: 'M5 12h14M13 6l6 6-6 6',
+  expand: 'M6 9l6 6 6-6',
   sidebar: 'M4 5h16v14H4zM9 5v14',
   dashboard: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
   staff: 'M4 8h16v11H4zM9 8V5h6v3M4 13h16',

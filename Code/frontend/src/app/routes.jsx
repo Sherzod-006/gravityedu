@@ -1,7 +1,7 @@
 import { DashboardPage } from '../features/schools/pages/DashboardPage.jsx'
 import { PersonalLayout, PlatformLayout, SchoolLayout } from './layouts/areas.jsx'
 import { PublicLayout } from './layouts/PublicLayout.jsx'
-import { personalNav, platformNav, publicNav, schoolNav } from './navigation.js'
+import { platformNav, publicNav, schoolNav } from './navigation.js'
 import { ErrorPage, HomePage, LoadingPage, NotFoundPage, PendingPage, ProfilePage } from './pages.jsx'
 
 // Modul qurilganda uning yo‘li shu yerda haqiqiy sahifaga almashtiriladi.
@@ -48,7 +48,7 @@ export const routes = [
     })),
     ...(import.meta.env.DEV ? [designRoute] : []),
   ]),
-  area('/me', <PersonalLayout />, withIndex(<ProfilePage />, personalNav)),
+  area('/me', <PersonalLayout />, [{ index: true, element: <ProfilePage /> }]),
   area('/platform', <PlatformLayout />, pending(platformNav)),
   area('/school/:schoolId', <SchoolLayout />, withIndex(<DashboardPage />, schoolNav)),
 ]

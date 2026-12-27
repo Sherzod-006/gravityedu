@@ -1,5 +1,5 @@
-import { Button } from '../../../components/Button.jsx'
 import { PageHeader } from '../../../components/PageHeader.jsx'
+import { MySchools } from '../components/MySchools.jsx'
 import { useSchoolsTexts } from '../texts.js'
 
 export function AccessDenied() {
@@ -7,11 +7,8 @@ export function AccessDenied() {
   return (
     <>
       <PageHeader title={t.denied} description={t.deniedHint} />
-      <div>
-        <Button variant="primary" to="/me">
-          {t.toMine}
-        </Button>
-      </div>
+      <h2>{t.mine}</h2>
+      <MySchools />
     </>
   )
 }

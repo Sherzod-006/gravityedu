@@ -4,6 +4,7 @@ import { BRAND } from '../../lib/texts.js'
 import { LanguageSwitcher } from './LanguageSwitcher.jsx'
 import styles from './Shell.module.css'
 import { Brand, SkipLink } from './ShellParts.jsx'
+import { WorkspaceSwitcher } from './WorkspaceSwitcher.jsx'
 import { useShell } from './use-shell.js'
 
 /** `children` berilmasa ichki yo‘l (`Outlet`) ko‘rsatiladi. */
@@ -16,6 +17,7 @@ export function PublicLayout({ children }) {
       <header className={styles.header}>
         <Brand />
         <div className={styles.headerActions}>
+          <WorkspaceSwitcher />
           <LanguageSwitcher />
           <AccountControl />
         </div>

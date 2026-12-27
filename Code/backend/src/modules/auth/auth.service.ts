@@ -4,7 +4,12 @@ import { Prisma } from '../../../generated/prisma/client.js';
 import { AppException } from '../../common/errors/app.exception.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { PeopleService } from '../people/people.service.js';
-import type { LoginDto, RegisterDto, UserDto } from './auth.dto.js';
+import type {
+  ChangePasswordDto,
+  LoginDto,
+  RegisterDto,
+  UserDto,
+} from './auth.dto.js';
 import { hashPassword, verifyPassword } from './password.js';
 
 export const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
@@ -82,6 +87,41 @@ export class AuthService {
       where: { accountId: account.id, expiresAt: { lte: new Date() } },
     });
     return this.openSession(this.prisma, account);
+  }
+
+  /** Parol almashgach boshqa qurilmalardagi sessiyalar yopiladi, joriysi qoladi. */
+  async changePassword(
+    personId: string,
+    token: string | undefined,
+    dto: ChangePasswordDto,
+  ): Promise<void> {
+    const account = await this.prisma.account.findUniqueOrThrow({
+      where: { personId },
+    });
+    if (!(await verifyPassword(dto.currentPassword, account.passwordHash))) {
+      const message = 'Hozirgi parol noto‘g‘ri.';
+      throw new AppException(
+        HttpStatus.BAD_REQUEST,
+        'WRONG_PASSWORD',
+        message,
+        {
+          currentPassword: [message],
+        },
+      );
+    }
+    const passwordHash = await hashPassword(dto.newPassword);
+    await this.prisma.$transaction([
+      this.prisma.account.update({
+        where: { id: account.id },
+        data: { passwordHash },
+      }),
+      this.prisma.session.deleteMany({
+        where: {
+          accountId: account.id,
+          tokenHash: { not: hashToken(token ?? '') },
+        },
+      }),
+    ]);
   }
 
   async logout(token: string | undefined): Promise<void> {

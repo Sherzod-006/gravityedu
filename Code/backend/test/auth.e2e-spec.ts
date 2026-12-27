@@ -147,4 +147,33 @@ describe('Kirish (e2e)', () => {
     await patch({ fullName: 'A', email: 'x@example.com' }).expect(400);
     await patch({ fullName: 'A' }, '').expect(401);
   });
+
+  it('parolni almashtiradi va boshqa qurilmalardan chiqaradi', async () => {
+    const first = cookieOf(await post('/auth/register', USER));
+    const login = (password: string) =>
+      post('/auth/login', { email: USER.email, password });
+    const second = cookieOf(await login(USER.password).expect(200));
+    const change = (
+      currentPassword: string,
+      newPassword: string,
+      cookie = first,
+    ) =>
+      post('/me/password', { currentPassword, newPassword }).set(
+        'Cookie',
+        cookie,
+      );
+
+    const wrong = await change('xato-parol', 'yangi-parol').expect(400);
+    expect(wrong.body.code).toBe('WRONG_PASSWORD');
+    expect(wrong.body.fieldErrors.currentPassword).toHaveLength(1);
+    await change(USER.password, 'qisqa').expect(400);
+    await change(USER.password, 'yangi-parol', '').expect(401);
+    expect(await session(second)).not.toBeNull();
+
+    await change(USER.password, 'yangi-parol').expect(200);
+    expect(await session(first)).not.toBeNull();
+    expect(await session(second)).toBeNull();
+    await login(USER.password).expect(401);
+    await login('yangi-parol').expect(200);
+  });
 });

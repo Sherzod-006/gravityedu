@@ -5,8 +5,9 @@ import { Dialog } from '../../../components/Dialog.jsx'
 import { Icon } from '../../../components/Icon.jsx'
 import { IconButton } from '../../../components/IconButton.jsx'
 import { useToast } from '../../../components/toast-context.js'
-import { useLogout, useSession } from '../api.js'
+import { useSession } from '../api.js'
 import { useAuthTexts } from '../texts.js'
+import { useLeave } from '../use-leave.js'
 import styles from './AccountControl.module.css'
 import { AuthForm } from './AuthForm.jsx'
 
@@ -15,7 +16,7 @@ export function AccountControl() {
   const t = useAuthTexts()
   const toast = useToast()
   const { data, isPending } = useSession()
-  const logout = useLogout()
+  const { leave, isPending: leaving } = useLeave()
   const [open, setOpen] = useState(false)
   const ref = useRef(null)
   const restoreFocus = useRef(false)
@@ -33,15 +34,6 @@ export function AccountControl() {
     setOpen(false)
     toast({ type: 'success', message: t.welcome(fullName) })
   }
-
-  const leave = () =>
-    logout.mutate(undefined, {
-      onSuccess: () => {
-        restoreFocus.current = true
-        toast({ type: 'info', message: t.loggedOut })
-      },
-      onError: (error) => toast({ type: 'error', message: error.message }),
-    })
 
   return (
     <div
@@ -61,8 +53,13 @@ export function AccountControl() {
             icon="logout"
             label={t.logout}
             variant="outlined"
-            loading={logout.isPending}
-            onClick={leave}
+            className={styles.logout}
+            loading={leaving}
+            onClick={() =>
+              leave(() => {
+                restoreFocus.current = true
+              })
+            }
           />
         </>
       ) : (

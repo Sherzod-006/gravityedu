@@ -40,4 +40,9 @@ export function useRename() {
   })
 }
 
+export const useChangePassword = () =>
+  useMutation({
+    mutationFn: (values) => api('/me/password', { method: 'POST', body: values }),
+  })
+
 export const useLogout = () => useSessionMutation(() => api('/auth/logout', { method: 'POST' }))

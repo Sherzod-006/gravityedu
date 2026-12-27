@@ -7,15 +7,15 @@ import { useWorkspace } from '../../features/schools/api.js'
 import { AccessDenied } from '../../features/schools/pages/AccessDenied.jsx'
 import { roleNames, useSchoolsTexts } from '../../features/schools/texts.js'
 import { useTexts } from '../../lib/texts.js'
-import { personalNav, platformNav, schoolNav } from '../navigation.js'
+import { platformNav, schoolNav } from '../navigation.js'
 import { PublicLayout } from './PublicLayout.jsx'
 import { WorkspaceLayout } from './WorkspaceLayout.jsx'
 
+/** Shaxsiy profil: yon menyusiz. Rol so‘rovlari va arizalar o‘z moduli bilan qo‘shiladi. */
 export function PersonalLayout() {
-  const { shell } = useTexts()
   return (
     <RequireSession frame={PublicLayout}>
-      <WorkspaceLayout base="/me" context={shell.profile} groups={personalNav} showWorkspaces />
+      <PublicLayout />
     </RequireSession>
   )
 }
@@ -61,7 +61,6 @@ function SchoolWorkspace() {
       context={data.school.name}
       role={roleNames(t, data.roles)}
       groups={schoolNav}
-      showWorkspaces
       outletContext={{ user: session.data.user, roles: data.roles, groups: schoolNav }}
     />
   )

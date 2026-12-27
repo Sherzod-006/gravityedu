@@ -3,6 +3,7 @@ import { useLanguage } from '../../lib/i18n.js'
 export const schoolsDictionary = {
   uz: {
     mine: 'Kabinetlarim',
+    workspaces: 'Kabinetlar',
     morning: (name) => `Xayrli tong, ${name}!`,
     day: (name) => `Xayrli kun, ${name}!`,
     evening: (name) => `Xayrli kech, ${name}!`,
@@ -15,7 +16,6 @@ export const schoolsDictionary = {
     noneHint: 'Maktab rolingizni tasdiqlagach, kabinet shu yerda chiqadi.',
     denied: 'Bu kabinetga ruxsatingiz yo‘q',
     deniedHint: 'Kabinet faqat maktab a’zolariga ochiladi. Rol kerak bo‘lsa, maktabingizga murojaat qiling.',
-    toMine: 'Kabinetlarimga o‘tish',
     roles: {
       SCHOOL_ADMIN: 'Maktab administratori',
       DIRECTOR: 'Direktor',
@@ -29,6 +29,7 @@ export const schoolsDictionary = {
   },
   ru: {
     mine: 'Мои кабинеты',
+    workspaces: 'Кабинеты',
     morning: (name) => `Доброе утро, ${name}!`,
     day: (name) => `Добрый день, ${name}!`,
     evening: (name) => `Добрый вечер, ${name}!`,
@@ -41,7 +42,6 @@ export const schoolsDictionary = {
     noneHint: 'Он появится здесь, когда школа подтвердит вашу роль.',
     denied: 'У вас нет доступа к этому кабинету',
     deniedHint: 'Кабинет открыт только участникам школы. Если вам нужна роль, обратитесь в школу.',
-    toMine: 'Перейти к моим кабинетам',
     roles: {
       SCHOOL_ADMIN: 'Администратор школы',
       DIRECTOR: 'Директор',
@@ -55,6 +55,7 @@ export const schoolsDictionary = {
   },
   en: {
     mine: 'My workspaces',
+    workspaces: 'Workspaces',
     morning: (name) => `Good morning, ${name}!`,
     day: (name) => `Good afternoon, ${name}!`,
     evening: (name) => `Good evening, ${name}!`,
@@ -67,7 +68,6 @@ export const schoolsDictionary = {
     noneHint: 'It will appear here once a school confirms your role.',
     denied: 'You don’t have access to this workspace',
     deniedHint: 'Only members of the school can open it. If you need a role, contact your school.',
-    toMine: 'Go to my workspaces',
     roles: {
       SCHOOL_ADMIN: 'School administrator',
       DIRECTOR: 'Director',

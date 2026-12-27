@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo } from 'react'
 import { useForm } from 'react-hook-form'
 import { Button } from '../../../components/Button.jsx'
 import { Card } from '../../../components/Card.jsx'
@@ -9,6 +9,7 @@ import { useToast } from '../../../components/toast-context.js'
 import { useRename, useSession } from '../api.js'
 import { createSchemas } from '../schema.js'
 import { useAuthTexts } from '../texts.js'
+import { useInlineEdit } from '../use-inline-edit.js'
 import styles from './ProfileCard.module.css'
 
 const initials = (fullName) =>
@@ -76,15 +77,7 @@ function NameForm({ fullName, onDone }) {
 export function ProfileCard() {
   const t = useAuthTexts()
   const { user } = useSession().data
-  const [editing, setEditing] = useState(false)
-  const editRef = useRef(null)
-  const returnFocus = useRef(false)
-
-  useEffect(() => {
-    if (editing || !returnFocus.current) return
-    returnFocus.current = false
-    editRef.current.focus()
-  }, [editing])
+  const { editing, triggerRef, start, finish } = useInlineEdit()
 
   return (
     <Card>
@@ -94,21 +87,15 @@ export function ProfileCard() {
         </span>
         <div className={styles.details}>
           {editing ? (
-            <NameForm
-              fullName={user.fullName}
-              onDone={() => {
-                returnFocus.current = true
-                setEditing(false)
-              }}
-            />
+            <NameForm fullName={user.fullName} onDone={finish} />
           ) : (
             <div className={styles.nameRow}>
               <h2>{user.fullName}</h2>
               <IconButton
-                ref={editRef}
+                ref={triggerRef}
                 icon="edit"
                 label={t.editName}
-                onClick={() => setEditing(true)}
+                onClick={start}
               />
             </div>
           )}

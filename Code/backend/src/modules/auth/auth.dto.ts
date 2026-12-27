@@ -51,3 +51,15 @@ export interface UserDto {
 export interface SessionDto {
   user: UserDto | null;
 }
+
+export class ChangePasswordDto {
+  @IsString({ message: 'Hozirgi parolni kiriting.' })
+  @IsNotEmpty({ message: 'Hozirgi parolni kiriting.' })
+  @MaxLength(128, { message: 'Parol 128 ta belgidan oshmasin.' })
+  currentPassword: string;
+
+  @IsString({ message: 'Yangi parolni kiriting.' })
+  @MinLength(8, { message: 'Parol kamida 8 ta belgidan iborat bo‘lsin.' })
+  @MaxLength(128, { message: 'Parol 128 ta belgidan oshmasin.' })
+  newPassword: string;
+}

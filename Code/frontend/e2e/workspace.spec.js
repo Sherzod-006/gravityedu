@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 import { mockCabinet, USER } from './support/mocks.js'
 
@@ -34,9 +35,39 @@ test('profilda ism tahrirlanadi', async ({ page }) => {
   await expect(page.getByRole('banner')).toContainText('Yangi Ism')
   await expect(edit).toBeFocused()
 
-  // Karta butunicha bosiladi.
-  await main.getByRole('listitem').filter({ hasText: '12-M' }).click({ position: { x: 8, y: 8 } })
-  await expect(page.locator('h1')).toContainText('Yangi Ism')
+  // Profilda faqat shaxsiy ma’lumot: kabinetlar navbarda.
+  await expect(main.getByRole('link')).toHaveCount(0)
+})
+
+test('profilda parol almashtiriladi va hisobdan chiqiladi', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 })
+  await page.route('**/api/me/password', (route) =>
+    route.request().postDataJSON().currentPassword === 'eski-parol'
+      ? route.fulfill({ json: { user: USER } })
+      : route.fulfill({ status: 400, json: { code: 'WRONG_PASSWORD', message: 'Hozirgi parol noto‘g‘ri.' } }),
+  )
+  await page.route('**/api/auth/logout', (route) => route.fulfill({ json: { user: null } }))
+  await page.goto('/me')
+  const main = page.getByRole('main')
+  const change = main.getByRole('button', { name: 'Parolni almashtirish' })
+  await change.click()
+  const current = main.getByLabel('Hozirgi parol')
+  await expect(current).toBeFocused()
+  await current.fill('xato')
+  await main.getByLabel('Yangi parol').fill('qisqa')
+  await page.keyboard.press('Enter')
+  await expect(main.getByText('Parol kamida 8 ta')).toBeVisible()
+  await main.getByLabel('Yangi parol').fill('yangi-parol')
+  await page.keyboard.press('Enter')
+  await expect(main.getByText('Hozirgi parol noto‘g‘ri.')).toBeVisible()
+  await expect(current).toBeFocused()
+  await current.fill('eski-parol')
+  await page.keyboard.press('Enter')
+  await expect(page.getByText('Parol almashtirildi.')).toBeVisible()
+  await expect(change).toBeFocused()
+
+  await main.getByRole('button', { name: 'Hisobdan chiqish' }).click()
+  await expect(page.locator('h1')).toHaveText('Davom etish uchun kiring')
 })
 
 test('boshqaruv panelida bo‘lim qidiriladi', async ({ page }) => {
@@ -70,7 +101,7 @@ test('yon menyu yig‘iladi va holati saqlanadi', async ({ page }) => {
   await expect(page.locator('h1')).toHaveText('Davomat')
 })
 
-test('hamburger menyuda kabinetlar chiqadi va almashtiriladi', async ({ page }) => {
+test('navbardagi kabinetlar ochiladi va almashtiriladi', async ({ page }) => {
   const schools = ['A', 'B'].map((name) => ({
     school: { id: name.toLowerCase(), name: `${name} maktab` },
     roles: ['TEACHER'],
@@ -83,15 +114,30 @@ test('hamburger menyuda kabinetlar chiqadi va almashtiriladi', async ({ page }) 
       json: schools.find(({ school }) => route.request().url().includes(`/${school.id}/`)),
     }),
   )
-  await page.setViewportSize({ width: 375, height: 800 })
-  await page.goto('/school/a/students')
+  await page.setViewportSize({ width: 320, height: 800 })
+  await page.goto('/me')
+  const toggle = page.getByRole('button', { name: 'Kabinetlar' })
   const list = page.getByRole('list', { name: 'Kabinetlarim' })
-  await expect(page.locator('h1')).toBeVisible()
+  await toggle.click()
+  await expect(list.getByRole('link')).toHaveCount(2)
+  const box = await list.boundingBox()
+  expect(box.x).toBeGreaterThanOrEqual(0)
+  expect(box.x + box.width).toBeLessThanOrEqual(320)
+  await page.keyboard.press('Escape')
   await expect(list).toBeHidden()
-  await page.getByRole('button', { name: 'Menyu' }).click()
-  await expect(list.getByRole('link')).toHaveText(['A maktab', 'B maktab'])
-  await expect(list.locator('[aria-current]')).toHaveText('A maktab')
+  await expect(toggle).toBeFocused()
+  await toggle.click()
+  await page.getByRole('contentinfo').click({ position: { x: 2, y: 2 } })
+  await expect(list).toBeHidden()
+
+  await toggle.click()
+  await list.getByRole('link', { name: 'A maktab' }).click()
+  await expect(page.getByRole('banner')).toContainText('A maktab')
+  await expect(list).toBeHidden()
+  await toggle.click()
+  await expect(list.locator('[aria-current]')).toContainText('A maktab')
+  const { violations } = await new AxeBuilder({ page }).analyze()
+  expect(violations.map(({ id }) => id)).toEqual([])
   await list.getByRole('link', { name: 'B maktab' }).click()
   await expect(page.getByRole('banner')).toContainText('B maktab')
-  await expect(list).toBeHidden()
 })
