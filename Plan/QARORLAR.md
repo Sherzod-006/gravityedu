@@ -3,7 +3,7 @@
 Suhbatda qabul qilingan qarorlar. Eng yangisi yuqorida.
 
 ## 2026-12-27
-- **Profil dizayni** (foydalanuvchi qarori). Chapda shaxsiy guvohnoma: rasm atrofida to‘lganlik halqasi, rollar, yirik ID va yetishmayotgan ma’lumotlar tugmalari. O‘ngda uch bo‘lim (`?tab=`): Ma’lumotlar, Xavfsizlik, Ko‘rinish. Har qator shu joyda tahrirlanadi, eslatmadan kelinganda bo‘sh maydonlar birin-ketin ochiladi.
+- **Profil dizayni** (foydalanuvchi qarori). Tepada shaxsiy guvohnoma (kompyuterda butun enga yotiq, telefon va planshetda tik): rasm atrofida to‘lganlik halqasi, rollar, yirik ID va yetishmayotgan ma’lumotlar tugmalari. Ostida uch bo‘lim (`?tab=`): Ma’lumotlar, Xavfsizlik, Ko‘rinish. Har qator shu joyda tahrirlanadi, eslatmadan kelinganda bo‘sh maydonlar birin-ketin ochiladi.
 - **Foydalanuvchi ID raqami** (foydalanuvchi qarori). Har shaxsga o‘zgarmas 8 xonali `Person.publicId` beriladi, uni baza yaratadi va u takrorlanmaydi. Profilda ko‘rinadi va nusxalanadi. Keyin administrator rolni shu ID orqali tayinlaydi. ID maxfiy emas, u bilan kirib bo‘lmaydi.
 - **Shaxsiy ma’lumotlar va eslatma** (foydalanuvchi qarori). `Person` ga tug‘ilgan sana, telefon, viloyat (kod), tuman va manzil qo‘shildi, hammasi ixtiyoriy (`PUT /me/details`). Kirgandan keyin to‘lmagan profil foizi bilan eslatiladi. Eslatma yopilsa keyingi kirishgacha chiqmaydi, profil to‘lgach yo‘qoladi. Foiz: ism, email, rasm va shu beshta maydon.
 - **Profil rasmi** (foydalanuvchi qarori). Rasm brauzerda o‘rtasidan kesilib 256×256 JPEG qilinadi (yashirin EXIF ma’lumoti ketadi) va PostgreSQL’da alohida `PersonPhoto` jadvalida turadi, tashqi fayl xizmati yo‘q (`PUT`, `GET`, `DELETE /me/photo`). Rasmni hozircha faqat egasi ko‘radi. Hujjat fayllari uchun saqlash joyi alohida, hali ochiq savol.

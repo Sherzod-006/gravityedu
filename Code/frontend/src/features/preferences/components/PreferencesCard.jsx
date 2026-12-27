@@ -3,6 +3,7 @@ import { SegmentedControl } from '../../../components/SegmentedControl.jsx'
 import { LANGUAGES, setLanguage, useLanguage } from '../../../lib/i18n.js'
 import { setTheme, THEMES, useTheme } from '../../../lib/theme.js'
 import { usePreferencesTexts } from '../texts.js'
+import styles from './PreferencesCard.module.css'
 
 const ICONS = { system: 'device', light: 'sun', dark: 'moon' }
 
@@ -12,7 +13,7 @@ export function PreferencesCard() {
   const theme = useTheme()
   const language = useLanguage()
   return (
-    <Card>
+    <Card className={styles.card}>
       <SegmentedControl
         label={t.theme}
         value={theme}

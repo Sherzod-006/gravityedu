@@ -47,7 +47,7 @@ export function ProfilePass({ user, roles, onFill }) {
       <div className={styles.person}>
         <PhotoControl user={user} percent={percent} chooseRef={photoRef} />
         <h2 className={styles.name}>{user.fullName}</h2>
-        {roles}
+        <div className={styles.roles}>{roles}</div>
       </div>
       <PublicId value={user.publicId} />
       <div className={styles.progress}>

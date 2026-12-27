@@ -57,7 +57,7 @@
 @media (min-width: 600px) {
   .text {
     display: grid;
-    grid-template-columns: 11rem minmax(0, 1fr);
+    grid-template-columns: 10rem minmax(0, 1fr);
     align-items: baseline;
     gap: var(--space-3);
   }

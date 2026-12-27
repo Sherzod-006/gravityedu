@@ -31,6 +31,10 @@
   overflow-wrap: anywhere;
 }
 
+.roles:empty {
+  display: none;
+}
+
 .id {
   display: flex;
   align-items: center;
@@ -92,5 +96,68 @@
 @media (pointer: coarse) {
   .chip {
     min-height: var(--control-size);
+  }
+}
+
+/* Keng ekranda guvohnoma yotiq: rasm, asosiy ma’lumot va yirtma qismdek to‘ldirish holati. */
+@media (min-width: 1024px) {
+  .pass {
+    --band: 8rem;
+    --avatar-size: 8.5rem;
+    position: relative;
+    grid-template:
+      'photo name progress' 1fr
+      'photo roles progress' auto
+      'photo id progress' 1fr
+      / 16rem minmax(0, 1fr) fit-content(24rem);
+    column-gap: var(--space-5);
+    min-height: 18rem;
+    background: linear-gradient(90deg, var(--primary) var(--band), var(--surface) var(--band));
+  }
+
+  .band {
+    position: absolute;
+  }
+
+  .person {
+    display: contents;
+    text-align: start;
+  }
+
+  .person > :first-child {
+    grid-area: photo;
+    place-self: center;
+    margin-top: var(--space-5);
+  }
+
+  .name {
+    grid-area: name;
+    align-self: end;
+    margin: 0;
+    padding-block: var(--space-5) var(--space-2);
+    font-size: var(--text-display);
+    letter-spacing: -0.02em;
+  }
+
+  .roles {
+    grid-area: roles;
+  }
+
+  .id {
+    grid-area: id;
+    align-self: start;
+    justify-content: start;
+    padding: var(--space-3) 0 var(--space-5);
+    border: 0;
+  }
+
+  .progress {
+    grid-area: progress;
+    align-content: center;
+    gap: var(--space-3);
+    padding: var(--space-5);
+    border-top: 0;
+    border-inline-start: 1px dashed var(--border-control);
+    font-size: var(--text-body);
   }
 }

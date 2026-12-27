@@ -22,8 +22,9 @@
   font-size: 0.6875rem;
 }
 
+/* Joylashtirgan qism `--avatar-size` bilan kattalashtira oladi. */
 .large {
-  width: 6rem;
-  height: 6rem;
-  font-size: var(--text-heading);
+  width: var(--avatar-size, 6rem);
+  height: var(--avatar-size, 6rem);
+  font-size: calc(var(--avatar-size, 6rem) * 0.3);
 }
