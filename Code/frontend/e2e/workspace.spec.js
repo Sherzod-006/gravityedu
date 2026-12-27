@@ -236,6 +236,36 @@ test('yon menyu yig‘iladi va holati saqlanadi', async ({ page }) => {
   await expect(page.locator('h1')).toHaveText('Davomat')
 })
 
+test('yon menyu guruhlari yopiladi va holati saqlanadi', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.goto('/school/demo/attendance')
+  const nav = page.getByRole('navigation')
+  const learning = nav.getByRole('button', { name: 'O‘quv jarayoni' })
+  const attendance = nav.getByRole('link', { name: 'Davomat' })
+  await expect(learning).toHaveAttribute('aria-expanded', 'true')
+  await learning.focus()
+  await page.keyboard.press('Enter')
+  await expect(learning).toHaveAttribute('aria-expanded', 'false')
+  await expect(attendance).toBeHidden()
+  await expect(nav.getByRole('link', { name: 'Ota-onalar' })).toBeVisible()
+
+  await page.reload()
+  await expect(learning).toHaveAttribute('aria-expanded', 'false')
+  await expect(attendance).toBeHidden()
+
+  // Belgilar qatorida guruh nomi yo‘q: yopiq guruh bo‘limlari ham ochiq turadi.
+  await page.getByRole('button', { name: 'Menyuni yig‘ish' }).click()
+  await expect(learning).toBeHidden()
+  await expect(attendance).toBeVisible()
+  await page.getByRole('button', { name: 'Menyuni yoyish' }).click()
+
+  await page.setViewportSize({ width: 375, height: 800 })
+  await page.getByRole('button', { name: 'Menyu' }).click()
+  await expect(attendance).toBeHidden()
+  await learning.click()
+  await expect(attendance).toBeVisible()
+})
+
 test('navbardagi kabinetlar ochiladi va almashtiriladi', async ({ page }) => {
   const schools = ['A', 'B'].map((name) => ({
     school: { id: name.toLowerCase(), name: `${name} maktab` },

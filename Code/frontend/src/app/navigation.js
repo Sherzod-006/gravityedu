@@ -10,9 +10,11 @@ export const publicNav = [
   { to: '/join', label: { uz: 'Maktabni ulash', ru: 'Подключить школу', en: 'Connect a school' } },
 ]
 
+/** Nomli guruh yon menyuda yopiladi, holati `id` bo‘yicha saqlanadi: `id` takrorlanmasin. */
 export const platformNav = [
   { items: [{ path: '', icon: 'dashboard', label: { uz: 'Boshqaruv paneli', ru: 'Панель управления', en: 'Dashboard' } }] },
   {
+    id: 'schools',
     label: { uz: 'Maktablar va odamlar', ru: 'Школы и люди', en: 'Schools and people' },
     items: [
       { path: 'schools', icon: 'school', label: { uz: 'Maktablar', ru: 'Школы', en: 'Schools' } },
@@ -21,6 +23,7 @@ export const platformNav = [
     ],
   },
   {
+    id: 'academics',
     label: { uz: 'Akademik', ru: 'Учёба', en: 'Academics' },
     items: [
       { path: 'standards', icon: 'book', label: { uz: 'Akademik standartlar', ru: 'Учебные стандарты', en: 'Academic standards' } },
@@ -32,6 +35,7 @@ export const platformNav = [
     ],
   },
   {
+    id: 'services',
     label: { uz: 'Xizmatlar', ru: 'Сервисы', en: 'Services' },
     items: [
       { path: 'posts', icon: 'news', label: { uz: 'Postlar va hamkorlar', ru: 'Публикации и партнёры', en: 'Posts and partners' } },
@@ -46,6 +50,7 @@ export const platformNav = [
 export const schoolNav = [
   { items: [{ path: '', icon: 'dashboard', label: { uz: 'Boshqaruv paneli', ru: 'Панель управления', en: 'Dashboard' } }] },
   {
+    id: 'people',
     label: { uz: 'Odamlar', ru: 'Люди', en: 'People' },
     items: [
       { path: 'staff', icon: 'staff', label: { uz: 'Xodimlar', ru: 'Сотрудники', en: 'Staff' }, roles: MANAGER_ROLES },
@@ -55,6 +60,7 @@ export const schoolNav = [
     ],
   },
   {
+    id: 'learning',
     label: { uz: 'O‘quv jarayoni', ru: 'Учебный процесс', en: 'Teaching and learning' },
     items: [
       { path: 'academic-plan', icon: 'book', label: { uz: 'Akademik reja', ru: 'Учебный план', en: 'Academic plan' } },
@@ -67,6 +73,7 @@ export const schoolNav = [
     ],
   },
   {
+    id: 'school',
     label: { uz: 'Maktab', ru: 'Школа', en: 'School' },
     items: [
       { path: 'admissions', icon: 'invite', label: { uz: 'Qabul', ru: 'Приём', en: 'Admissions' } },

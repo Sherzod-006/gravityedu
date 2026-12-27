@@ -1,4 +1,5 @@
-import { NavLink, Outlet, ScrollRestoration } from 'react-router'
+import { useId } from 'react'
+import { matchPath, NavLink, Outlet, ScrollRestoration, useLocation } from 'react-router'
 import { Icon } from '../../components/Icon.jsx'
 import { IconButton } from '../../components/IconButton.jsx'
 import { AccountControl } from '../../features/auth/components/AccountControl.jsx'
@@ -10,15 +11,32 @@ import { LanguageSwitcher } from './LanguageSwitcher.jsx'
 import styles from './Shell.module.css'
 import { Brand, MenuButton, SkipLink } from './ShellParts.jsx'
 import { WorkspaceSwitcher } from './WorkspaceSwitcher.jsx'
+import { useNavGroups } from './use-nav-groups.js'
 import { useShell } from './use-shell.js'
 import { useSidebar } from './use-sidebar.js'
 
-function NavGroup({ base, label, items }) {
+function NavGroup({ base, label, items, closed, onToggle }) {
   const language = useLanguage()
+  const listId = useId()
+  const { pathname } = useLocation()
+  // Yopiq guruhda ochiq sahifa bo‘lsa, belgisi guruh nomiga o‘tadi.
+  const holdsCurrent =
+    closed && items.some(({ path }) => matchPath({ path: `${base}/${path}`, end: false }, pathname))
   return (
-    <div className={styles.navGroup}>
-      {label && <p className={styles.navGroupLabel}>{label[language]}</p>}
-      <ul aria-label={label?.[language]}>
+    <div className={cx(styles.navGroup, closed && styles.closed)}>
+      {label && (
+        <button
+          type="button"
+          className={cx(styles.navGroupToggle, holdsCurrent && styles.holdsCurrent)}
+          aria-expanded={!closed}
+          aria-controls={listId}
+          onClick={onToggle}
+        >
+          <span className={styles.navText}>{label[language]}</span>
+          <Icon name="expand" className={styles.navChevron} />
+        </button>
+      )}
+      <ul id={listId} aria-label={label?.[language]}>
         {items.map(({ path, icon, label: itemLabel }) => (
           <li key={path}>
             <NavLink to={path ? `${base}/${path}` : base} end={!path} className={styles.navLink} title={itemLabel[language]}>
@@ -36,6 +54,7 @@ function NavGroup({ base, label, items }) {
 export function WorkspaceLayout({ base, context, role, groups, outletContext }) {
   const texts = useTexts()
   const [collapsed, toggleCollapsed] = useSidebar()
+  const [closedGroups, toggleGroup] = useNavGroups()
   const { mainRef, menuButtonRef, menuOpen, toggleMenu, closeMenuOnEscape } = useShell()
 
   return (
@@ -73,7 +92,14 @@ export function WorkspaceLayout({ base, context, role, groups, outletContext }) 
           onClick={toggleCollapsed}
         />
         {groups.map((group, index) => (
-          <NavGroup key={index} base={base} {...group} />
+          <NavGroup
+            key={group.id ?? index}
+            base={base}
+            label={group.label}
+            items={group.items}
+            closed={closedGroups.includes(group.id)}
+            onToggle={() => toggleGroup(group.id)}
+          />
         ))}
       </nav>
       <main id="main" ref={mainRef} tabIndex={-1} className={styles.main}>

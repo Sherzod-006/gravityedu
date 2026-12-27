@@ -89,10 +89,53 @@
   border-bottom: 1px solid var(--border);
 }
 
-.navGroupLabel {
-  padding: 0 var(--space-3) var(--space-1);
-  color: var(--muted);
+/* Guruh nomi havolalardan farq qiladi: kichik, qalin, fonli va strelkali. */
+.navGroupToggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: 2rem;
+  margin-bottom: var(--space-1);
+  padding: var(--space-1) var(--space-3);
+  background: color-mix(in srgb, var(--text) 10%, transparent);
+  border: 0;
+  border-radius: var(--radius-control);
+  color: var(--text);
+  font: inherit;
   font-size: var(--text-caption);
+  font-weight: 700;
+  text-align: start;
+  cursor: pointer;
+}
+
+.navGroupToggle:hover {
+  background: var(--surface-active);
+}
+
+.navChevron {
+  flex: none;
+  transition: rotate var(--motion);
+}
+
+.closed .navChevron {
+  rotate: -90deg;
+}
+
+.closed ul {
+  display: none;
+}
+
+.holdsCurrent {
+  background: var(--surface-active);
+  box-shadow: inset 3px 0 0 var(--primary);
+}
+
+@media (pointer: coarse) {
+  .navGroupToggle {
+    min-height: var(--control-size);
+  }
 }
 
 .navText {
@@ -231,8 +274,7 @@
   }
 
   /* Nomlar ekran o‘quvchi uchun qoladi, sichqoncha ustida `title` chiqadi. */
-  .collapsed .navText,
-  .collapsed .navGroupLabel {
+  .collapsed .navText {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -240,6 +282,15 @@
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
+  }
+
+  /* Belgilar qatorida guruh nomi yo‘q, shuning uchun hamma bo‘lim ko‘rinadi. */
+  .collapsed .navGroupToggle {
+    display: none;
+  }
+
+  .collapsed .closed ul {
+    display: block;
   }
 
   .collapsed .navGroup + .navGroup {
