@@ -1,0 +1,1606 @@
+{
+  "status": "design-proposal",
+  "conventions": {
+    "uuid": "UUID",
+    "timestamp": "ISO 8601 UTC",
+    "decimal": "decimal string",
+    "money": "decimal string",
+    "errors": {
+      "400": "invalid input",
+      "404": "missing record",
+      "409": "state conflict"
+    }
+  },
+  "types": {
+    "lesson": [
+      {
+        "name": "assignmentId",
+        "type": "uuid",
+        "required": true
+      },
+      {
+        "name": "startsAt",
+        "type": "timestamp",
+        "required": true
+      },
+      {
+        "name": "endsAt",
+        "type": "timestamp",
+        "required": true
+      },
+      {
+        "name": "room",
+        "type": "text",
+        "required": false
+      }
+    ],
+    "conflict": [
+      {
+        "name": "type",
+        "type": "text",
+        "required": true
+      },
+      {
+        "name": "description",
+        "type": "text",
+        "required": true
+      }
+    ],
+    "calendarEvent": [
+      {
+        "name": "id",
+        "type": "uuid",
+        "required": true
+      },
+      {
+        "name": "startsAt",
+        "type": "timestamp",
+        "required": true
+      },
+      {
+        "name": "endsAt",
+        "type": "timestamp",
+        "required": true
+      },
+      {
+        "name": "type",
+        "type": "text",
+        "required": true
+      }
+    ],
+    "attendanceInput": [
+      {
+        "name": "studentId",
+        "type": "uuid",
+        "required": true
+      },
+      {
+        "name": "status",
+        "type": "text",
+        "required": true
+      },
+      {
+        "name": "reason",
+        "type": "text",
+        "required": false
+      }
+    ],
+    "answerInput": [
+      {
+        "name": "variantQuestionId",
+        "type": "uuid",
+        "required": true
+      },
+      {
+        "name": "response",
+        "type": "json",
+        "required": true
+      }
+    ],
+    "evaluationItem": [
+      {
+        "name": "criterion",
+        "type": "text",
+        "required": true
+      },
+      {
+        "name": "score",
+        "type": "decimal",
+        "required": true
+      },
+      {
+        "name": "rationale",
+        "type": "text",
+        "required": true
+      }
+    ],
+    "rankingItem": [
+      {
+        "name": "rank",
+        "type": "int",
+        "required": true
+      },
+      {
+        "name": "score",
+        "type": "decimal",
+        "required": true
+      },
+      {
+        "name": "studentId",
+        "type": "uuid",
+        "required": false
+      },
+      {
+        "name": "schoolId",
+        "type": "uuid",
+        "required": false
+      }
+    ]
+  },
+  "operations": [
+    {
+      "method": "POST",
+      "path": "/school-applications",
+      "input": [
+        {
+          "name": "representativeId",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "region",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "address",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "documentReferences",
+          "type": "uuid[]",
+          "required": true
+        }
+      ],
+      "output": [
+        {
+          "name": "applicationId",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "required": true
+        }
+      ],
+      "successStatus": 201
+    },
+    {
+      "method": "GET",
+      "path": "/school-applications/:id",
+      "input": [],
+      "output": [
+        {
+          "name": "applicationId",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "required": true
+        }
+      ],
+      "successStatus": 200
+    },
+    {
+      "method": "POST",
+      "path": "/role-requests",
+      "input": [
+        {
+          "name": "schoolId",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "roleCode",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "evidenceReferences",
+          "type": "uuid[]",
+          "required": true
+        }
+      ],
+      "output": [
+        {
+          "name": "requestId",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "required": true
+        }
+      ],
+      "successStatus": 201
+    },
+    {
+      "method": "POST",
+      "path": "/class-groups",
+      "input": [
+        {
+          "name": "schoolId",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "academicYearId",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "gradeLevelId",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "capacity",
+          "type": "int",
+          "required": true
+        }
+      ],
+      "output": [
+        {
+          "name": "classGroupId",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "capacity",
+          "type": "int",
+          "required": true
+        }
+      ],
+      "successStatus": 201
+    },
+    {
+      "method": "POST",
+      "path": "/student-enrollments",
+      "input": [
+        {
+          "name": "studentId",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "classGroupId",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "startsOn",
+          "type": "date",
+          "required": true
+        }
+      ],
+      "output": [
+        {
+          "name": "enrollmentId",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "required": true
+        }
+      ],
+      "successStatus": 201
+    },
+    {
+      "method": "POST",
+      "path": "/timetable-plans",
+      "input": [
+        {
+          "name": "schoolId",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "academicYearId",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "lessons",
+          "type": "lesson[]",
+          "required": true
+        }
+      ],
+      "output": [
+        {
+          "name": "planId",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "conflicts",
+          "type": "conflict[]",
+          "required": true
+        }
+      ],
+      "successStatus": 201
+    },
+    {
+      "method": "GET",
+      "path": "/calendar",
+      "input": [
+        {
+          "name": "from",
+          "type": "timestamp",
+          "required": true
+        },
+        {
+          "name": "to",
+          "type": "timestamp",
+          "required": true
+        }
+      ],
+      "output": [
+        {
+          "name": "events",
+          "type": "calendarEvent[]",
+          "required": true
+        }
+      ],
+      "successStatus": 200
+    },
+    {
+      "method": "POST",
+      "path": "/lessons/:id/attendance",
+      "input": [
+        {
+          "name": "records",
+          "type": "attendanceInput[]",
+          "required": true
+        }
+      ],
+      "output": [
+        {
+          "name": "recordIds",
+          "type": "uuid[]",
+          "required": true
+        }
+      ],
+      "successStatus": 200
+    },
+    {
+      "method": "GET",
+      "path": "/students/:id/attendance",
+      "input": [
+        {
+          "name": "from",
+          "type": "date",
+          "required": true
+        },
+        {
+          "name": "to",
+          "type": "date",
+          "required": true
+        }
+      ],
+      "output": [
+        {
+          "name": "items",
+          "type": "AttendanceRecord[]",
+          "required": true
+        }
+      ],
+      "successStatus": 200
+    },
+    {
+      "method": "POST",
+      "path": "/assignments",
+      "input": [
+        {
+          "name": "lessonId",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "title",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "dueAt",
+          "type": "timestamp",
+          "required": true
+        },
+        {
+          "name": "maxScore",
+          "type": "decimal",
+          "required": true
+        },
+        {
+          "name": "rubric",
+          "type": "json",
+          "required": true
+        }
+      ],
+      "output": [
+        {
+          "name": "assignmentId",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "required": true
+        }
+      ],
+      "successStatus": 201
+    },
+    {
+      "method": "POST",
+      "path": "/assignments/:id/submissions",
+      "input": [
+        {
+          "name": "studentId",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "content",
+          "type": "json",
+          "required": true
+        }
+      ],
+      "output": [
+        {
+          "name": "submissionId",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "required": true
+        }
+      ],
+      "successStatus": 201
+    },
+    {
+      "method": "POST",
+      "path": "/exam-attempts/:id/submit",
+      "input": [
+        {
+          "name": "answers",
+          "type": "answerInput[]",
+          "required": true
+        }
+      ],
+      "output": [
+        {
+          "name": "attemptId",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "submittedAt",
+          "type": "timestamp",
+          "required": true
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "required": true
+        }
+      ],
+      "successStatus": 200
+    },
+    {
+      "method": "GET",
+      "path": "/assessment-results/:id",
+      "input": [],
+      "output": [
+        {
+          "name": "resultId",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "score",
+          "type": "decimal",
+          "required": true
+        },
+        {
+          "name": "maxScore",
+          "type": "decimal",
+          "required": true
+        },
+        {
+          "name": "revision",
+          "type": "int",
+          "required": true
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "criteria",
+          "type": "evaluationItem[]",
+          "required": true
+        }
+      ],
+      "successStatus": 200
+    },
+    {
+      "method": "GET",
+      "path": "/students/:id/credit-entries",
+      "input": [
+        {
+          "name": "cursor",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "required": false
+        }
+      ],
+      "output": [
+        {
+          "name": "items",
+          "type": "CreditEntry[]",
+          "required": true
+        },
+        {
+          "name": "nextCursor",
+          "type": "text",
+          "required": false
+        }
+      ],
+      "successStatus": 200
+    },
+    {
+      "method": "GET",
+      "path": "/students/:id/level",
+      "input": [],
+      "output": [
+        {
+          "name": "totalCredits",
+          "type": "decimal",
+          "required": true
+        },
+        {
+          "name": "level",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "unmetMilestones",
+          "type": "text[]",
+          "required": true
+        }
+      ],
+      "successStatus": 200
+    },
+    {
+      "method": "GET",
+      "path": "/rankings",
+      "input": [
+        {
+          "name": "scope",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "periodId",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "gradeLevelId",
+          "type": "uuid",
+          "required": false
+        },
+        {
+          "name": "subjectId",
+          "type": "uuid",
+          "required": false
+        },
+        {
+          "name": "schoolId",
+          "type": "uuid",
+          "required": false
+        }
+      ],
+      "output": [
+        {
+          "name": "calculatedAt",
+          "type": "timestamp",
+          "required": true
+        },
+        {
+          "name": "items",
+          "type": "rankingItem[]",
+          "required": true
+        }
+      ],
+      "successStatus": 200
+    },
+    {
+      "method": "POST",
+      "path": "/admission-applications",
+      "input": [
+        {
+          "name": "studentId",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "quotaId",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "documentReferences",
+          "type": "uuid[]",
+          "required": true
+        }
+      ],
+      "output": [
+        {
+          "name": "applicationId",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "submittedAt",
+          "type": "timestamp",
+          "required": true
+        }
+      ],
+      "successStatus": 201
+    },
+    {
+      "method": "GET",
+      "path": "/admission-applications/:id",
+      "input": [],
+      "output": [
+        {
+          "name": "applicationId",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "schoolId",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "quotaId",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "nextAction",
+          "type": "text",
+          "required": false
+        }
+      ],
+      "successStatus": 200
+    },
+    {
+      "method": "POST",
+      "path": "/admission-offers/:id/accept",
+      "input": [],
+      "output": [
+        {
+          "name": "applicationId",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "enrollmentStatus",
+          "type": "text",
+          "required": true
+        }
+      ],
+      "successStatus": 200
+    },
+    {
+      "method": "POST",
+      "path": "/appeals",
+      "input": [
+        {
+          "name": "targetType",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "targetId",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "reason",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "evidenceReferences",
+          "type": "uuid[]",
+          "required": true
+        }
+      ],
+      "output": [
+        {
+          "name": "appealId",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "submittedAt",
+          "type": "timestamp",
+          "required": true
+        }
+      ],
+      "successStatus": 201
+    },
+    {
+      "method": "GET",
+      "path": "/appeals/:id",
+      "input": [],
+      "output": [
+        {
+          "name": "appealId",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "decisions",
+          "type": "AppealDecision[]",
+          "required": true
+        }
+      ],
+      "successStatus": 200
+    },
+    {
+      "method": "GET",
+      "path": "/schools/:id/subscription",
+      "input": [],
+      "output": [
+        {
+          "name": "periodType",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "pricingVersionId",
+          "type": "uuid",
+          "required": true
+        }
+      ],
+      "successStatus": 200
+    },
+    {
+      "method": "GET",
+      "path": "/invoices/:id",
+      "input": [],
+      "output": [
+        {
+          "name": "studentCount",
+          "type": "int",
+          "required": true
+        },
+        {
+          "name": "total",
+          "type": "money",
+          "required": true
+        },
+        {
+          "name": "currency",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "periodStart",
+          "type": "date",
+          "required": true
+        },
+        {
+          "name": "periodEnd",
+          "type": "date",
+          "required": true
+        }
+      ],
+      "successStatus": 200
+    },
+    {
+      "method": "POST",
+      "path": "/posts",
+      "input": [
+        {
+          "name": "schoolId",
+          "type": "uuid",
+          "required": false
+        },
+        {
+          "name": "title",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "body",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "mediaReferences",
+          "type": "uuid[]",
+          "required": true
+        }
+      ],
+      "output": [
+        {
+          "name": "postId",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "required": true
+        }
+      ],
+      "successStatus": 201
+    },
+    {
+      "method": "POST",
+      "path": "/conversations/:id/messages",
+      "input": [
+        {
+          "name": "body",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "attachmentReferences",
+          "type": "uuid[]",
+          "required": true
+        }
+      ],
+      "output": [
+        {
+          "name": "messageId",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "sentAt",
+          "type": "timestamp",
+          "required": true
+        }
+      ],
+      "successStatus": 201
+    },
+    {
+      "method": "POST",
+      "path": "/reports",
+      "input": [
+        {
+          "name": "type",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "filters",
+          "type": "json",
+          "required": true
+        },
+        {
+          "name": "format",
+          "type": "text",
+          "required": true
+        }
+      ],
+      "output": [
+        {
+          "name": "reportId",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "required": true
+        }
+      ],
+      "successStatus": 202
+    },
+    {
+      "method": "POST",
+      "path": "/support-tickets",
+      "input": [
+        {
+          "name": "category",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "subject",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "description",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "channel",
+          "type": "text",
+          "required": true
+        }
+      ],
+      "output": [
+        {
+          "name": "ticketId",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "required": true
+        }
+      ],
+      "successStatus": 201
+    },
+    {
+      "method": "GET",
+      "path": "/schools",
+      "input": [
+        {
+          "name": "region",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "gradeLevelId",
+          "type": "uuid",
+          "required": false
+        },
+        {
+          "name": "cursor",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "required": false
+        }
+      ],
+      "output": [
+        {
+          "name": "items",
+          "type": "School[]",
+          "required": true
+        },
+        {
+          "name": "nextCursor",
+          "type": "text",
+          "required": false
+        }
+      ],
+      "successStatus": 200
+    },
+    {
+      "method": "GET",
+      "path": "/schools/:id",
+      "input": [],
+      "output": [
+        {
+          "name": "school",
+          "type": "School",
+          "required": true
+        }
+      ],
+      "successStatus": 200
+    },
+    {
+      "method": "PATCH",
+      "path": "/schools/:id/profile",
+      "input": [
+        {
+          "name": "name",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "address",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "region",
+          "type": "text",
+          "required": false
+        }
+      ],
+      "output": [
+        {
+          "name": "school",
+          "type": "School",
+          "required": true
+        },
+        {
+          "name": "reviewRequired",
+          "type": "boolean",
+          "required": true
+        }
+      ],
+      "successStatus": 200
+    },
+    {
+      "method": "POST",
+      "path": "/school-applications/:id/review",
+      "input": [
+        {
+          "name": "decision",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "reason",
+          "type": "text",
+          "required": false
+        }
+      ],
+      "output": [
+        {
+          "name": "application",
+          "type": "SchoolApplication",
+          "required": true
+        }
+      ],
+      "successStatus": 200
+    },
+    {
+      "method": "POST",
+      "path": "/school-applications/:id/activate",
+      "input": [],
+      "output": [
+        {
+          "name": "school",
+          "type": "School",
+          "required": true
+        }
+      ],
+      "successStatus": 200
+    },
+    {
+      "method": "GET",
+      "path": "/role-requests/:id",
+      "input": [],
+      "output": [
+        {
+          "name": "request",
+          "type": "RoleRequest",
+          "required": true
+        }
+      ],
+      "successStatus": 200
+    },
+    {
+      "method": "POST",
+      "path": "/role-requests/:id/decision",
+      "input": [
+        {
+          "name": "decision",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "reason",
+          "type": "text",
+          "required": false
+        }
+      ],
+      "output": [
+        {
+          "name": "request",
+          "type": "RoleRequest",
+          "required": true
+        }
+      ],
+      "successStatus": 200
+    },
+    {
+      "method": "POST",
+      "path": "/guardian-links",
+      "input": [
+        {
+          "name": "guardianId",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "studentId",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "relationship",
+          "type": "text",
+          "required": true
+        }
+      ],
+      "output": [
+        {
+          "name": "link",
+          "type": "GuardianLink",
+          "required": true
+        }
+      ],
+      "successStatus": 201
+    },
+    {
+      "method": "GET",
+      "path": "/academic-years",
+      "input": [],
+      "output": [
+        {
+          "name": "items",
+          "type": "AcademicYear[]",
+          "required": true
+        }
+      ],
+      "successStatus": 200
+    },
+    {
+      "method": "GET",
+      "path": "/curriculum-units",
+      "input": [
+        {
+          "name": "policyVersionId",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "gradeLevelId",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "subjectId",
+          "type": "uuid",
+          "required": true
+        }
+      ],
+      "output": [
+        {
+          "name": "items",
+          "type": "CurriculumUnit[]",
+          "required": true
+        }
+      ],
+      "successStatus": 200
+    },
+    {
+      "method": "POST",
+      "path": "/timetable-plans/:id/publish",
+      "input": [],
+      "output": [
+        {
+          "name": "plan",
+          "type": "TimetablePlan",
+          "required": true
+        }
+      ],
+      "successStatus": 200
+    },
+    {
+      "method": "POST",
+      "path": "/assignments/:id/results",
+      "input": [
+        {
+          "name": "submissionId",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "score",
+          "type": "decimal",
+          "required": true
+        },
+        {
+          "name": "reason",
+          "type": "text",
+          "required": true
+        }
+      ],
+      "output": [
+        {
+          "name": "result",
+          "type": "SubmissionResult",
+          "required": true
+        }
+      ],
+      "successStatus": 201
+    },
+    {
+      "method": "POST",
+      "path": "/exam-attempts",
+      "input": [
+        {
+          "name": "variantId",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "studentId",
+          "type": "uuid",
+          "required": true
+        }
+      ],
+      "output": [
+        {
+          "name": "attempt",
+          "type": "ExamAttempt",
+          "required": true
+        }
+      ],
+      "successStatus": 201
+    },
+    {
+      "method": "GET",
+      "path": "/exam-attempts/:id",
+      "input": [],
+      "output": [
+        {
+          "name": "attempt",
+          "type": "ExamAttempt",
+          "required": true
+        }
+      ],
+      "successStatus": 200
+    },
+    {
+      "method": "POST",
+      "path": "/appeals/:id/decision",
+      "input": [
+        {
+          "name": "decision",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "rationale",
+          "type": "text",
+          "required": true
+        }
+      ],
+      "output": [
+        {
+          "name": "decisionRecord",
+          "type": "AppealDecision",
+          "required": true
+        }
+      ],
+      "successStatus": 201
+    },
+    {
+      "method": "GET",
+      "path": "/admission-quotas",
+      "input": [
+        {
+          "name": "schoolId",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "gradeLevelId",
+          "type": "uuid",
+          "required": false
+        }
+      ],
+      "output": [
+        {
+          "name": "items",
+          "type": "AdmissionQuota[]",
+          "required": true
+        }
+      ],
+      "successStatus": 200
+    },
+    {
+      "method": "POST",
+      "path": "/admission-quotas",
+      "input": [
+        {
+          "name": "schoolId",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "academicYearId",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "gradeLevelId",
+          "type": "uuid",
+          "required": true
+        },
+        {
+          "name": "capacity",
+          "type": "int",
+          "required": true
+        },
+        {
+          "name": "opensAt",
+          "type": "timestamp",
+          "required": true
+        },
+        {
+          "name": "closesAt",
+          "type": "timestamp",
+          "required": true
+        }
+      ],
+      "output": [
+        {
+          "name": "quota",
+          "type": "AdmissionQuota",
+          "required": true
+        }
+      ],
+      "successStatus": 201
+    },
+    {
+      "method": "POST",
+      "path": "/admission-offers/:id/decline",
+      "input": [],
+      "output": [
+        {
+          "name": "offer",
+          "type": "AdmissionOffer",
+          "required": true
+        }
+      ],
+      "successStatus": 200
+    },
+    {
+      "method": "GET",
+      "path": "/posts",
+      "input": [
+        {
+          "name": "cursor",
+          "type": "text",
+          "required": false
+        },
+        {
+          "name": "limit",
+          "type": "int",
+          "required": false
+        },
+        {
+          "name": "schoolId",
+          "type": "uuid",
+          "required": false
+        }
+      ],
+      "output": [
+        {
+          "name": "items",
+          "type": "Post[]",
+          "required": true
+        },
+        {
+          "name": "nextCursor",
+          "type": "text",
+          "required": false
+        }
+      ],
+      "successStatus": 200
+    },
+    {
+      "method": "POST",
+      "path": "/posts/:id/publish",
+      "input": [],
+      "output": [
+        {
+          "name": "post",
+          "type": "Post",
+          "required": true
+        }
+      ],
+      "successStatus": 200
+    },
+    {
+      "method": "POST",
+      "path": "/conversations",
+      "input": [
+        {
+          "name": "schoolId",
+          "type": "uuid",
+          "required": false
+        },
+        {
+          "name": "subject",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "type",
+          "type": "text",
+          "required": true
+        }
+      ],
+      "output": [
+        {
+          "name": "conversation",
+          "type": "Conversation",
+          "required": true
+        }
+      ],
+      "successStatus": 201
+    },
+    {
+      "method": "GET",
+      "path": "/conversations/:id/messages",
+      "input": [
+        {
+          "name": "cursor",
+          "type": "text",
+          "required": false
+        }
+      ],
+      "output": [
+        {
+          "name": "items",
+          "type": "Message[]",
+          "required": true
+        },
+        {
+          "name": "nextCursor",
+          "type": "text",
+          "required": false
+        }
+      ],
+      "successStatus": 200
+    },
+    {
+      "method": "GET",
+      "path": "/support-tickets/:id",
+      "input": [],
+      "output": [
+        {
+          "name": "ticket",
+          "type": "SupportTicket",
+          "required": true
+        }
+      ],
+      "successStatus": 200
+    },
+    {
+      "method": "POST",
+      "path": "/report-schedules",
+      "input": [
+        {
+          "name": "template",
+          "type": "json",
+          "required": true
+        },
+        {
+          "name": "cadence",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "nextRunAt",
+          "type": "timestamp",
+          "required": true
+        }
+      ],
+      "output": [
+        {
+          "name": "schedule",
+          "type": "ReportSchedule",
+          "required": true
+        }
+      ],
+      "successStatus": 201
+    },
+    {
+      "method": "POST",
+      "path": "/subscriptions/:id/invoices",
+      "input": [
+        {
+          "name": "periodStart",
+          "type": "date",
+          "required": true
+        },
+        {
+          "name": "periodEnd",
+          "type": "date",
+          "required": true
+        }
+      ],
+      "output": [
+        {
+          "name": "invoice",
+          "type": "Invoice",
+          "required": true
+        }
+      ],
+      "successStatus": 201
+    },
+    {
+      "method": "GET",
+      "path": "/students/:id",
+      "input": [],
+      "output": [
+        {
+          "name": "student",
+          "type": "StudentProfile",
+          "required": true
+        }
+      ],
+      "successStatus": 200
+    }
+  ]
+}

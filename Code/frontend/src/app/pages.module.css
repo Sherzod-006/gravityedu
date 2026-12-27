@@ -1,0 +1,18 @@
+.home {
+  display: grid;
+  gap: var(--space-4);
+  padding-block: var(--space-6);
+}
+
+.display {
+  max-width: 20ch;
+  font-size: var(--text-display);
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+}
+
+.lead {
+  max-width: var(--reading-width);
+  color: var(--muted);
+  font-size: var(--text-section);
+}

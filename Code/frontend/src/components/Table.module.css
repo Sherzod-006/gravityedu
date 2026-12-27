@@ -1,0 +1,157 @@
+.wrapper {
+  container-type: inline-size;
+  min-width: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+}
+
+.state {
+  padding: var(--space-5) var(--space-4);
+}
+
+.scroll {
+  overflow-x: auto;
+  border-radius: inherit;
+}
+
+.busy {
+  opacity: 0.6;
+}
+
+.table,
+.table thead,
+.table tbody,
+.table tr,
+.table td {
+  display: block;
+}
+
+.table thead tr {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4) 0;
+}
+
+.table th {
+  text-align: start;
+}
+
+/* Kartada sarlavha qatori faqat saralash tugmalarini ko‘rsatadi. */
+.plainHeader {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.table tbody tr {
+  padding: var(--space-3) var(--space-4);
+}
+
+.table tbody tr + tr {
+  border-top: 1px solid var(--border);
+}
+
+.table td {
+  display: grid;
+  grid-template-columns: minmax(6rem, 2fr) 3fr;
+  gap: var(--space-3);
+  padding-block: var(--space-1);
+}
+
+.table td.hideOnCard {
+  display: none;
+}
+
+.cellLabel {
+  color: var(--muted);
+  font-size: var(--text-caption);
+}
+
+.sort {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--control-size);
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: var(--radius-control);
+  color: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sort:hover {
+  color: var(--primary);
+}
+
+.pagination {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-top: 1px solid var(--border);
+}
+
+@container (min-width: 600px) {
+  .table {
+    display: table;
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .table thead {
+    display: table-header-group;
+  }
+
+  .table tbody {
+    display: table-row-group;
+  }
+
+  .table thead tr,
+  .table tbody tr {
+    display: table-row;
+  }
+
+  .table td,
+  .table td.hideOnCard {
+    display: table-cell;
+  }
+
+  .plainHeader {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+  }
+
+  .table th,
+  .table td {
+    padding: var(--space-3) var(--space-4);
+  }
+
+  .table th {
+    padding-block: var(--space-1);
+    border-bottom: 1px solid var(--border-control);
+    font-size: var(--text-caption);
+    white-space: nowrap;
+  }
+
+  .table tbody tr:hover {
+    background: var(--surface-hover);
+  }
+
+  .table .numeric {
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cellLabel {
+    display: none;
+  }
+}

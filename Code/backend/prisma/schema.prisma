@@ -1,0 +1,9 @@
+// Modellar har bir modul bilan birga qo'shiladi (Plan/11-technical-spec/models.json).
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}

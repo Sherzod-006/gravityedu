@@ -1,0 +1,132 @@
+import AxeBuilder from '@axe-core/playwright'
+import { expect, test } from '@playwright/test'
+
+const WIDTHS = [320, 375, 768, 1024, 1440, 1920]
+const PAGES = ['/', '/schools', '/me', '/platform', '/school/demo/students', '/design', '/yoq']
+
+// Bu testlar backendsiz ishlaydi.
+test.beforeEach(({ page }) =>
+  page.route('**/api/health', (route) => route.fulfill({ json: { status: 'ok' } })),
+)
+
+const overflow = (page) =>
+  page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+
+for (const width of WIDTHS) {
+  test(`${width}px: gorizontal aylanish yo‘q`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 })
+    for (const path of PAGES) {
+      await page.goto(path)
+      await expect(page.locator('h1')).toBeVisible()
+      expect(await overflow(page), path).toBeLessThanOrEqual(0)
+      const menu = page.getByRole('button', { name: 'Menyu' })
+      if (await menu.isVisible()) {
+        await menu.click()
+        expect(await overflow(page), `${path} menyu`).toBeLessThanOrEqual(0)
+      }
+    }
+  })
+}
+
+test('matn 200% kattalashganda sahifa sig‘adi', async ({ page }) => {
+  await page.setViewportSize({ width: 640, height: 800 })
+  for (const path of PAGES) {
+    await page.goto(path)
+    await page.addStyleTag({ content: 'html { font-size: 200% }' })
+    await expect(page.locator('h1')).toBeVisible()
+    expect(await overflow(page), path).toBeLessThanOrEqual(0)
+  }
+})
+
+for (const colorScheme of ['light', 'dark']) {
+  for (const width of [320, 1280]) {
+    test(`axe: ${colorScheme}, ${width}px`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' })
+      await page.setViewportSize({ width, height: 800 })
+      for (const path of PAGES) {
+        await page.goto(path)
+        await expect(page.locator('h1')).toBeVisible()
+        if (path === '/design') {
+          await page.getByRole('button', { name: 'Saqlash' }).click()
+          await expect(page.getByText('Maktab nomini kiriting.')).toBeVisible()
+          for (const name of ['Diqqat', 'Xato']) {
+            await page.getByRole('button', { name, exact: true }).click()
+          }
+        }
+        const { violations } = await new AxeBuilder({ page })
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'])
+          .analyze()
+        expect(
+          violations.map(({ id, nodes }) => [id, nodes.map((node) => [node.html, node.any[0]?.data])]),
+          path,
+        ).toEqual([])
+      }
+    })
+  }
+}
+
+test('dialog fokusni ushlaydi va qaytaradi', async ({ page }) => {
+  await page.goto('/design')
+  const trigger = page.getByRole('button', { name: 'Arizani qaytarib olish' })
+  const dialog = page.getByRole('dialog', { name: 'Ariza qaytarib olinsinmi?' })
+  // Ikki marta: Esc dan keyin yana ochilishi kerak.
+  for (let i = 0; i < 2; i += 1) {
+    await trigger.focus()
+    await page.keyboard.press('Enter')
+    await expect(dialog).toBeVisible()
+    await expect(dialog.locator(':focus')).toHaveCount(1)
+    await page.keyboard.press('Escape')
+    await expect(dialog).toBeHidden()
+    await expect(trigger).toBeFocused()
+  }
+  await trigger.click()
+  await dialog.getByRole('button', { name: 'Qaytarib olish' }).click()
+  await expect(dialog).toBeHidden()
+  await expect(page.getByText('Ariza qaytarib olindi.')).toBeVisible()
+})
+
+test('forma xatosida fokus maydonga o‘tadi, qiymat saqlanadi', async ({ page }) => {
+  await page.goto('/design')
+  await page.getByLabel('Izoh').fill('Matn')
+  await page.getByRole('button', { name: 'Saqlash' }).click()
+  const name = page.getByLabel('Maktab nomi')
+  await expect(name).toBeFocused()
+  await expect(page.getByLabel('Izoh')).toHaveValue('Matn')
+  await name.fill('Namuna')
+  await page.getByLabel('Hudud').selectOption('Buxoro')
+  await page.getByRole('button', { name: 'Saqlash' }).click()
+  await expect(page.getByText('Namuna saqlandi.')).toBeVisible()
+})
+
+test('mobil menyu klaviatura bilan ishlaydi', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 800 })
+  await page.goto('/school/demo')
+  const menu = page.getByRole('button', { name: 'Menyu' })
+  const link = page.getByRole('link', { name: 'Davomat' })
+  await expect(link).toBeHidden()
+  await menu.focus()
+  await page.keyboard.press('Enter')
+  await expect(link).toBeVisible()
+  await link.focus()
+  await page.keyboard.press('Escape')
+  await expect(link).toBeHidden()
+  await expect(menu).toBeFocused()
+
+  await page.keyboard.press('Enter')
+  await link.focus()
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('heading', { level: 1, name: 'Davomat' })).toBeVisible()
+  await expect(link).toBeHidden()
+  await expect(page.locator('main')).toBeFocused()
+  await expect(page).toHaveTitle('Davomat | GravityEdu')
+})
+
+test('birinchi Tab mazmunga o‘tish havolasini ko‘rsatadi', async ({ page }) => {
+  await page.goto('/platform')
+  await expect(page.locator('h1')).toBeVisible()
+  await page.keyboard.press('Tab')
+  const skip = page.getByRole('link', { name: 'Asosiy mazmunga o‘tish' })
+  await expect(skip).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(page.locator('main')).toBeFocused()
+})

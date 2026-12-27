@@ -1,0 +1,72 @@
+/* Vaqtinchalik ranglar: brend tasdiqlangach faqat shu fayl o‘zgaradi. */
+:root {
+  color-scheme: light dark;
+
+  --background: #f5f6f8;
+  --surface: #ffffff;
+  --text: #16191f;
+  --muted: #5b6472;
+  --primary: #1f5fbf;
+  --on-primary: #ffffff;
+  --success: #1b7a43;
+  --warning: #8f5600;
+  --danger: #b8302a;
+  --on-danger: #ffffff;
+  --border: #d5dae1; /* ajratuvchi chiziq */
+  --border-control: #7c8696; /* input chegarasi, 3:1 */
+
+  /* Hosila ranglar: ikkala mavzuda asosiylaridan hisoblanadi. */
+  --primary-hover: color-mix(in srgb, var(--primary) 86%, var(--text));
+  --danger-hover: color-mix(in srgb, var(--danger) 86%, var(--text));
+  --surface-hover: color-mix(in srgb, var(--text) 6%, var(--surface));
+  --surface-active: color-mix(in srgb, var(--primary) 12%, var(--surface));
+  --backdrop: rgb(0 0 0 / 0.5);
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+
+  --font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --text-caption: 0.875rem;
+  --text-body: 1rem;
+  --text-section: 1.25rem;
+  --text-heading: 1.75rem;
+  --text-display: clamp(2.25rem, 1.8rem + 2vw, 3rem);
+
+  --radius-control: 8px;
+  --radius-card: 12px;
+  --shadow-overlay: 0 12px 32px rgb(0 0 0 / 0.24);
+  --motion: 150ms ease-out;
+
+  --control-size: 2.5rem;
+  --sidebar-width: 16rem;
+  --content-width: 90rem;
+  --reading-width: 40rem;
+}
+
+@media (pointer: coarse) {
+  :root {
+    --control-size: 2.75rem; /* 44px */
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #101318;
+    --surface: #1a1e25;
+    --text: #eceff3;
+    --muted: #a3acb9;
+    --primary: #7fb0f5;
+    --on-primary: #0e1a2b;
+    --success: #6ccb92;
+    --warning: #e5b05a;
+    --danger: #f2938c;
+    --on-danger: #2b0e0c;
+    --border: #2f3641;
+    --border-control: #7a8494;
+  }
+}

@@ -1,0 +1,20 @@
+name: emaktab
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      # Faqat mahalliy ishlab chiqish uchun
+      POSTGRES_USER: gravityedu
+      POSTGRES_PASSWORD: gravityedu_dev
+      POSTGRES_DB: gravityedu
+    ports:
+      - '127.0.0.1:5432:5432'
+    volumes:
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U gravityedu -d gravityedu']
+      interval: 3s
+      timeout: 3s
+      retries: 20
+volumes:
+  db-data:

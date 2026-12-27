@@ -1,0 +1,33 @@
+.state {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-4);
+}
+
+.message {
+  display: grid;
+  gap: var(--space-1);
+  max-width: var(--reading-width);
+}
+
+.icon {
+  display: flex;
+  color: var(--muted);
+  font-size: var(--text-section);
+}
+
+.success {
+  color: var(--success);
+}
+
+.error {
+  color: var(--danger);
+}
+
+.title {
+  font-weight: 600;
+}
+
+.description {
+  color: var(--muted);
+}

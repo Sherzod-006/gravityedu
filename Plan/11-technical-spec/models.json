@@ -1,0 +1,2416 @@
+{
+  "status": "design-proposal",
+  "types": {
+    "decimal": "numeric(12,4)",
+    "money": "numeric(18,2)",
+    "timestamp": "timestamptz",
+    "date": "date"
+  },
+  "enums": {
+    "SchoolStatus": [
+      "SETUP",
+      "ACTIVE",
+      "UNDER_REVIEW",
+      "SUSPENDED",
+      "ARCHIVED"
+    ],
+    "ReviewStatus": [
+      "DRAFT",
+      "SUBMITTED",
+      "UNDER_REVIEW",
+      "NEEDS_INFORMATION",
+      "APPROVED",
+      "REJECTED"
+    ],
+    "MembershipStatus": [
+      "PENDING",
+      "ACTIVE",
+      "ENDED"
+    ],
+    "VersionStatus": [
+      "DRAFT",
+      "IN_REVIEW",
+      "PUBLISHED",
+      "ARCHIVED"
+    ],
+    "SubjectType": [
+      "CORE",
+      "EXTRA"
+    ],
+    "EnrollmentStatus": [
+      "PENDING",
+      "ACTIVE",
+      "TRANSFERRED",
+      "WITHDRAWN",
+      "GRADUATED"
+    ],
+    "AttendanceStatus": [
+      "PRESENT",
+      "ABSENT",
+      "LATE",
+      "EXCUSED"
+    ],
+    "ResultStatus": [
+      "PENDING_REVIEW",
+      "FINAL",
+      "SUPERSEDED"
+    ],
+    "AssessmentType": [
+      "PRE_TERM_1",
+      "PRE_TERM_2",
+      "TERM",
+      "ADMISSION",
+      "RETAKE"
+    ],
+    "AttemptStatus": [
+      "STARTED",
+      "SUBMITTED",
+      "GRADING",
+      "COMPLETED"
+    ],
+    "AdmissionStatus": [
+      "DRAFT",
+      "SUBMITTED",
+      "UNDER_REVIEW",
+      "NEEDS_DOCUMENTS",
+      "RANKED",
+      "ACCEPTED",
+      "WAITLISTED",
+      "REJECTED",
+      "ENROLLED"
+    ],
+    "OfferStatus": [
+      "PENDING",
+      "ACCEPTED",
+      "DECLINED",
+      "EXPIRED"
+    ],
+    "SubscriptionStatus": [
+      "TRIAL",
+      "ACTIVE",
+      "PAYMENT_PENDING",
+      "OVERDUE",
+      "SUSPENDED",
+      "CANCELLED"
+    ],
+    "InvoiceStatus": [
+      "PENDING",
+      "PAID",
+      "OVERDUE",
+      "CANCELLED"
+    ],
+    "Priority": [
+      "LOW",
+      "MEDIUM",
+      "HIGH",
+      "CRITICAL"
+    ],
+    "TicketStatus": [
+      "SUBMITTED",
+      "ASSIGNED",
+      "IN_PROGRESS",
+      "WAITING_FOR_USER",
+      "RESOLVED",
+      "CLOSED"
+    ]
+  },
+  "models": {
+    "Person": {
+      "id": {
+        "type": "uuid",
+        "required": true
+      },
+      "createdAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "updatedAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "fullName": {
+        "type": "text",
+        "required": true
+      },
+      "birthDate": {
+        "type": "date",
+        "required": false
+      }
+    },
+    "School": {
+      "id": {
+        "type": "uuid",
+        "required": true
+      },
+      "createdAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "updatedAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "name": {
+        "type": "text",
+        "required": true
+      },
+      "region": {
+        "type": "text",
+        "required": true
+      },
+      "address": {
+        "type": "text",
+        "required": true
+      },
+      "status": {
+        "type": "enum",
+        "required": true,
+        "enum": "SchoolStatus"
+      }
+    },
+    "SchoolApplication": {
+      "id": {
+        "type": "uuid",
+        "required": true
+      },
+      "createdAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "updatedAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "representativeId": {
+        "type": "uuid",
+        "required": true,
+        "references": "Person"
+      },
+      "schoolId": {
+        "type": "uuid",
+        "required": false,
+        "references": "School"
+      },
+      "status": {
+        "type": "enum",
+        "required": true,
+        "enum": "ReviewStatus"
+      },
+      "submittedAt": {
+        "type": "timestamp",
+        "required": false
+      }
+    },
+    "SchoolDocument": {
+      "id": {
+        "type": "uuid",
+        "required": true
+      },
+      "createdAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "updatedAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "applicationId": {
+        "type": "uuid",
+        "required": true,
+        "references": "SchoolApplication"
+      },
+      "documentType": {
+        "type": "text",
+        "required": true
+      },
+      "fileReference": {
+        "type": "text",
+        "required": true
+      }
+    },
+    "SchoolMembership": {
+      "id": {
+        "type": "uuid",
+        "required": true
+      },
+      "createdAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "updatedAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "personId": {
+        "type": "uuid",
+        "required": true,
+        "references": "Person"
+      },
+      "schoolId": {
+        "type": "uuid",
+        "required": true,
+        "references": "School"
+      },
+      "roleCode": {
+        "type": "text",
+        "required": true
+      },
+      "startsOn": {
+        "type": "date",
+        "required": true
+      },
+      "endsOn": {
+        "type": "date",
+        "required": false
+      },
+      "status": {
+        "type": "enum",
+        "required": true,
+        "enum": "MembershipStatus"
+      }
+    },
+    "RoleRequest": {
+      "id": {
+        "type": "uuid",
+        "required": true
+      },
+      "createdAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "updatedAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "personId": {
+        "type": "uuid",
+        "required": true,
+        "references": "Person"
+      },
+      "schoolId": {
+        "type": "uuid",
+        "required": true,
+        "references": "School"
+      },
+      "roleCode": {
+        "type": "text",
+        "required": true
+      },
+      "status": {
+        "type": "enum",
+        "required": true,
+        "enum": "ReviewStatus"
+      },
+      "reason": {
+        "type": "text",
+        "required": false
+      },
+      "reviewedById": {
+        "type": "uuid",
+        "required": false,
+        "references": "Person"
+      }
+    },
+    "StudentProfile": {
+      "id": {
+        "type": "uuid",
+        "required": true
+      },
+      "createdAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "updatedAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "personId": {
+        "type": "uuid",
+        "required": true,
+        "references": "Person"
+      }
+    },
+    "GuardianLink": {
+      "id": {
+        "type": "uuid",
+        "required": true
+      },
+      "createdAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "updatedAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "guardianId": {
+        "type": "uuid",
+        "required": true,
+        "references": "Person"
+      },
+      "studentId": {
+        "type": "uuid",
+        "required": true,
+        "references": "StudentProfile"
+      },
+      "status": {
+        "type": "enum",
+        "required": true,
+        "enum": "MembershipStatus"
+      },
+      "startsOn": {
+        "type": "date",
+        "required": true
+      },
+      "endsOn": {
+        "type": "date",
+        "required": false
+      }
+    },
+    "AcademicYear": {
+      "id": {
+        "type": "uuid",
+        "required": true
+      },
+      "createdAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "updatedAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "name": {
+        "type": "text",
+        "required": true
+      },
+      "startsOn": {
+        "type": "date",
+        "required": true
+      },
+      "endsOn": {
+        "type": "date",
+        "required": true
+      }
+    },
+    "PolicyVersion": {
+      "id": {
+        "type": "uuid",
+        "required": true
+      },
+      "createdAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "updatedAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "academicYearId": {
+        "type": "uuid",
+        "required": true,
+        "references": "AcademicYear"
+      },
+      "version": {
+        "type": "text",
+        "required": true
+      },
+      "status": {
+        "type": "enum",
+        "required": true,
+        "enum": "VersionStatus"
+      },
+      "publishedAt": {
+        "type": "timestamp",
+        "required": false
+      }
+    },
+    "Quarter": {
+      "id": {
+        "type": "uuid",
+        "required": true
+      },
+      "createdAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "updatedAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "academicYearId": {
+        "type": "uuid",
+        "required": true,
+        "references": "AcademicYear"
+      },
+      "number": {
+        "type": "int",
+        "required": true
+      },
+      "startsOn": {
+        "type": "date",
+        "required": true
+      },
+      "endsOn": {
+        "type": "date",
+        "required": true
+      }
+    },
+    "GradeLevel": {
+      "id": {
+        "type": "uuid",
+        "required": true
+      },
+      "createdAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "updatedAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "number": {
+        "type": "int",
+        "required": true
+      }
+    },
+    "Subject": {
+      "id": {
+        "type": "uuid",
+        "required": true
+      },
+      "createdAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "updatedAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "name": {
+        "type": "text",
+        "required": true
+      },
+      "schoolId": {
+        "type": "uuid",
+        "required": false,
+        "references": "School"
+      },
+      "type": {
+        "type": "enum",
+        "required": true,
+        "enum": "SubjectType"
+      }
+    },
+    "CurriculumUnit": {
+      "id": {
+        "type": "uuid",
+        "required": true
+      },
+      "createdAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "updatedAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "policyVersionId": {
+        "type": "uuid",
+        "required": true,
+        "references": "PolicyVersion"
+      },
+      "gradeLevelId": {
+        "type": "uuid",
+        "required": true,
+        "references": "GradeLevel"
+      },
+      "subjectId": {
+        "type": "uuid",
+        "required": true,
+        "references": "Subject"
+      },
+      "quarterId": {
+        "type": "uuid",
+        "required": true,
+        "references": "Quarter"
+      },
+      "title": {
+        "type": "text",
+        "required": true
+      },
+      "position": {
+        "type": "int",
+        "required": true
+      }
+    },
+    "Topic": {
+      "id": {
+        "type": "uuid",
+        "required": true
+      },
+      "createdAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "updatedAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "unitId": {
+        "type": "uuid",
+        "required": true,
+        "references": "CurriculumUnit"
+      },
+      "title": {
+        "type": "text",
+        "required": true
+      },
+      "position": {
+        "type": "int",
+        "required": true
+      }
+    },
+    "LearningObjective": {
+      "id": {
+        "type": "uuid",
+        "required": true
+      },
+      "createdAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "updatedAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "topicId": {
+        "type": "uuid",
+        "required": true,
+        "references": "Topic"
+      },
+      "description": {
+        "type": "text",
+        "required": true
+      }
+    },
+    "ClassGroup": {
+      "id": {
+        "type": "uuid",
+        "required": true
+      },
+      "createdAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "updatedAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "schoolId": {
+        "type": "uuid",
+        "required": true,
+        "references": "School"
+      },
+      "academicYearId": {
+        "type": "uuid",
+        "required": true,
+        "references": "AcademicYear"
+      },
+      "gradeLevelId": {
+        "type": "uuid",
+        "required": true,
+        "references": "GradeLevel"
+      },
+      "name": {
+        "type": "text",
+        "required": true
+      },
+      "capacity": {
+        "type": "int",
+        "required": true
+      }
+    },
+    "StudentEnrollment": {
+      "id": {
+        "type": "uuid",
+        "required": true
+      },
+      "createdAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "updatedAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "studentId": {
+        "type": "uuid",
+        "required": true,
+        "references": "StudentProfile"
+      },
+      "schoolId": {
+        "type": "uuid",
+        "required": true,
+        "references": "School"
+      },
+      "academicYearId": {
+        "type": "uuid",
+        "required": true,
+        "references": "AcademicYear"
+      },
+      "classGroupId": {
+        "type": "uuid",
+        "required": true,
+        "references": "ClassGroup"
+      },
+      "startsOn": {
+        "type": "date",
+        "required": true
+      },
+      "endsOn": {
+        "type": "date",
+        "required": false
+      },
+      "status": {
+        "type": "enum",
+        "required": true,
+        "enum": "EnrollmentStatus"
+      }
+    },
+    "TeacherAssignment": {
+      "id": {
+        "type": "uuid",
+        "required": true
+      },
+      "createdAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "updatedAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "membershipId": {
+        "type": "uuid",
+        "required": true,
+        "references": "SchoolMembership"
+      },
+      "classGroupId": {
+        "type": "uuid",
+        "required": true,
+        "references": "ClassGroup"
+      },
+      "subjectId": {
+        "type": "uuid",
+        "required": true,
+        "references": "Subject"
+      },
+      "startsOn": {
+        "type": "date",
+        "required": true
+      },
+      "endsOn": {
+        "type": "date",
+        "required": false
+      }
+    },
+    "SubjectGroup": {
+      "id": {
+        "type": "uuid",
+        "required": true
+      },
+      "createdAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "updatedAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "schoolId": {
+        "type": "uuid",
+        "required": true,
+        "references": "School"
+      },
+      "academicYearId": {
+        "type": "uuid",
+        "required": true,
+        "references": "AcademicYear"
+      },
+      "subjectId": {
+        "type": "uuid",
+        "required": true,
+        "references": "Subject"
+      },
+      "name": {
+        "type": "text",
+        "required": true
+      }
+    },
+    "GroupMembership": {
+      "id": {
+        "type": "uuid",
+        "required": true
+      },
+      "createdAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "updatedAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "groupId": {
+        "type": "uuid",
+        "required": true,
+        "references": "SubjectGroup"
+      },
+      "studentId": {
+        "type": "uuid",
+        "required": true,
+        "references": "StudentProfile"
+      },
+      "startsOn": {
+        "type": "date",
+        "required": true
+      },
+      "endsOn": {
+        "type": "date",
+        "required": false
+      }
+    },
+    "TimetablePlan": {
+      "id": {
+        "type": "uuid",
+        "required": true
+      },
+      "createdAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "updatedAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "schoolId": {
+        "type": "uuid",
+        "required": true,
+        "references": "School"
+      },
+      "academicYearId": {
+        "type": "uuid",
+        "required": true,
+        "references": "AcademicYear"
+      },
+      "status": {
+        "type": "enum",
+        "required": true,
+        "enum": "VersionStatus"
+      }
+    },
+    "Lesson": {
+      "id": {
+        "type": "uuid",
+        "required": true
+      },
+      "createdAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "updatedAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "planId": {
+        "type": "uuid",
+        "required": true,
+        "references": "TimetablePlan"
+      },
+      "assignmentId": {
+        "type": "uuid",
+        "required": true,
+        "references": "TeacherAssignment"
+      },
+      "startsAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "endsAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "room": {
+        "type": "text",
+        "required": false
+      },
+      "topicId": {
+        "type": "uuid",
+        "required": false,
+        "references": "Topic"
+      }
+    },
+    "AttendanceRecord": {
+      "id": {
+        "type": "uuid",
+        "required": true
+      },
+      "createdAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "updatedAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "lessonId": {
+        "type": "uuid",
+        "required": true,
+        "references": "Lesson"
+      },
+      "studentId": {
+        "type": "uuid",
+        "required": true,
+        "references": "StudentProfile"
+      },
+      "status": {
+        "type": "enum",
+        "required": true,
+        "enum": "AttendanceStatus"
+      },
+      "reason": {
+        "type": "text",
+        "required": false
+      },
+      "recordedAt": {
+        "type": "timestamp",
+        "required": true
+      }
+    },
+    "AttendanceRevision": {
+      "id": {
+        "type": "uuid",
+        "required": true
+      },
+      "createdAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "updatedAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "recordId": {
+        "type": "uuid",
+        "required": true,
+        "references": "AttendanceRecord"
+      },
+      "previousStatus": {
+        "type": "text",
+        "required": true
+      },
+      "newStatus": {
+        "type": "text",
+        "required": true
+      },
+      "reason": {
+        "type": "text",
+        "required": true
+      },
+      "changedAt": {
+        "type": "timestamp",
+        "required": true
+      }
+    },
+    "Assignment": {
+      "id": {
+        "type": "uuid",
+        "required": true
+      },
+      "createdAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "updatedAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "lessonId": {
+        "type": "uuid",
+        "required": true,
+        "references": "Lesson"
+      },
+      "title": {
+        "type": "text",
+        "required": true
+      },
+      "dueAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "maxScore": {
+        "type": "decimal",
+        "required": true
+      },
+      "rubric": {
+        "type": "json",
+        "required": true
+      }
+    },
+    "Submission": {
+      "id": {
+        "type": "uuid",
+        "required": true
+      },
+      "createdAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "updatedAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "assignmentId": {
+        "type": "uuid",
+        "required": true,
+        "references": "Assignment"
+      },
+      "studentId": {
+        "type": "uuid",
+        "required": true,
+        "references": "StudentProfile"
+      },
+      "submittedAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "content": {
+        "type": "json",
+        "required": true
+      }
+    },
+    "SubmissionResult": {
+      "id": {
+        "type": "uuid",
+        "required": true
+      },
+      "createdAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "updatedAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "submissionId": {
+        "type": "uuid",
+        "required": true,
+        "references": "Submission"
+      },
+      "revision": {
+        "type": "int",
+        "required": true
+      },
+      "score": {
+        "type": "decimal",
+        "required": true
+      },
+      "ruleVersionId": {
+        "type": "uuid",
+        "required": true,
+        "references": "PolicyVersion"
+      },
+      "status": {
+        "type": "enum",
+        "required": true,
+        "enum": "ResultStatus"
+      }
+    },
+    "Question": {
+      "id": {
+        "type": "uuid",
+        "required": true
+      },
+      "createdAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "updatedAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "subjectId": {
+        "type": "uuid",
+        "required": true,
+        "references": "Subject"
+      },
+      "gradeLevelId": {
+        "type": "uuid",
+        "required": true,
+        "references": "GradeLevel"
+      },
+      "topicId": {
+        "type": "uuid",
+        "required": true,
+        "references": "Topic"
+      }
+    },
+    "QuestionVersion": {
+      "id": {
+        "type": "uuid",
+        "required": true
+      },
+      "createdAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "updatedAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "questionId": {
+        "type": "uuid",
+        "required": true,
+        "references": "Question"
+      },
+      "content": {
+        "type": "json",
+        "required": true
+      },
+      "rubric": {
+        "type": "json",
+        "required": true
+      },
+      "maxScore": {
+        "type": "decimal",
+        "required": true
+      },
+      "status": {
+        "type": "enum",
+        "required": true,
+        "enum": "VersionStatus"
+      }
+    },
+    "Assessment": {
+      "id": {
+        "type": "uuid",
+        "required": true
+      },
+      "createdAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "updatedAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "policyVersionId": {
+        "type": "uuid",
+        "required": true,
+        "references": "PolicyVersion"
+      },
+      "subjectId": {
+        "type": "uuid",
+        "required": true,
+        "references": "Subject"
+      },
+      "gradeLevelId": {
+        "type": "uuid",
+        "required": true,
+        "references": "GradeLevel"
+      },
+      "quarterId": {
+        "type": "uuid",
+        "required": false,
+        "references": "Quarter"
+      },
+      "type": {
+        "type": "enum",
+        "required": true,
+        "enum": "AssessmentType"
+      },
+      "startsAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "endsAt": {
+        "type": "timestamp",
+        "required": true
+      }
+    },
+    "ExamVariant": {
+      "id": {
+        "type": "uuid",
+        "required": true
+      },
+      "createdAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "updatedAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "assessmentId": {
+        "type": "uuid",
+        "required": true,
+        "references": "Assessment"
+      },
+      "version": {
+        "type": "int",
+        "required": true
+      }
+    },
+    "VariantQuestion": {
+      "id": {
+        "type": "uuid",
+        "required": true
+      },
+      "createdAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "updatedAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "variantId": {
+        "type": "uuid",
+        "required": true,
+        "references": "ExamVariant"
+      },
+      "questionVersionId": {
+        "type": "uuid",
+        "required": true,
+        "references": "QuestionVersion"
+      },
+      "position": {
+        "type": "int",
+        "required": true
+      },
+      "maxScore": {
+        "type": "decimal",
+        "required": true
+      }
+    },
+    "ExamAttempt": {
+      "id": {
+        "type": "uuid",
+        "required": true
+      },
+      "createdAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "updatedAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "studentId": {
+        "type": "uuid",
+        "required": true,
+        "references": "StudentProfile"
+      },
+      "variantId": {
+        "type": "uuid",
+        "required": true,
+        "references": "ExamVariant"
+      },
+      "startedAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "submittedAt": {
+        "type": "timestamp",
+        "required": false
+      },
+      "status": {
+        "type": "enum",
+        "required": true,
+        "enum": "AttemptStatus"
+      }
+    },
+    "Answer": {
+      "id": {
+        "type": "uuid",
+        "required": true
+      },
+      "createdAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "updatedAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "attemptId": {
+        "type": "uuid",
+        "required": true,
+        "references": "ExamAttempt"
+      },
+      "variantQuestionId": {
+        "type": "uuid",
+        "required": true,
+        "references": "VariantQuestion"
+      },
+      "response": {
+        "type": "json",
+        "required": true
+      }
+    },
+    "AssessmentResult": {
+      "id": {
+        "type": "uuid",
+        "required": true
+      },
+      "createdAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "updatedAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "attemptId": {
+        "type": "uuid",
+        "required": true,
+        "references": "ExamAttempt"
+      },
+      "revision": {
+        "type": "int",
+        "required": true
+      },
+      "score": {
+        "type": "decimal",
+        "required": true
+      },
+      "maxScore": {
+        "type": "decimal",
+        "required": true
+      },
+      "ruleVersionId": {
+        "type": "uuid",
+        "required": true,
+        "references": "PolicyVersion"
+      },
+      "supersedesId": {
+        "type": "uuid",
+        "required": false,
+        "references": "AssessmentResult"
+      },
+      "status": {
+        "type": "enum",
+        "required": true,
+        "enum": "ResultStatus"
+      }
+    },
+    "Evaluation": {
+      "id": {
+        "type": "uuid",
+        "required": true
+      },
+      "createdAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "updatedAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "resultId": {
+        "type": "uuid",
+        "required": true,
+        "references": "AssessmentResult"
+      },
+      "answerId": {
+        "type": "uuid",
+        "required": true,
+        "references": "Answer"
+      },
+      "criterion": {
+        "type": "text",
+        "required": true
+      },
+      "score": {
+        "type": "decimal",
+        "required": true
+      },
+      "rationale": {
+        "type": "text",
+        "required": true
+      },
+      "evaluatorType": {
+        "type": "text",
+        "required": true
+      }
+    },
+    "CreditRule": {
+      "id": {
+        "type": "uuid",
+        "required": true
+      },
+      "createdAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "updatedAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "policyVersionId": {
+        "type": "uuid",
+        "required": true,
+        "references": "PolicyVersion"
+      },
+      "gradeLevelId": {
+        "type": "uuid",
+        "required": true,
+        "references": "GradeLevel"
+      },
+      "parameters": {
+        "type": "json",
+        "required": true
+      }
+    },
+    "CreditEntry": {
+      "id": {
+        "type": "uuid",
+        "required": true
+      },
+      "createdAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "updatedAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "studentId": {
+        "type": "uuid",
+        "required": true,
+        "references": "StudentProfile"
+      },
+      "assessmentResultId": {
+        "type": "uuid",
+        "required": false,
+        "references": "AssessmentResult"
+      },
+      "submissionResultId": {
+        "type": "uuid",
+        "required": false,
+        "references": "SubmissionResult"
+      },
+      "ruleId": {
+        "type": "uuid",
+        "required": true,
+        "references": "CreditRule"
+      },
+      "amount": {
+        "type": "decimal",
+        "required": true
+      },
+      "reason": {
+        "type": "text",
+        "required": true
+      },
+      "reversesId": {
+        "type": "uuid",
+        "required": false,
+        "references": "CreditEntry"
+      }
+    },
+    "LevelDefinition": {
+      "id": {
+        "type": "uuid",
+        "required": true
+      },
+      "createdAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "updatedAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "policyVersionId": {
+        "type": "uuid",
+        "required": true,
+        "references": "PolicyVersion"
+      },
+      "threshold": {
+        "type": "decimal",
+        "required": true
+      },
+      "label": {
+        "type": "text",
+        "required": true
+      },
+      "requiredMilestones": {
+        "type": "json",
+        "required": true
+      }
+    },
+    "Achievement": {
+      "id": {
+        "type": "uuid",
+        "required": true
+      },
+      "createdAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "updatedAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "studentId": {
+        "type": "uuid",
+        "required": true,
+        "references": "StudentProfile"
+      },
+      "definitionId": {
+        "type": "uuid",
+        "required": true,
+        "references": "AchievementDefinition"
+      },
+      "awardedAt": {
+        "type": "timestamp",
+        "required": true
+      }
+    },
+    "RankingSnapshot": {
+      "id": {
+        "type": "uuid",
+        "required": true
+      },
+      "createdAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "updatedAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "scope": {
+        "type": "text",
+        "required": true
+      },
+      "periodId": {
+        "type": "uuid",
+        "required": false,
+        "references": "Quarter"
+      },
+      "gradeLevelId": {
+        "type": "uuid",
+        "required": false,
+        "references": "GradeLevel"
+      },
+      "subjectId": {
+        "type": "uuid",
+        "required": false,
+        "references": "Subject"
+      },
+      "schoolId": {
+        "type": "uuid",
+        "required": false,
+        "references": "School"
+      },
+      "calculatedAt": {
+        "type": "timestamp",
+        "required": true
+      }
+    },
+    "RankingEntry": {
+      "id": {
+        "type": "uuid",
+        "required": true
+      },
+      "createdAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "updatedAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "snapshotId": {
+        "type": "uuid",
+        "required": true,
+        "references": "RankingSnapshot"
+      },
+      "studentId": {
+        "type": "uuid",
+        "required": false,
+        "references": "StudentProfile"
+      },
+      "schoolId": {
+        "type": "uuid",
+        "required": false,
+        "references": "School"
+      },
+      "score": {
+        "type": "decimal",
+        "required": true
+      },
+      "rank": {
+        "type": "int",
+        "required": true
+      }
+    },
+    "AdmissionQuota": {
+      "id": {
+        "type": "uuid",
+        "required": true
+      },
+      "createdAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "updatedAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "schoolId": {
+        "type": "uuid",
+        "required": true,
+        "references": "School"
+      },
+      "academicYearId": {
+        "type": "uuid",
+        "required": true,
+        "references": "AcademicYear"
+      },
+      "gradeLevelId": {
+        "type": "uuid",
+        "required": true,
+        "references": "GradeLevel"
+      },
+      "capacity": {
+        "type": "int",
+        "required": true
+      },
+      "opensAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "closesAt": {
+        "type": "timestamp",
+        "required": true
+      }
+    },
+    "AdmissionApplication": {
+      "id": {
+        "type": "uuid",
+        "required": true
+      },
+      "createdAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "updatedAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "quotaId": {
+        "type": "uuid",
+        "required": true,
+        "references": "AdmissionQuota"
+      },
+      "studentId": {
+        "type": "uuid",
+        "required": true,
+        "references": "StudentProfile"
+      },
+      "submittedById": {
+        "type": "uuid",
+        "required": true,
+        "references": "Person"
+      },
+      "status": {
+        "type": "enum",
+        "required": true,
+        "enum": "AdmissionStatus"
+      }
+    },
+    "ApplicationDocument": {
+      "id": {
+        "type": "uuid",
+        "required": true
+      },
+      "createdAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "updatedAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "applicationId": {
+        "type": "uuid",
+        "required": true,
+        "references": "AdmissionApplication"
+      },
+      "documentType": {
+        "type": "text",
+        "required": true
+      },
+      "fileReference": {
+        "type": "text",
+        "required": true
+      },
+      "status": {
+        "type": "enum",
+        "required": true,
+        "enum": "ReviewStatus"
+      }
+    },
+    "AdmissionOffer": {
+      "id": {
+        "type": "uuid",
+        "required": true
+      },
+      "createdAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "updatedAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "applicationId": {
+        "type": "uuid",
+        "required": true,
+        "references": "AdmissionApplication"
+      },
+      "expiresAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "status": {
+        "type": "enum",
+        "required": true,
+        "enum": "OfferStatus"
+      }
+    },
+    "Appeal": {
+      "id": {
+        "type": "uuid",
+        "required": true
+      },
+      "createdAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "updatedAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "assessmentResultId": {
+        "type": "uuid",
+        "required": false,
+        "references": "AssessmentResult"
+      },
+      "submissionResultId": {
+        "type": "uuid",
+        "required": false,
+        "references": "SubmissionResult"
+      },
+      "submittedById": {
+        "type": "uuid",
+        "required": true,
+        "references": "Person"
+      },
+      "reason": {
+        "type": "text",
+        "required": true
+      },
+      "status": {
+        "type": "enum",
+        "required": true,
+        "enum": "ReviewStatus"
+      },
+      "admissionApplicationId": {
+        "type": "uuid",
+        "required": false,
+        "references": "AdmissionApplication"
+      }
+    },
+    "AppealDecision": {
+      "id": {
+        "type": "uuid",
+        "required": true
+      },
+      "createdAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "updatedAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "appealId": {
+        "type": "uuid",
+        "required": true,
+        "references": "Appeal"
+      },
+      "decision": {
+        "type": "text",
+        "required": true
+      },
+      "rationale": {
+        "type": "text",
+        "required": true
+      },
+      "decidedAt": {
+        "type": "timestamp",
+        "required": true
+      }
+    },
+    "PricingVersion": {
+      "id": {
+        "type": "uuid",
+        "required": true
+      },
+      "createdAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "updatedAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "validFrom": {
+        "type": "date",
+        "required": true
+      },
+      "tiers": {
+        "type": "json",
+        "required": true
+      },
+      "currency": {
+        "type": "text",
+        "required": true
+      }
+    },
+    "Subscription": {
+      "id": {
+        "type": "uuid",
+        "required": true
+      },
+      "createdAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "updatedAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "schoolId": {
+        "type": "uuid",
+        "required": true,
+        "references": "School"
+      },
+      "pricingVersionId": {
+        "type": "uuid",
+        "required": true,
+        "references": "PricingVersion"
+      },
+      "periodType": {
+        "type": "text",
+        "required": true
+      },
+      "startsOn": {
+        "type": "date",
+        "required": true
+      },
+      "endsOn": {
+        "type": "date",
+        "required": true
+      },
+      "status": {
+        "type": "enum",
+        "required": true,
+        "enum": "SubscriptionStatus"
+      }
+    },
+    "Invoice": {
+      "id": {
+        "type": "uuid",
+        "required": true
+      },
+      "createdAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "updatedAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "subscriptionId": {
+        "type": "uuid",
+        "required": true,
+        "references": "Subscription"
+      },
+      "periodStart": {
+        "type": "date",
+        "required": true
+      },
+      "periodEnd": {
+        "type": "date",
+        "required": true
+      },
+      "studentCount": {
+        "type": "int",
+        "required": true
+      },
+      "total": {
+        "type": "money",
+        "required": true
+      },
+      "currency": {
+        "type": "text",
+        "required": true
+      },
+      "status": {
+        "type": "enum",
+        "required": true,
+        "enum": "InvoiceStatus"
+      }
+    },
+    "Payment": {
+      "id": {
+        "type": "uuid",
+        "required": true
+      },
+      "createdAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "updatedAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "invoiceId": {
+        "type": "uuid",
+        "required": true,
+        "references": "Invoice"
+      },
+      "amount": {
+        "type": "money",
+        "required": true
+      },
+      "paidAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "reference": {
+        "type": "text",
+        "required": true
+      }
+    },
+    "Refund": {
+      "id": {
+        "type": "uuid",
+        "required": true
+      },
+      "createdAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "updatedAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "paymentId": {
+        "type": "uuid",
+        "required": true,
+        "references": "Payment"
+      },
+      "amount": {
+        "type": "money",
+        "required": true
+      },
+      "reason": {
+        "type": "text",
+        "required": true
+      },
+      "status": {
+        "type": "enum",
+        "required": true,
+        "enum": "ReviewStatus"
+      }
+    },
+    "SchoolContract": {
+      "id": {
+        "type": "uuid",
+        "required": true
+      },
+      "createdAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "updatedAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "schoolId": {
+        "type": "uuid",
+        "required": true,
+        "references": "School"
+      },
+      "studentId": {
+        "type": "uuid",
+        "required": true,
+        "references": "StudentProfile"
+      },
+      "periodStart": {
+        "type": "date",
+        "required": true
+      },
+      "periodEnd": {
+        "type": "date",
+        "required": true
+      },
+      "amount": {
+        "type": "money",
+        "required": true
+      },
+      "currency": {
+        "type": "text",
+        "required": true
+      }
+    },
+    "ContractPayment": {
+      "id": {
+        "type": "uuid",
+        "required": true
+      },
+      "createdAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "updatedAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "contractId": {
+        "type": "uuid",
+        "required": true,
+        "references": "SchoolContract"
+      },
+      "amount": {
+        "type": "money",
+        "required": true
+      },
+      "paidAt": {
+        "type": "timestamp",
+        "required": true
+      }
+    },
+    "Post": {
+      "id": {
+        "type": "uuid",
+        "required": true
+      },
+      "createdAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "updatedAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "schoolId": {
+        "type": "uuid",
+        "required": false,
+        "references": "School"
+      },
+      "authorId": {
+        "type": "uuid",
+        "required": true,
+        "references": "Person"
+      },
+      "title": {
+        "type": "text",
+        "required": true
+      },
+      "body": {
+        "type": "text",
+        "required": true
+      },
+      "status": {
+        "type": "enum",
+        "required": true,
+        "enum": "VersionStatus"
+      },
+      "publishedAt": {
+        "type": "timestamp",
+        "required": false
+      }
+    },
+    "PostMedia": {
+      "id": {
+        "type": "uuid",
+        "required": true
+      },
+      "createdAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "updatedAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "postId": {
+        "type": "uuid",
+        "required": true,
+        "references": "Post"
+      },
+      "fileReference": {
+        "type": "text",
+        "required": true
+      },
+      "position": {
+        "type": "int",
+        "required": true
+      }
+    },
+    "Partner": {
+      "id": {
+        "type": "uuid",
+        "required": true
+      },
+      "createdAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "updatedAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "name": {
+        "type": "text",
+        "required": true
+      },
+      "website": {
+        "type": "text",
+        "required": true
+      },
+      "logoReference": {
+        "type": "text",
+        "required": true
+      },
+      "status": {
+        "type": "enum",
+        "required": true,
+        "enum": "ReviewStatus"
+      }
+    },
+    "PartnershipApplication": {
+      "id": {
+        "type": "uuid",
+        "required": true
+      },
+      "createdAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "updatedAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "partnerId": {
+        "type": "uuid",
+        "required": true,
+        "references": "Partner"
+      },
+      "status": {
+        "type": "enum",
+        "required": true,
+        "enum": "ReviewStatus"
+      },
+      "reason": {
+        "type": "text",
+        "required": false
+      }
+    },
+    "Conversation": {
+      "id": {
+        "type": "uuid",
+        "required": true
+      },
+      "createdAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "updatedAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "schoolId": {
+        "type": "uuid",
+        "required": false,
+        "references": "School"
+      },
+      "type": {
+        "type": "text",
+        "required": true
+      },
+      "subject": {
+        "type": "text",
+        "required": true
+      }
+    },
+    "ConversationMember": {
+      "id": {
+        "type": "uuid",
+        "required": true
+      },
+      "createdAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "updatedAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "conversationId": {
+        "type": "uuid",
+        "required": true,
+        "references": "Conversation"
+      },
+      "personId": {
+        "type": "uuid",
+        "required": true,
+        "references": "Person"
+      }
+    },
+    "Message": {
+      "id": {
+        "type": "uuid",
+        "required": true
+      },
+      "createdAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "updatedAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "conversationId": {
+        "type": "uuid",
+        "required": true,
+        "references": "Conversation"
+      },
+      "senderId": {
+        "type": "uuid",
+        "required": true,
+        "references": "Person"
+      },
+      "body": {
+        "type": "text",
+        "required": true
+      },
+      "sentAt": {
+        "type": "timestamp",
+        "required": true
+      }
+    },
+    "SupportTicket": {
+      "id": {
+        "type": "uuid",
+        "required": true
+      },
+      "createdAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "updatedAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "conversationId": {
+        "type": "uuid",
+        "required": true,
+        "references": "Conversation"
+      },
+      "category": {
+        "type": "text",
+        "required": true
+      },
+      "priority": {
+        "type": "enum",
+        "required": true,
+        "enum": "Priority"
+      },
+      "status": {
+        "type": "enum",
+        "required": true,
+        "enum": "TicketStatus"
+      },
+      "assigneeId": {
+        "type": "uuid",
+        "required": false,
+        "references": "Person"
+      }
+    },
+    "Notification": {
+      "id": {
+        "type": "uuid",
+        "required": true
+      },
+      "createdAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "updatedAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "personId": {
+        "type": "uuid",
+        "required": true,
+        "references": "Person"
+      },
+      "eventType": {
+        "type": "text",
+        "required": true
+      },
+      "payload": {
+        "type": "json",
+        "required": true
+      },
+      "readAt": {
+        "type": "timestamp",
+        "required": false
+      }
+    },
+    "ReportSchedule": {
+      "id": {
+        "type": "uuid",
+        "required": true
+      },
+      "createdAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "updatedAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "ownerId": {
+        "type": "uuid",
+        "required": true,
+        "references": "Person"
+      },
+      "template": {
+        "type": "json",
+        "required": true
+      },
+      "cadence": {
+        "type": "text",
+        "required": true
+      },
+      "nextRunAt": {
+        "type": "timestamp",
+        "required": true
+      }
+    },
+    "AchievementDefinition": {
+      "id": {
+        "type": "uuid",
+        "required": true
+      },
+      "createdAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "updatedAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "label": {
+        "type": "text",
+        "required": true
+      },
+      "criteria": {
+        "type": "json",
+        "required": true
+      },
+      "policyVersionId": {
+        "type": "uuid",
+        "required": true,
+        "references": "PolicyVersion"
+      }
+    },
+    "PostReview": {
+      "id": {
+        "type": "uuid",
+        "required": true
+      },
+      "createdAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "updatedAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "postId": {
+        "type": "uuid",
+        "required": true,
+        "references": "Post"
+      },
+      "reviewerId": {
+        "type": "uuid",
+        "required": true,
+        "references": "Person"
+      },
+      "decision": {
+        "type": "text",
+        "required": true
+      },
+      "reason": {
+        "type": "text",
+        "required": false
+      }
+    },
+    "LeaveRequest": {
+      "id": {
+        "type": "uuid",
+        "required": true
+      },
+      "createdAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "updatedAt": {
+        "type": "timestamp",
+        "required": true
+      },
+      "membershipId": {
+        "type": "uuid",
+        "required": true,
+        "references": "SchoolMembership"
+      },
+      "startsOn": {
+        "type": "date",
+        "required": true
+      },
+      "endsOn": {
+        "type": "date",
+        "required": true
+      },
+      "status": {
+        "type": "text",
+        "required": true
+      },
+      "substituteAssignmentId": {
+        "type": "uuid",
+        "required": false,
+        "references": "TeacherAssignment"
+      }
+    }
+  }
+}
