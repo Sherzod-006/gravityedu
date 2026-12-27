@@ -2,13 +2,15 @@ import { isRouteErrorResponse, useRouteError } from 'react-router'
 import { Button } from '../components/Button.jsx'
 import { PageHeader } from '../components/PageHeader.jsx'
 import { StateView } from '../components/StateView.jsx'
-import { texts } from '../lib/texts.js'
+import { useLanguage } from '../lib/i18n.js'
+import { BRAND, useTexts } from '../lib/texts.js'
 import styles from './pages.module.css'
 
 export function HomePage() {
+  const texts = useTexts()
   return (
     <div className={styles.home}>
-      <title>{texts.brand}</title>
+      <title>{BRAND}</title>
       <h1 className={styles.display}>{texts.home.title}</h1>
       <p className={styles.lead}>{texts.home.lead}</p>
     </div>
@@ -19,17 +21,20 @@ export function LoadingPage() {
   return <StateView type="loading" />
 }
 
-/** Moduli hali yozilmagan bo‘lim. */
+/** Moduli hali yozilmagan bo‘lim. `title` — menyudagi uch tilli nom. */
 export function PendingPage({ title }) {
+  const language = useLanguage()
+  const texts = useTexts()
   return (
     <>
-      <PageHeader title={title} />
+      <PageHeader title={title[language]} />
       <StateView type="empty" title={texts.shell.pending} description={texts.shell.pendingHint} />
     </>
   )
 }
 
 export function NotFoundPage() {
+  const texts = useTexts()
   return (
     <>
       <PageHeader title={texts.errors.notFoundTitle} description={texts.errors.notFound} />
@@ -43,6 +48,7 @@ export function NotFoundPage() {
 }
 
 export function ErrorPage() {
+  const texts = useTexts()
   const error = useRouteError()
   if (isRouteErrorResponse(error) && error.status === 404) return <NotFoundPage />
   return (

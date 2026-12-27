@@ -171,7 +171,7 @@ Code/frontend/src/
 - Tanlangan maktab URL’da tursin (`/school/:schoolId/...`), shunda havola va yangilash to‘g‘ri ishlaydi. **[Taklif]**
 - Menyuni rolga qarab yashirish faqat qulaylik. Himoya backendda.
 - Decimal stringni ko‘rsatish uchun formatla, frontendda ball yoki credit hisoblama. **[Taklif]**
-- Interfeys tili — o‘zbekcha (lotin). Matnlarni bir joyda yig‘, keyin boshqa til qo‘shish oson bo‘lsin. **[Taklif]**
+- Interfeys uch tilda: o‘zbek (standart), rus, ingliz. Komponentda matn yozma: umumiysi `lib/texts.js` (`useTexts`), modulniki `features/<modul>/texts.js`, menyu `navigation.js` da. Yangi server xato kodini `errors.codes` ga ruscha va inglizcha qo‘sh. `/design` faqat o‘zbekcha.
 
 ## 7. Dizayn tizimi
 

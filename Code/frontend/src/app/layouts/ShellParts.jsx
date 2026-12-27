@@ -1,9 +1,10 @@
 import { Link } from 'react-router'
 import { IconButton } from '../../components/IconButton.jsx'
-import { texts } from '../../lib/texts.js'
+import { BRAND, useTexts } from '../../lib/texts.js'
 import styles from './Shell.module.css'
 
 export function SkipLink() {
+  const texts = useTexts()
   return (
     <a className={styles.skip} href="#main">
       {texts.shell.skip}
@@ -14,12 +15,13 @@ export function SkipLink() {
 export function Brand() {
   return (
     <Link to="/" className={styles.brand}>
-      {texts.brand}
+      {BRAND}
     </Link>
   )
 }
 
 export function MenuButton({ ref, open, onClick, controls }) {
+  const texts = useTexts()
   return (
     <IconButton
       ref={ref}

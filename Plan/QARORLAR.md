@@ -3,6 +3,7 @@
 Suhbatda qabul qilingan qarorlar. Eng yangisi yuqorida.
 
 ## 2026-12-27
+- **Uch til** (foydalanuvchi qarori). Interfeys o‘zbek, rus va ingliz tilida. Standart — o‘zbekcha, tanlov brauzerda saqlanadi. Server xatolari `code` bo‘yicha frontendda tarjima qilinadi.
 - **Yozuv o‘rniga belgi** (foydalanuvchi qarori). Butun loyihada ma’nosi tushunarli amallarda matn o‘rniga belgi afzal (`IconButton`). Nomi `aria-label` va `title` da doim bo‘ladi. Asosiy amal (masalan, "Kirish") va ma’nosi noaniq amallarda matn qoladi.
 - **Kirish: email va parol** (foydalanuvchi qarori). Navbarda asosiy rangdagi "Kirish" tugmasi, kirish va ro‘yxatdan o‘tish bitta oynada. Jadvallar: `Person`, `Account`, `Session`. Parol `scrypt` xeshi, sessiya 30 kunlik `httpOnly` cookie. Yangi hisobda rol yo‘q. Email tasdig‘i, parolni tiklash, urinishlar cheklovi va sahifalar himoyasi hali yo‘q, internetga chiqarishdan oldin kerak.
 - **Bosh sahifa navbari** (foydalanuvchi qarori). Ochiq sahifalar navbarida logotip va "Kirish" tugmasi qoladi, bo‘lim tugmalari va menyu olib tashlandi. Yo‘llar saqlangan.

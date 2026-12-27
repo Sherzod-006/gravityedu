@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef } from 'react'
-import { texts } from '../lib/texts.js'
+import { useTexts } from '../lib/texts.js'
 import styles from './Dialog.module.css'
 import { IconButton } from './IconButton.jsx'
 
@@ -8,6 +8,7 @@ import { IconButton } from './IconButton.jsx'
  * va yopilganda fokusni ochgan elementga qaytaradi. Boshlang‘ich fokus: `data-autofocus`.
  */
 export function Dialog({ open, title, onClose, actions, children }) {
+  const texts = useTexts()
   const ref = useRef(null)
   const titleId = useId()
 

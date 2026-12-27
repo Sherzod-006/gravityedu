@@ -3,14 +3,14 @@ import { Button } from '../../../components/Button.jsx'
 import { Dialog } from '../../../components/Dialog.jsx'
 import { IconButton } from '../../../components/IconButton.jsx'
 import { useToast } from '../../../components/toast-context.js'
-import { cx } from '../../../lib/cx.js'
 import { useLogout, useSession } from '../api.js'
-import { authTexts as t } from '../texts.js'
+import { useAuthTexts } from '../texts.js'
 import styles from './AccountControl.module.css'
 import { AuthForm } from './AuthForm.jsx'
 
 /** Navbardagi hisob: kirilmagan bo‘lsa kirish tugmasi va oynasi, kirilgan bo‘lsa ism va chiqish. */
-export function AccountControl({ className }) {
+export function AccountControl() {
+  const t = useAuthTexts()
   const toast = useToast()
   const { data, isPending } = useSession()
   const logout = useLogout()
@@ -47,7 +47,7 @@ export function AccountControl({ className }) {
       role="group"
       aria-label={t.account}
       tabIndex={-1}
-      className={cx(styles.account, className)}
+      className={styles.account}
     >
       {user ? (
         <>

@@ -81,7 +81,7 @@ Har natija o‘z qoida versiyasiga bog‘lanadi. Tuzatish eski yozuvni o‘chirm
 
 ## Ko‘rinishi
 
-Rasmlar GitHub mavzuingizga qarab yorug‘ yoki qorong‘i bo‘ladi. Interfeys hozircha o‘zbek tilida.
+Rasmlar GitHub mavzuingizga qarab yorug‘ yoki qorong‘i bo‘ladi. Interfeys o‘zbek, rus va ingliz tillarida ishlaydi.
 
 <details open>
 <summary><b>Maktab kabineti</b></summary>

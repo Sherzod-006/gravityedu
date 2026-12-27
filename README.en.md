@@ -81,7 +81,7 @@ Every result is tied to the version of the rules it was graded under. A correcti
 
 ## Screenshots
 
-The images follow your GitHub theme, light or dark. The interface is currently in Uzbek.
+The images follow your GitHub theme, light or dark. The interface is available in Uzbek, Russian and English; the screenshots show Uzbek.
 
 <details open>
 <summary><b>School workspace</b></summary>

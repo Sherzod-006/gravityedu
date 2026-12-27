@@ -1,4 +1,4 @@
-import { texts } from './texts.js'
+import { getTexts } from './texts.js'
 
 export class ApiError extends Error {
   constructor({ status, code, message, fieldErrors }) {
@@ -22,7 +22,7 @@ export async function api(path, { method = 'GET', body, signal } = {}) {
     })
   } catch (error) {
     if (signal?.aborted) throw error
-    throw new ApiError({ status: 0, code: 'NETWORK_ERROR', message: texts.errors.network })
+    throw new ApiError({ status: 0, code: 'NETWORK_ERROR', message: getTexts().errors.network })
   }
 
   const text = await response.text()
@@ -35,15 +35,16 @@ export async function api(path, { method = 'GET', body, signal } = {}) {
       throw new ApiError({
         status: response.status,
         code: 'INVALID_RESPONSE',
-        message: texts.errors.unexpected,
+        message: getTexts().errors.unexpected,
       })
     }
   }
   if (!response.ok) {
+    const { codes, unexpected } = getTexts().errors
     throw new ApiError({
       status: response.status,
       code: data?.code ?? 'INTERNAL_ERROR',
-      message: data?.message ?? texts.errors.unexpected,
+      message: codes[data?.code] ?? data?.message ?? unexpected,
       fieldErrors: data?.fieldErrors,
     })
   }

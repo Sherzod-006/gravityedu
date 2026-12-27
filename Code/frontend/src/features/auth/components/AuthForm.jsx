@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { Button } from '../../../components/Button.jsx'
 import { TextField } from '../../../components/Field.jsx'
@@ -7,13 +7,14 @@ import { Icon } from '../../../components/Icon.jsx'
 import { IconButton } from '../../../components/IconButton.jsx'
 import { cx } from '../../../lib/cx.js'
 import { useEnter } from '../api.js'
-import { PASSWORD_MIN, schemas } from '../schema.js'
-import { authTexts as t } from '../texts.js'
+import { createSchemas, PASSWORD_MIN } from '../schema.js'
+import { useAuthTexts } from '../texts.js'
 import styles from './AuthForm.module.css'
 
 const MODES = ['login', 'register']
 
 function PasswordProgress({ control }) {
+  const t = useAuthTexts()
   const left = PASSWORD_MIN - useWatch({ control, name: 'password' }).length
   const enough = left <= 0
   return (
@@ -26,6 +27,8 @@ function PasswordProgress({ control }) {
 
 /** Muvaffaqiyatda `onEntered(user)` chaqiriladi. */
 export function AuthForm({ onEntered }) {
+  const t = useAuthTexts()
+  const schemas = useMemo(() => createSchemas(t.errors), [t])
   const [mode, setMode] = useState('login')
   const [visible, setVisible] = useState(false)
   const enter = useEnter()
@@ -46,11 +49,11 @@ export function AuthForm({ onEntered }) {
       const { user } = await enter.mutateAsync({ mode, values })
       onEntered(user)
     } catch (error) {
-      const fields = Object.entries(error.fieldErrors ?? {}).filter(([name]) => name in values)
-      fields.forEach(([name, [message]], index) =>
-        setError(name, { message }, { shouldFocus: index === 0 }),
-      )
-      if (fields.length === 0) setError('root', { message: error.message })
+      // Maydon matnlari serverda faqat o‘zbekcha, shuning uchun tarjima qilingan umumiy xabar olinadi.
+      const { message } = error
+      const fields = Object.keys(error.fieldErrors ?? {}).filter((name) => name in values)
+      fields.forEach((name, index) => setError(name, { message }, { shouldFocus: index === 0 }))
+      if (fields.length === 0) setError('root', { message })
     }
   }
 
@@ -85,7 +88,7 @@ export function AuthForm({ onEntered }) {
         autoComplete={registering ? 'email' : 'username'}
         autoCapitalize="none"
         spellCheck={false}
-        placeholder="ism@example.com"
+        placeholder={t.emailExample}
         data-autofocus
         error={errors.email?.message}
         {...register('email')}

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { cx } from '../lib/cx.js'
-import { texts } from '../lib/texts.js'
+import { useTexts } from '../lib/texts.js'
 import { Icon } from './Icon.jsx'
 import { ToastContext } from './toast-context.js'
 import styles from './Toast.module.css'
@@ -10,6 +10,7 @@ const AUTO_CLOSE_MS = 6000
 const AUTO_CLOSE_TYPES = ['success', 'info']
 
 function Toast({ type, message, onClose }) {
+  const texts = useTexts()
   const [paused, setPaused] = useState(false)
 
   useEffect(() => {
@@ -43,6 +44,7 @@ function Toast({ type, message, onClose }) {
 }
 
 export function ToastProvider({ children }) {
+  const texts = useTexts()
   const [toasts, setToasts] = useState([])
   const nextId = useRef(0)
 

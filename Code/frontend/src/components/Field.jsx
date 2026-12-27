@@ -1,10 +1,11 @@
 import { useId } from 'react'
 import { cx } from '../lib/cx.js'
-import { texts } from '../lib/texts.js'
+import { useTexts } from '../lib/texts.js'
 import styles from './Field.module.css'
 import { Icon } from './Icon.jsx'
 
 function Field({ label, hint, error, optional, id, className, children }) {
+  const texts = useTexts()
   const autoId = useId()
   const controlId = id ?? autoId
   const hintId = `${controlId}-hint`
@@ -85,16 +86,17 @@ export function SelectField({
   id,
   className,
   options,
-  placeholder = texts.common.selectPlaceholder,
+  placeholder,
   disabled,
   ...rest
 }) {
+  const texts = useTexts()
   const empty = options.length === 0
   return (
     <Field {...{ label, hint, error, optional, id, className }}>
       {(control) => (
         <select {...rest} {...control} disabled={disabled || empty}>
-          <option value="">{empty ? texts.common.selectEmpty : placeholder}</option>
+          <option value="">{empty ? texts.common.selectEmpty : (placeholder ?? texts.common.selectPlaceholder)}</option>
           {options.map((option) => (
             <option key={option.value} value={option.value}>
               {option.label}

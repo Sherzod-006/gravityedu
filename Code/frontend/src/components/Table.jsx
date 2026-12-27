@@ -1,5 +1,5 @@
 import { cx } from '../lib/cx.js'
-import { texts } from '../lib/texts.js'
+import { useTexts } from '../lib/texts.js'
 import { Button } from './Button.jsx'
 import { Icon } from './Icon.jsx'
 import { StateView } from './StateView.jsx'
@@ -42,6 +42,7 @@ export function Table({
   onSort,
   pagination,
 }) {
+  const texts = useTexts()
   let state = null
   if (error) {
     state = (

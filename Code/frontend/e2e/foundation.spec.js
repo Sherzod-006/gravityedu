@@ -4,6 +4,11 @@ import { expect, test } from '@playwright/test'
 const WIDTHS = [320, 375, 768, 1024, 1440, 1920]
 const PAGES = ['/', '/schools', '/me', '/platform', '/school/demo/students', '/design', '/yoq']
 
+const LANGUAGES = {
+  ru: { h1: 'Найдите школу', button: 'Войти', language: 'Язык', submit: 'Войти в аккаунт' },
+  en: { h1: 'Find a school', button: 'Sign in', language: 'Language', submit: 'Sign in to account' },
+}
+
 // Bu testlar backendsiz ishlaydi.
 test.beforeEach(async ({ page }) => {
   await page.route('**/api/health', (route) => route.fulfill({ json: { status: 'ok' } }))
@@ -141,3 +146,32 @@ test('bosh sahifa navbarida faqat logotip va kirish tugmasi bor', async ({ page 
     await expect(page.getByRole('banner').getByRole('button')).toHaveText(['Kirish'])
   }
 })
+
+for (const [code, texts] of Object.entries(LANGUAGES)) {
+  test(`til: ${code}`, async ({ page }) => {
+    // Oyna ochilayotganda yarim shaffof bo‘ladi, kontrast animatsiyasiz o‘lchanadi.
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.setViewportSize({ width: 320, height: 800 })
+    await page.goto('/')
+    await page.getByLabel('Til', { exact: true }).selectOption(code)
+    await expect(page.locator('h1')).toContainText(texts.h1)
+    await page.getByRole('button', { name: texts.button }).click()
+    await page.getByRole('dialog').getByRole('button', { name: texts.submit }).click()
+    const { violations } = await new AxeBuilder({ page }).analyze()
+    expect(violations.map(({ id }) => id)).toEqual([])
+
+    // Tanlov yangilangandan keyin va boshqa hududlarda ham saqlanadi.
+    for (const path of PAGES) {
+      await page.goto(path)
+      await expect(page.locator('html')).toHaveAttribute('lang', code)
+      await expect(page.getByLabel(texts.language, { exact: true })).toHaveValue(code)
+      await expect(page.locator('h1')).toBeVisible()
+      expect(await overflow(page), path).toBeLessThanOrEqual(0)
+      // `/design` faqat ishlab chiqishda ochiladi va tarjima qilinmaydi.
+      if (code === 'ru' && path !== '/design') {
+        const main = await page.locator('main').innerText()
+        expect(main.replace('GravityEdu', ''), path).not.toMatch(/[a-z]{3}/i)
+      }
+    }
+  })
+}

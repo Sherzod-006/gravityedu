@@ -1,5 +1,5 @@
 import { cx } from '../lib/cx.js'
-import { texts } from '../lib/texts.js'
+import { useTexts } from '../lib/texts.js'
 import { Icon } from './Icon.jsx'
 import { Spinner } from './Spinner.jsx'
 import styles from './StateView.module.css'
@@ -8,6 +8,7 @@ const ROLES = { loading: 'status', success: 'status', error: 'alert' }
 
 /** Ekran holati: `loading`, `empty`, `error`, `success`. `action` keyingi amalni beradi. */
 export function StateView({ type, title, description, action }) {
+  const texts = useTexts()
   return (
     <div className={styles.state}>
       <div role={ROLES[type]} className={styles.message}>

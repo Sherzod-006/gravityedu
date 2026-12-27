@@ -71,7 +71,7 @@ it('server xatosini ko‘rsatadi va kiritilgan qiymatni saqlaydi', async () => {
   replies['/api/auth/login'] = [401, { code: 'INVALID_CREDENTIALS', message: 'Email yoki parol noto‘g‘ri.' }]
   replies['/api/auth/register'] = [
     409,
-    { code: 'EMAIL_TAKEN', message: 'Band.', fieldErrors: { email: ['Bu email band.'] } },
+    { code: 'EMAIL_TAKEN', message: 'Bu email band.', fieldErrors: { email: ['Bu email band.'] } },
   ]
   await open()
   await type('Email', USER.email)

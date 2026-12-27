@@ -1,10 +1,11 @@
 import { cx } from '../lib/cx.js'
-import { texts } from '../lib/texts.js'
+import { useTexts } from '../lib/texts.js'
 import styles from './Card.module.css'
 import { StateView } from './StateView.jsx'
 import { Status } from './Status.jsx'
 
 export function Card({ selected = false, loading = false, className, children, ...rest }) {
+  const texts = useTexts()
   return (
     <div
       {...rest}
