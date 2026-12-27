@@ -1,4 +1,23 @@
-export const USER = { personId: '1', fullName: 'Sinov Shaxs', email: 'sinov@example.com' }
+export const DETAILS = {
+  birthDate: '1990-02-28',
+  phone: '+998901234567',
+  region: 'SAMARKAND',
+  district: '1',
+  address: '2',
+}
+export const USER = {
+  personId: '1',
+  publicId: '48271935',
+  fullName: 'Sinov Shaxs',
+  email: 'sinov@example.com',
+  photoUrl: null,
+  ...DETAILS,
+}
+/** Endigina ro‘yxatdan o‘tgan: profili to‘lmagan. */
+export const NEW_USER = {
+  ...USER,
+  ...Object.fromEntries(Object.keys(DETAILS).map((field) => [field, null])),
+}
 export const SCHOOL = { school: { id: 'demo', name: '12-M' }, roles: ['TEACHER', 'DIRECTOR'] }
 
 export const DEVICES = [

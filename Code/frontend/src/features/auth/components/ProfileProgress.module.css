@@ -1,0 +1,13 @@
+.progress {
+  display: grid;
+  gap: var(--space-1);
+  max-width: 20rem;
+  color: var(--muted);
+  font-size: var(--text-caption);
+}
+
+.progress progress {
+  width: 100%;
+  height: var(--space-2);
+  accent-color: var(--primary);
+}

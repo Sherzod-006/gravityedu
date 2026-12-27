@@ -2,6 +2,7 @@ import { isRouteErrorResponse, useRouteError } from 'react-router'
 import { Button } from '../components/Button.jsx'
 import { PageHeader } from '../components/PageHeader.jsx'
 import { StateView } from '../components/StateView.jsx'
+import { DetailsCard } from '../features/auth/components/DetailsCard.jsx'
 import { LogoutButton } from '../features/auth/components/LogoutButton.jsx'
 import { PasswordCard } from '../features/auth/components/PasswordCard.jsx'
 import { ProfileCard } from '../features/auth/components/ProfileCard.jsx'
@@ -29,6 +30,7 @@ export function ProfilePage() {
     <>
       <PageHeader title={shell.profile} />
       <ProfileCard />
+      <DetailsCard />
       <MyRolesCard />
       <PreferencesCard />
       <PasswordCard />

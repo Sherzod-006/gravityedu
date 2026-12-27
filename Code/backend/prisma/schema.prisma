@@ -13,7 +13,14 @@ model Person {
   id          String             @id @default(uuid()) @db.Uuid
   createdAt   DateTime           @default(now()) @db.Timestamptz(3)
   updatedAt   DateTime           @updatedAt @db.Timestamptz(3)
+  /// 8 xonali ID: odam uni aytadi, administrator rolni shu orqali tayinlaydi. Maxfiy emas.
+  publicId    String             @unique @default(dbgenerated("next_public_id()"))
   fullName    String
+  birthDate   DateTime?          @db.Date
+  phone       String?
+  region      String?
+  district    String?
+  address     String?
   account     Account?
   memberships SchoolMembership[]
   photo       PersonPhoto?

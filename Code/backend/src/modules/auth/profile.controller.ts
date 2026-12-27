@@ -22,6 +22,7 @@ import { readSessionToken } from './session-cookie.js';
 import {
   ChangeEmailDto,
   ChangePasswordDto,
+  DetailsDto,
   type DeviceSessionDto,
   PhotoDto,
   ProfileDto,
@@ -52,6 +53,16 @@ export class ProfileController {
   ): Promise<SessionDto> {
     const { fullName } = await this.people.rename(user.personId, dto.fullName);
     return { user: { ...user, fullName } };
+  }
+
+  @Put('details')
+  async saveDetails(
+    @CurrentUser() user: UserDto,
+    @Body() { birthDate, phone, region, district, address }: DetailsDto,
+  ): Promise<SessionDto> {
+    const details = { birthDate, phone, region, district, address };
+    await this.people.updateDetails(user.personId, details);
+    return { user: { ...user, ...details } };
   }
 
   @Put('photo')

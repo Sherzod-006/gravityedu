@@ -13,6 +13,13 @@ const UZ_MONTHS = [
   'dekabr',
 ]
 
+/** `YYYY-MM-DD` kalendar kunini tanlangan tilda ko‘rsatadi. */
+export function formatDate(day, language) {
+  const [year, month, date] = day.split('-').map(Number)
+  if (language === 'uz') return `${year}-yil ${date}-${UZ_MONTHS[month - 1]}`
+  return new Intl.DateTimeFormat(language, { dateStyle: 'long' }).format(new Date(year, month - 1, date))
+}
+
 /** ISO vaqtni tanlangan tilda, qurilmaning vaqt mintaqasida ko‘rsatadi. */
 export function formatDateTime(iso, language) {
   const date = new Date(iso)

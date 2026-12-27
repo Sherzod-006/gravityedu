@@ -1,5 +1,6 @@
 import { Link, Outlet, ScrollRestoration } from 'react-router'
 import { AccountControl } from '../../features/auth/components/AccountControl.jsx'
+import { ProfileReminder } from '../../features/auth/components/ProfileReminder.jsx'
 import { BRAND } from '../../lib/texts.js'
 import { LanguageSwitcher } from './LanguageSwitcher.jsx'
 import styles from './Shell.module.css'
@@ -23,6 +24,7 @@ export function PublicLayout({ children }) {
         </div>
       </header>
       <main id="main" ref={mainRef} tabIndex={-1} className={styles.main}>
+        <ProfileReminder />
         {children ?? <Outlet />}
       </main>
       <footer className={styles.footer}>

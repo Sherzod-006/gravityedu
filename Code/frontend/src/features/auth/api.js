@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '../../lib/http.js'
+import { restoreReminder } from './reminder.js'
 
 const SESSION_KEY = ['session']
 
@@ -17,6 +18,7 @@ function useSessionMutation(mutationFn) {
   return useMutation({
     mutationFn,
     onSuccess: async (session) => {
+      restoreReminder()
       await queryClient.cancelQueries({ queryKey: SESSION_KEY })
       // Avvalgi foydalanuvchining ma’lumoti keshda qolmasin.
       queryClient.removeQueries({ predicate: ({ queryKey }) => queryKey[0] !== SESSION_KEY[0] })
@@ -31,7 +33,7 @@ export const useEnter = () =>
     api(`/auth/${mode}`, { method: 'POST', body: values }),
   )
 
-/** Ism, email yoki rasm o‘zgaradi, sessiya va boshqa kesh o‘z joyida qoladi. */
+/** Profil o‘zgaradi, sessiya va boshqa kesh o‘z joyida qoladi. */
 function useProfileMutation(mutationFn) {
   const queryClient = useQueryClient()
   return useMutation({
@@ -42,6 +44,9 @@ function useProfileMutation(mutationFn) {
 
 export const useRename = () =>
   useProfileMutation((values) => api('/me', { method: 'PATCH', body: values }))
+
+export const useSaveDetails = () =>
+  useProfileMutation((values) => api('/me/details', { method: 'PUT', body: values }))
 
 export const useSavePhoto = () =>
   useProfileMutation((photo) => api('/me/photo', { method: 'PUT', body: { photo } }))

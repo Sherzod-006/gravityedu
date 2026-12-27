@@ -35,9 +35,15 @@ const hashToken = (token: string) =>
 
 const toUser = ({ email, person }: AccountWithPerson): UserDto => ({
   personId: person.id,
+  publicId: person.publicId,
   fullName: person.fullName,
   email,
   photoUrl: photoUrl(person.photo),
+  birthDate: person.birthDate?.toISOString().slice(0, 10) ?? null,
+  phone: person.phone,
+  region: person.region,
+  district: person.district,
+  address: person.address,
 });
 
 /** Email yagonaligi buzilsa tushunarli xato, boshqa holda asl xato. */

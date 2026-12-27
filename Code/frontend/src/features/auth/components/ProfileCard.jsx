@@ -96,7 +96,29 @@ function EmailForm({ onDone }) {
   )
 }
 
-/** Kirgan shaxsning rasmi, ismi va emaili: hammasi shu yerda tahrirlanadi. */
+/** 8 xonali ID: administrator rolni shu orqali tayinlaydi. O‘qish oson bo‘lishi uchun ikkiga bo‘linadi. */
+function PublicId({ value }) {
+  const t = useAuthTexts()
+  const toast = useToast()
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(value)
+      toast({ type: 'success', message: t.idCopied })
+    } catch {
+      toast({ type: 'error', message: t.copyFailed })
+    }
+  }
+  return (
+    <div className={styles.row}>
+      <p className={styles.publicId}>
+        ID: {value.slice(0, 4)} {value.slice(4)}
+      </p>
+      <IconButton icon="copy" label={t.copyId} onClick={copy} />
+    </div>
+  )
+}
+
+/** Kirgan shaxsning rasmi, ID raqami, ismi va emaili: hammasi shu yerda tahrirlanadi. */
 export function ProfileCard() {
   const t = useAuthTexts()
   const { user } = useSession().data
@@ -124,6 +146,7 @@ export function ProfileCard() {
               <IconButton ref={email.triggerRef} icon="edit" label={t.editEmail} onClick={email.start} />
             </div>
           )}
+          <PublicId value={user.publicId} />
         </div>
       </div>
     </Card>

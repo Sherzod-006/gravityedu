@@ -2,6 +2,7 @@ import { NavLink, Outlet, ScrollRestoration } from 'react-router'
 import { Icon } from '../../components/Icon.jsx'
 import { IconButton } from '../../components/IconButton.jsx'
 import { AccountControl } from '../../features/auth/components/AccountControl.jsx'
+import { ProfileReminder } from '../../features/auth/components/ProfileReminder.jsx'
 import { cx } from '../../lib/cx.js'
 import { useLanguage } from '../../lib/i18n.js'
 import { useTexts } from '../../lib/texts.js'
@@ -76,6 +77,7 @@ export function WorkspaceLayout({ base, context, role, groups, outletContext }) 
         ))}
       </nav>
       <main id="main" ref={mainRef} tabIndex={-1} className={styles.main}>
+        <ProfileReminder />
         <Outlet context={outletContext} />
       </main>
       <ScrollRestoration />

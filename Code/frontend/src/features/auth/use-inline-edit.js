@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 
 /** Shu yerda ochiladigan forma: yopilganda fokus uni ochgan tugmaga qaytadi. */
-export function useInlineEdit() {
-  const [editing, setEditing] = useState(false)
+export function useInlineEdit(initial = false) {
+  const [editing, setEditing] = useState(initial)
   const triggerRef = useRef(null)
   const returnFocus = useRef(false)
 

@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
-import { DEVICES, mockCabinet, USER } from './support/mocks.js'
+import { DETAILS, DEVICES, mockCabinet, NEW_USER, USER } from './support/mocks.js'
 
 // Bu testlar backendsiz ishlaydi.
 test.beforeEach(({ page }) => mockCabinet(page))
@@ -220,6 +220,7 @@ test('boshqaruv panelida bo‘lim qidiriladi', async ({ page }) => {
   await page.goto('/school/demo')
   const main = page.getByRole('main')
   await expect(page.locator('h1')).toContainText(USER.fullName)
+  await main.getByRole('button', { name: 'Eslatmani yopish' }).click()
   await expect(main.getByRole('link')).toHaveCount(17)
   const search = main.getByLabel('Bo‘limni topish')
   await search.fill("o'quv")
@@ -286,4 +287,74 @@ test('navbardagi kabinetlar ochiladi va almashtiriladi', async ({ page }) => {
   expect(violations.map(({ id }) => id)).toEqual([])
   await list.getByRole('link', { name: 'B maktab' }).click()
   await expect(page.getByRole('banner')).toContainText('B maktab')
+})
+
+test('to‘lmagan profil eslatiladi, ma’lumotlar profilda to‘ldiriladi', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.setViewportSize({ width: 320, height: 800 })
+  let user = NEW_USER
+  let sent
+  await page.route('**/api/auth/session', (route) => route.fulfill({ json: { user } }))
+  await page.route('**/api/me/details', (route) => {
+    sent = route.request().postDataJSON()
+    user = { ...user, ...sent, photoUrl: '/me/photo?v=1' }
+    return route.fulfill({ json: { user } })
+  })
+  await page.goto('/')
+  const reminder = page.getByRole('region', { name: 'Profilingizni to‘ldiring' })
+  await expect(reminder).toContainText('Profil 25% to‘ldirilgan')
+  const { violations } = await new AxeBuilder({ page }).analyze()
+  expect(violations.map(({ id }) => id)).toEqual([])
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
+
+  // Yopilgani shu oynada eslab qolinadi.
+  await reminder.getByRole('button', { name: 'Eslatmani yopish' }).click()
+  await expect(reminder).toHaveCount(0)
+  await expect(page.getByRole('main')).toBeFocused()
+  await page.reload()
+  await expect(page.locator('h1')).toBeVisible()
+  await expect(page.getByRole('group', { name: 'Hisob' })).toContainText(USER.fullName)
+  await expect(reminder).toHaveCount(0)
+
+  await page.evaluate(() => sessionStorage.clear())
+  await page.goto('/school/demo')
+  await reminder.getByRole('link', { name: 'To‘ldirish' }).click()
+  const main = page.getByRole('main')
+  await expect(main.getByLabel('Tug‘ilgan sana')).toBeFocused()
+  await expect(reminder).toHaveCount(0)
+  // Yopilgan forma sahifa yangilanganda o‘zi qayta ochilmaydi.
+  const edit = main.getByRole('button', { name: 'Ma’lumotlarni tahrirlash' })
+  await page.keyboard.press('Escape')
+  await expect(edit).toBeFocused()
+  await page.reload()
+  await edit.click()
+  await main.getByLabel('Tug‘ilgan sana').fill('1990-02-28')
+  await main.getByLabel('Telefon').fill('90 123')
+  await main.getByLabel('Viloyat').selectOption('SAMARKAND')
+  await main.getByLabel('Tuman yoki shahar').fill('1')
+  await main.getByLabel('Manzil').fill('2')
+  await page.keyboard.press('Enter')
+  await expect(main.getByText('Telefon raqami to‘liq emas')).toBeVisible()
+  await main.getByLabel('Telefon').fill('90 123-45-67')
+  await page.keyboard.press('Enter')
+  await expect(main.getByText('+998 90 123 45 67')).toBeVisible()
+  expect(sent).toEqual(DETAILS)
+  await expect(main.getByText('1990-yil 28-fevral')).toBeVisible()
+  await expect(main.getByText('Samarqand viloyati')).toBeVisible()
+  await expect(main.getByRole('progressbar')).toHaveCount(0)
+  await expect(edit).toBeFocused()
+
+  await page.goto('/')
+  await expect(page.locator('h1')).toBeVisible()
+  await expect(reminder).toHaveCount(0)
+})
+
+test('ID raqami ko‘rinadi va nusxalanadi', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await page.goto('/me')
+  const main = page.getByRole('main')
+  await expect(main.getByText('ID: 4827 1935')).toBeVisible()
+  await main.getByRole('button', { name: 'ID raqamini nusxalash' }).click()
+  await expect(page.getByText('ID nusxalandi.')).toBeVisible()
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('48271935')
 })

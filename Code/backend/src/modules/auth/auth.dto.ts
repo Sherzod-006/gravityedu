@@ -2,11 +2,17 @@ import { Transform } from 'class-transformer';
 import {
   IsBase64,
   IsEmail,
+  IsIn,
   IsNotEmpty,
   IsString,
+  Matches,
   MaxLength,
   MinLength,
+  ValidateBy,
+  ValidateIf,
 } from 'class-validator';
+import { today } from '../../common/calendar.js';
+import { REGIONS } from '../people/regions.js';
 
 const trim = ({ value }: { value: unknown }) =>
   typeof value === 'string' ? value.trim() : value;
@@ -45,10 +51,18 @@ export class RegisterDto extends ProfileDto {
 
 export interface UserDto {
   personId: string;
+  /** Odamga ko‘rinadigan 8 xonali ID. */
+  publicId: string;
   fullName: string;
   email: string;
   /** API ichidagi manzil. Rasm qo‘yilmagan bo‘lsa `null`. */
   photoUrl: string | null;
+  /** `YYYY-MM-DD` */
+  birthDate: string | null;
+  phone: string | null;
+  region: string | null;
+  district: string | null;
+  address: string | null;
 }
 
 export interface SessionDto {
@@ -89,4 +103,57 @@ export class PhotoDto {
   @IsBase64({}, { message: 'Rasmni qayta tanlang.' })
   @MaxLength(90_000, { message: 'Rasm hajmi katta.' })
   photo: string;
+}
+
+const emptyToNull = ({ value }: { value: unknown }) =>
+  typeof value === 'string' ? value.trim() || null : value;
+
+/** Bo‘sh qoldirsa bo‘ladigan maydon: `null` qiymatni tozalaydi, maydonning o‘zi so‘rovda bo‘lishi shart. */
+const Clearable = () => ValidateIf((_, value) => value !== null);
+
+function isBirthDate(value: unknown): boolean {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value))
+    return false;
+  const date = new Date(`${value}T00:00:00Z`);
+  return (
+    !Number.isNaN(date.getTime()) &&
+    date.toISOString().startsWith(value) &&
+    value >= '1900-01-01' &&
+    date <= today()
+  );
+}
+
+/** Shaxsiy ma’lumotlar to‘liq almashtiriladi. */
+export class DetailsDto {
+  @Transform(emptyToNull)
+  @Clearable()
+  @ValidateBy(
+    { name: 'isBirthDate', validator: { validate: isBirthDate } },
+    { message: 'Tug‘ilgan sanani to‘g‘ri kiriting.' },
+  )
+  birthDate: string | null;
+
+  @Transform(emptyToNull)
+  @Clearable()
+  @Matches(/^\+[1-9]\d{7,14}$/, {
+    message: 'Telefon raqamini to‘liq kiriting, masalan +998901234567.',
+  })
+  phone: string | null;
+
+  @Transform(emptyToNull)
+  @Clearable()
+  @IsIn(REGIONS, { message: 'Hududni ro‘yxatdan tanlang.' })
+  region: string | null;
+
+  @Transform(emptyToNull)
+  @Clearable()
+  @IsString({ message: 'Tuman yoki shaharni kiriting.' })
+  @MaxLength(100, { message: 'Tuman yoki shahar 100 ta belgidan oshmasin.' })
+  district: string | null;
+
+  @Transform(emptyToNull)
+  @Clearable()
+  @IsString({ message: 'Manzilni kiriting.' })
+  @MaxLength(300, { message: 'Manzil 300 ta belgidan oshmasin.' })
+  address: string | null;
 }

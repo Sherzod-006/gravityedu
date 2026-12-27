@@ -55,7 +55,13 @@ describe('Kirish (e2e)', () => {
       personId: expect.any(String),
       fullName: USER.fullName,
       email: USER.email,
+      publicId: expect.stringMatching(/^[1-9]\d{7}$/),
       photoUrl: null,
+      birthDate: null,
+      phone: null,
+      region: null,
+      district: null,
+      address: null,
     });
     expect(res.get('Set-Cookie')?.[0]).toMatch(/HttpOnly.*SameSite=Lax/);
     expect(await session(cookieOf(res))).toEqual(res.body.user);
@@ -307,5 +313,73 @@ describe('Kirish (e2e)', () => {
       expect(body.user.photoUrl).toBeNull();
     }
     await get().expect(404);
+  });
+
+  it('har shaxs o‘z ID raqamini oladi va u o‘zgarmaydi', async () => {
+    const people = await Promise.all(
+      Array.from({ length: 5 }, (_, i) =>
+        post('/auth/register', { ...USER, email: `id${i}@example.com` }),
+      ),
+    );
+    const ids = people.map(({ body }) => body.user.publicId);
+    expect(new Set(ids).size).toBe(5);
+    const cookie = cookieOf(people[0]);
+    await request(app.getHttpServer())
+      .patch('/me')
+      .set('Cookie', cookie)
+      .send({ fullName: 'A', publicId: '10000000' })
+      .expect(400);
+    expect((await session(cookie)).publicId).toBe(ids[0]);
+  });
+
+  it('shaxsiy ma’lumotlarni saqlaydi, tekshiradi va tozalaydi', async () => {
+    const cookie = cookieOf(await post('/auth/register', USER));
+    const details = {
+      birthDate: '1990-02-28',
+      phone: '+998901234567',
+      region: 'SAMARKAND',
+      district: 'Urgut',
+      address: 'Namuna ko‘chasi, 1',
+    };
+    const put = (body: object, as = cookie) =>
+      request(app.getHttpServer())
+        .put('/me/details')
+        .set('Cookie', as)
+        .send(body);
+
+    await put(details, '').expect(401);
+    const { body } = await put({ ...details, district: ' Urgut ' }).expect(200);
+    expect(body.user).toMatchObject(details);
+    expect(await session(cookie)).toEqual(body.user);
+
+    for (const bad of [
+      { birthDate: '1990-02-30' },
+      { birthDate: '2999-01-01' },
+      { birthDate: '1800-01-01' },
+      { phone: '90 123' },
+      { region: 'PARIS' },
+      { address: 'a'.repeat(301) },
+      { address: undefined },
+    ]) {
+      const res = await put({ ...details, ...bad }).expect(400);
+      expect(Object.keys(res.body.fieldErrors)).toEqual(Object.keys(bad));
+    }
+    expect(await session(cookie)).toMatchObject(details);
+
+    const empty = {
+      birthDate: null,
+      phone: '',
+      region: null,
+      district: ' ',
+      address: null,
+    };
+    const cleared = await put(empty).expect(200);
+    expect(cleared.body.user).toMatchObject({
+      birthDate: null,
+      phone: null,
+      region: null,
+      district: null,
+      address: null,
+    });
   });
 });
