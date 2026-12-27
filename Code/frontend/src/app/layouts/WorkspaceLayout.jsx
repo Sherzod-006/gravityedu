@@ -10,6 +10,7 @@ import { useTexts } from '../../lib/texts.js'
 import { LanguageSwitcher } from './LanguageSwitcher.jsx'
 import styles from './Shell.module.css'
 import { Brand, MenuButton, SkipLink } from './ShellParts.jsx'
+import { StudentNotice } from './StudentNotice.jsx'
 import { WorkspaceSwitcher } from './WorkspaceSwitcher.jsx'
 import { useNavGroups } from './use-nav-groups.js'
 import { useShell } from './use-shell.js'
@@ -103,6 +104,7 @@ export function WorkspaceLayout({ base, context, role, groups, outletContext }) 
         ))}
       </nav>
       <main id="main" ref={mainRef} tabIndex={-1} className={styles.main}>
+        <StudentNotice />
         <ProfileReminder />
         <Outlet context={outletContext} />
       </main>

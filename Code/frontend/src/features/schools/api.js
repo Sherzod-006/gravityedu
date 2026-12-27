@@ -6,11 +6,14 @@ import { pollEvery } from '../../lib/poll.js'
  * Kirgan shaxsga rol berilgan maktablar. Ro‘yxat kelmaguncha yoki roli yo‘q odamda bo‘sh:
  * kabinetga oid qismlar unda umuman chiqmaydi.
  */
-export const useMySchools = () =>
+export const useMySchools = () => useMySchoolsQuery().data?.items ?? []
+
+/** Roli yo‘q odamni hali yuklanmagan ro‘yxatdan ajratish kerak bo‘lganda. */
+export const useMySchoolsQuery = () =>
   useQuery({
     queryKey: ['schools', 'mine'],
     queryFn: ({ signal }) => api('/me/schools', { signal }),
-  }).data?.items ?? []
+  })
 
 /** Maktab va shu yerdagi rollar. A’zo bo‘lmasa `SCHOOL_ACCESS_DENIED` (403). */
 export const useWorkspace = (schoolId) =>

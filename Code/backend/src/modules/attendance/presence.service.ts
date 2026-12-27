@@ -129,6 +129,18 @@ export class PresenceService {
     };
   }
 
+  /** Shaxsning bugungi hamma o‘tishlari, vaqt tartibida. */
+  async passagesToday(personId: string): Promise<Omit<Passage, 'person'>[]> {
+    const passages = await this.prisma.gatePassage.findMany({
+      where: { personId, occurredAt: { gte: startOfToday() } },
+      orderBy: { occurredAt: 'asc' },
+    });
+    return passages.map(({ direction, occurredAt }) => ({
+      direction,
+      occurredAt: occurredAt.toISOString(),
+    }));
+  }
+
   /** Bitta a’zoning shu maktabdagi holati. Karta berilmaydigan rolda `null`. */
   async ofMember(
     schoolId: string,

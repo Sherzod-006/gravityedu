@@ -23,6 +23,11 @@ const ICONS = {
   SESSIONS_CLOSED: 'device',
   ROLE_ASSIGNED: 'invite',
   ROLE_ENDED: 'close',
+  GUARDIAN_REQUESTED: 'people',
+  GUARDIAN_ACCEPTED: 'success',
+  GUARDIAN_REJECTED: 'close',
+  GUARDIAN_ADDED: 'people',
+  GUARDIAN_ENDED: 'close',
 }
 
 /** Amal paytida qayerda edi. Turniketdan aniqlanadi, kartasi yo‘q odamda noma’lum. */

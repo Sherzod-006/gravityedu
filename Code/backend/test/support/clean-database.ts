@@ -7,6 +7,7 @@ export async function cleanDatabase(prisma: PrismaService): Promise<void> {
   >`SELECT current_database()::text AS name`;
   if (!name.endsWith('_test')) throw new Error('Bu test bazasi emas.');
   await prisma.activityEvent.deleteMany();
+  await prisma.guardianLink.deleteMany();
   await prisma.gatePassage.deleteMany();
   await prisma.schoolMembership.deleteMany();
   await prisma.school.deleteMany();

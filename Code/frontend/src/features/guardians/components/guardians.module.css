@@ -1,0 +1,144 @@
+.person {
+  --avatar-size: 2.5rem;
+
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.personText {
+  display: grid;
+  min-width: 0;
+}
+
+.name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.id {
+  color: var(--muted);
+  font-size: var(--text-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+.muted {
+  color: var(--muted);
+  font-size: var(--text-caption);
+  overflow-wrap: anywhere;
+}
+
+.form {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.formCard {
+  max-width: 32rem;
+}
+
+.found {
+  padding: var(--space-3);
+  background: var(--surface-active);
+  border-radius: var(--radius-control);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+.answers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(20rem, 100%), 1fr));
+  gap: var(--space-4);
+}
+
+.section {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.topic {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-section);
+}
+
+.topicIcon {
+  flex: none;
+  color: var(--primary);
+}
+
+.notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.noticeText {
+  display: grid;
+  flex: 1 1 14rem;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.cardHead {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.subtitle {
+  font-size: var(--text-body);
+}
+
+.passages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  font-variant-numeric: tabular-nums;
+}
+
+.passages li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.passageIcon {
+  color: var(--muted);
+  vertical-align: -0.25em;
+}
+
+.linkStatus {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.reason {
+  max-width: var(--reading-width);
+  overflow-wrap: anywhere;
+}
+
+.search {
+  max-width: 28rem;
+}
+
+.searchIcon {
+  flex: none;
+  margin-inline-end: var(--space-3);
+  color: var(--muted);
+}

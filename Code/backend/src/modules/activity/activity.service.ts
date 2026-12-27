@@ -21,7 +21,12 @@ export type ActivityAction =
   | 'PASSWORD_CHANGED'
   | 'SESSIONS_CLOSED'
   | 'ROLE_ASSIGNED'
-  | 'ROLE_ENDED';
+  | 'ROLE_ENDED'
+  | 'GUARDIAN_REQUESTED'
+  | 'GUARDIAN_ACCEPTED'
+  | 'GUARDIAN_REJECTED'
+  | 'GUARDIAN_ADDED'
+  | 'GUARDIAN_ENDED';
 
 export interface ActivityDto {
   id: string;

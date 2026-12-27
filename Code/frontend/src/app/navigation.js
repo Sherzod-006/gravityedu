@@ -1,4 +1,4 @@
-import { hasRole, MANAGER_ROLES } from '../lib/roles.js'
+import { hasRole, MANAGER_ROLES, STAFF_ROLES } from '../lib/roles.js'
 
 /** Hududlar menyusi (Plan/03 va Plan/04 bo‘limlar xaritasi). */
 
@@ -55,7 +55,7 @@ export const schoolNav = [
     items: [
       { path: 'staff', icon: 'staff', label: { uz: 'Xodimlar', ru: 'Сотрудники', en: 'Staff' }, roles: MANAGER_ROLES },
       { path: 'students', icon: 'students', label: { uz: 'O‘quvchilar', ru: 'Ученики', en: 'Students' }, roles: MANAGER_ROLES },
-      { path: 'parents', icon: 'people', label: { uz: 'Ota-onalar', ru: 'Родители', en: 'Parents' } },
+      { path: 'parents', icon: 'people', label: { uz: 'Ota-onalar', ru: 'Родители', en: 'Parents' }, roles: STAFF_ROLES },
       { path: 'class-groups', icon: 'school', label: { uz: 'Sinflar va guruhlar', ru: 'Классы и группы', en: 'Classes and groups' } },
     ],
   },

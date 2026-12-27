@@ -3,6 +3,7 @@ import * as navigation from '../app/navigation.js'
 import { activityDictionary } from '../features/activity/texts.js'
 import { attendanceDictionary } from '../features/attendance/texts.js'
 import { authDictionary } from '../features/auth/texts.js'
+import { guardiansDictionary } from '../features/guardians/texts.js'
 import { preferencesDictionary } from '../features/preferences/texts.js'
 import { reportingDictionary } from '../features/reporting/texts.js'
 import { schoolsDictionary } from '../features/schools/texts.js'
@@ -27,6 +28,7 @@ it('kalitlar uchala tilda bir xil', () => {
     expect(keys(activityDictionary[code])).toEqual(keys(activityDictionary.uz))
     expect(keys(attendanceDictionary[code])).toEqual(keys(attendanceDictionary.uz))
     expect(keys(authDictionary[code])).toEqual(keys(authDictionary.uz))
+    expect(keys(guardiansDictionary[code])).toEqual(keys(guardiansDictionary.uz))
     expect(keys(preferencesDictionary[code])).toEqual(keys(preferencesDictionary.uz))
     expect(keys(reportingDictionary[code])).toEqual(keys(reportingDictionary.uz))
     expect(keys(schoolsDictionary[code])).toEqual(keys(schoolsDictionary.uz))

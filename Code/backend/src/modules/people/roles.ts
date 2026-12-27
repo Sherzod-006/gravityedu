@@ -26,3 +26,24 @@ export const ASSIGNABLE_ROLES: readonly RoleCode[] = ROLE_CODES.filter(
 export const CARD_ROLES: readonly RoleCode[] = ROLE_CODES.filter(
   (role) => !['SCHOOL_ADMIN', 'DIRECTOR', 'PARENT'].includes(role),
 );
+
+/** Rollar daraxti: raqam katta — yuqoriroq. Har kim faqat o‘zidan pastdagilarnikini ko‘radi. */
+const RANK: Record<RoleCode, number> = {
+  STUDENT: 0,
+  PARENT: 0,
+  TEACHER: 1,
+  ACCOUNTANT: 1,
+  ADMISSION_OFFICER: 1,
+  ACADEMIC_MANAGER: 2,
+  DIRECTOR: 3,
+  SCHOOL_ADMIN: 4,
+};
+
+const rankOf = (roles: readonly RoleCode[]) =>
+  Math.max(0, ...roles.map((role) => RANK[role]));
+
+/** Bir nechta roli bor odamning eng yuqorisi hisobga olinadi. */
+export const outranks = (
+  viewer: readonly RoleCode[],
+  subject: readonly RoleCode[],
+): boolean => rankOf(viewer) > rankOf(subject);

@@ -77,13 +77,63 @@ export const ACTIVITY = [
   { id: 'a3', occurredAt: '2026-12-20T05:00:00.000Z', action: 'SIGNED_UP', details: [], subjectName: null, atSchool: null },
 ]
 
+const NAMED = { publicId: '12345678', fullName: 'Aziza Karimova' }
+export const CHILD_LINKS = [
+  {
+    id: 'l1',
+    status: 'ACTIVE',
+    relationship: 'MOTHER',
+    createdAt: '2026-12-20T05:00:00.000Z',
+    publicId: USER.publicId,
+    child: {
+      fullName: USER.fullName,
+      schools: ['12-M'],
+      presence: { present: true, changedAt: '2026-12-27T03:05:00.000Z', school: SCHOOL.school },
+      passages: [
+        { direction: 'IN', occurredAt: '2026-12-27T03:05:00.000Z' },
+        { direction: 'OUT', occurredAt: '2026-12-27T08:10:00.000Z' },
+      ],
+    },
+  },
+  { id: 'l2', status: 'PENDING', relationship: 'MOTHER', createdAt: '2026-12-27T05:00:00.000Z', publicId: '11112222', child: null },
+  { id: 'l3', status: 'REJECTED', relationship: 'GUARDIAN', createdAt: '2026-12-27T05:00:00.000Z', publicId: '33334444', child: null },
+]
+export const GUARDIAN_LINKS = [
+  { id: 'g1', status: 'PENDING', relationship: 'MOTHER', createdAt: '2026-12-27T05:00:00.000Z', ...NAMED },
+  { id: 'g2', status: 'ACTIVE', relationship: 'FATHER', createdAt: '2026-12-20T05:00:00.000Z', ...NAMED, publicId: '22223333', fullName: 'Botir Karimov' },
+]
+const SCHOOL_LINK = {
+  relationship: 'MOTHER',
+  createdAt: '2026-12-27T05:00:00.000Z',
+  addedByStudent: false,
+  student: { publicId: USER.publicId, fullName: USER.fullName },
+  guardian: NAMED,
+  rejectionReason: null,
+  reasonHidden: false,
+}
+export const SCHOOL_LINKS = [
+  { ...SCHOOL_LINK, id: 's1', status: 'REJECTED', rejectionReason: 'Bu odamni tanimayman' },
+  { ...SCHOOL_LINK, id: 's2', status: 'REJECTED', reasonHidden: true },
+  { ...SCHOOL_LINK, id: 's3', status: 'ACTIVE', addedByStudent: true },
+]
+
 /** Kabinet sahifalarida (`/me`, `/school`) foydalanuvchi kirgan, qolganlarida mehmon. */
 export async function mockCabinet(page) {
   await page.route('**/api/auth/session', (route) => {
     const { pathname } = new URL(route.request().headers().referer)
-    const user = /^\/(me|school)(\/|$)/.test(pathname) ? USER : null
+    const user = /^\/(me|school|children|guardians|help\/services\/parent)(\/|$)/.test(pathname) ? USER : null
     return route.fulfill({ json: { user } })
   })
+  // Boshqa sahifalarda ro‘yxat bo‘sh: navbardagi kabinetlar soni o‘zgarmaydi.
+  const listOn = (path, items) => (route) => {
+    const { pathname } = new URL(route.request().headers().referer)
+    return route.fulfill({ json: { items: pathname === path ? items : [], nextCursor: null } })
+  }
+  await page.route('**/api/me/children', listOn('/children', CHILD_LINKS))
+  await page.route('**/api/me/guardians', listOn('/guardians', GUARDIAN_LINKS))
+  await page.route('**/api/schools/*/guardian-links?*', (route) =>
+    route.fulfill({ json: { items: SCHOOL_LINKS, nextCursor: null } }),
+  )
   await page.route('**/api/me/schools', (route) =>
     route.fulfill({ json: { items: [SCHOOL], nextCursor: null } }),
   )

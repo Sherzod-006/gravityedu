@@ -27,6 +27,8 @@ model Person {
   passages    GatePassage[]
   activity    ActivityEvent[]    @relation("actor")
   mentionedIn ActivityEvent[]    @relation("subject")
+  children    GuardianLink[]     @relation("guardian")
+  guardians   GuardianLink[]     @relation("student")
 }
 
 /// Profil rasmi: brauzer 256x256 JPEG qilib yuboradi. Hajm chegarasi migratsiyada (CHECK).
@@ -155,4 +157,41 @@ model ActivityEvent {
   placeSchool   School?  @relation("place", fields: [placeSchoolId], references: [id], onDelete: Restrict)
 
   @@index([personId, createdAt])
+}
+
+enum GuardianRelationship {
+  FATHER
+  MOTHER
+  GUARDIAN
+}
+
+enum GuardianLinkStatus {
+  PENDING
+  ACTIVE
+  REJECTED
+  ENDED
+}
+
+/// Ota-ona (yoki vasiy) va farzand bog'lanishi. Maktabga emas, shaxsga tegishli. Yozuv o'chirilmaydi.
+/// Ochiq bog'lanish yagonaligi va rad etish sababi sharti migratsiyada SQL bilan yozilgan.
+model GuardianLink {
+  id              String               @id @default(uuid()) @db.Uuid
+  createdAt       DateTime             @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime             @updatedAt @db.Timestamptz(3)
+  guardianId      String               @db.Uuid
+  guardian        Person               @relation("guardian", fields: [guardianId], references: [id], onDelete: Restrict)
+  studentId       String               @db.Uuid
+  student         Person               @relation("student", fields: [studentId], references: [id], onDelete: Restrict)
+  relationship    GuardianRelationship
+  status          GuardianLinkStatus
+  /// Farzandning o'zi qo'shgan: ota-onadan so'ralmagan.
+  addedByStudent  Boolean
+  /// Faqat rad etilganda. Kim ko'rishi rollar daraxtiga bog'liq (people/roles.ts).
+  rejectionReason String?
+  /// So'rov kuni, qabul qilingach qabul kuni.
+  startsOn        DateTime             @db.Date
+  endsOn          DateTime?            @db.Date
+
+  @@index([guardianId])
+  @@index([studentId])
 }

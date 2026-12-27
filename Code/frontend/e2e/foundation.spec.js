@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test'
 import { mockCabinet, USER } from './support/mocks.js'
 
 const WIDTHS = [320, 375, 768, 1024, 1440, 1920]
-const PAGES = ['/', '/schools', '/me', '/me?tab=security', '/me?tab=activity', '/me?tab=appearance', '/platform', '/school/demo', '/school/demo/staff', '/school/demo/students', '/school/demo/people/48271935', '/school/demo/gate', '/school/demo/finance', '/design', '/yoq']
+const PAGES = ['/', '/schools', '/me', '/me?tab=security', '/me?tab=activity', '/me?tab=appearance', '/help', '/help/services', '/help/services/parent', '/children', '/guardians', '/platform', '/school/demo', '/school/demo/parents', '/school/demo/staff', '/school/demo/students', '/school/demo/people/48271935', '/school/demo/gate', '/school/demo/finance', '/design', '/yoq']
 
 const LANGUAGES = {
   ru: { h1: 'Найдите школу', button: 'Войти', language: 'Язык', submit: 'Войти в аккаунт' },
@@ -24,6 +24,8 @@ const settled = async (page, path) => {
   if (path === '/school/demo') await expect(page.locator('main h3')).toHaveCount(6)
   if (path === '/school/demo') await expect(page.getByText('96')).toBeVisible()
   if (/activity|people/.test(path)) await expect(page.getByRole('main').getByRole('list').last().getByRole('listitem')).toHaveCount(3)
+  if (/^\/(children|guardians)/.test(path)) await expect(page.getByText(path === '/children' ? 'ID 3333 4444' : 'Botir Karimov')).toBeVisible()
+  if (/parents/.test(path)) await expect(page.locator('main tbody tr')).toHaveCount(3)
   if (/staff|students/.test(path)) await expect(page.locator('main tbody tr')).toHaveCount(1)
 }
 
@@ -55,12 +57,15 @@ test('matn 200% kattalashganda sahifa sig‘adi', async ({ page }) => {
   }
 })
 
-for (const colorScheme of ['light', 'dark']) {
-  for (const width of [320, 1280]) {
-    test(`axe: ${colorScheme}, ${width}px`, async ({ page }) => {
+// Axe sekin: hamma sahifa bitta testga sig‘maydi, qismlar parallel ishlaydi.
+const AXE_PARTS = [0, 1, 2].map((part) => PAGES.filter((_, i) => i % 3 === part))
+
+for (const [part, pages] of AXE_PARTS.entries()) {
+  for (const [colorScheme, width] of [['light', 320], ['light', 1280], ['dark', 320], ['dark', 1280]]) {
+    test(`axe ${part + 1}: ${colorScheme}, ${width}px`, async ({ page }) => {
       await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' })
       await page.setViewportSize({ width, height: 800 })
-      for (const path of PAGES) {
+      for (const path of pages) {
         await page.goto(path)
         await expect(page.locator('h1')).toBeVisible()
         await settled(page, path)
@@ -184,7 +189,7 @@ for (const [code, texts] of Object.entries(LANGUAGES)) {
       if (code === 'ru' && path !== '/design') {
         const main = await page.locator('main').innerText()
         // Nomlar va uchala tilda bir xil yoziladigan so‘zlar.
-        const same = ['GravityEdu', USER.fullName, USER.email, 'Email', 'English', 'O‘zbekcha']
+        const same = ['GravityEdu', USER.fullName, USER.email, 'Email', 'English', 'O‘zbekcha', 'Aziza Karimova', 'Botir Karimov', 'Bu odamni tanimayman']
         const rest = same.reduce((text, word) => text.replaceAll(word, ''), main)
         expect(rest, path).not.toMatch(/[a-z]{3}/i)
       }

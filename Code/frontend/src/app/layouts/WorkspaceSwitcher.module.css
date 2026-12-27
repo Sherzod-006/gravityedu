@@ -72,6 +72,11 @@
   overflow-wrap: anywhere;
 }
 
+.personalIcon {
+  color: var(--muted);
+  vertical-align: -0.25em;
+}
+
 .roles {
   grid-column: 1;
   color: var(--muted);

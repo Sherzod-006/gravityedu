@@ -17,7 +17,7 @@
 <p align="center"><a href="#features">Imkoniyatlar</a> · <a href="#screenshots">Ko‘rinishi</a> · <a href="#start">Ishga tushirish</a> · <a href="#architecture">Arxitektura</a> · <a href="#roadmap">Yo‘l xaritasi</a></p>
 
 > [!NOTE]
-> **Loyiha ishlab chiqilmoqda.** Hozir texnik va dizayn poydevori, email orqali kirish, himoyalangan maktab kabineti, ID orqali rol berish, QR kartali turniket, faoliyat tarixi va diagrammali administrator paneli tayyor. Quyidagi modullar rejalashtirilgan, hali qurilmagan. Email tasdig‘i va parol urinishlari cheklovi hali yo‘q, shuning uchun ilovani internetga chiqarmang.
+> **Loyiha ishlab chiqilmoqda.** Hozir texnik va dizayn poydevori, email orqali kirish, himoyalangan maktab kabineti, ID orqali rol berish, QR kartali turniket, faoliyat tarixi, ota-onani farzandi bilan bog‘lash va diagrammali administrator paneli tayyor. Quyidagi modullar rejalashtirilgan, hali qurilmagan. Email tasdig‘i va parol urinishlari cheklovi hali yo‘q, shuning uchun ilovani internetga chiqarmang.
 
 <a id="features"></a>
 

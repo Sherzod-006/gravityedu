@@ -11,7 +11,7 @@ import { platformNav, schoolNav, visibleTo } from '../navigation.js'
 import { PublicLayout } from './PublicLayout.jsx'
 import { WorkspaceLayout } from './WorkspaceLayout.jsx'
 
-/** Shaxsiy profil: yon menyusiz. Rol so‘rovlari va arizalar o‘z moduli bilan qo‘shiladi. */
+/** Shaxsiy sahifalar (profil, farzandlarim, ota-onam): yon menyusiz, kirish talab qilinadi. */
 export function PersonalLayout() {
   return (
     <RequireSession frame={PublicLayout}>

@@ -104,6 +104,11 @@ try {
       await tx.activityEvent.deleteMany({
         where: { OR: [{ personId: { in: ids } }, { subjectId: { in: ids } }] },
       });
+      await tx.guardianLink.deleteMany({
+        where: {
+          OR: [{ guardianId: { in: ids } }, { studentId: { in: ids } }],
+        },
+      });
       await tx.gatePassage.deleteMany({ where: { personId: { in: ids } } });
       await tx.schoolMembership.deleteMany({
         where: { personId: { in: ids } },

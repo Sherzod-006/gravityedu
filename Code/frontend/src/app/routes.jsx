@@ -1,4 +1,7 @@
 import { GatePage } from '../features/attendance/pages/GatePage.jsx'
+import { ChildrenPage } from '../features/guardians/pages/ChildrenPage.jsx'
+import { HelpPage, RequestChildPage, ServicesPage } from '../features/guardians/pages/HelpPages.jsx'
+import { SchoolGuardiansPage } from '../features/guardians/pages/SchoolGuardiansPage.jsx'
 import { MembersPage } from '../features/schools/pages/MembersPage.jsx'
 import { PersonalLayout, PlatformLayout, SchoolLayout } from './layouts/areas.jsx'
 import { PublicLayout } from './layouts/PublicLayout.jsx'
@@ -7,6 +10,7 @@ import {
   ErrorPage,
   HomePage,
   LoadingPage,
+  MyGuardiansPage,
   NotFoundPage,
   PendingPage,
   ProfilePage,
@@ -55,6 +59,7 @@ const SCHOOL_PAGES = {
   // `key`: bir sahifadan ikkinchisiga o‘tganda qidiruv tozalanadi.
   staff: <MembersPage key="staff" group="staff" />,
   students: <MembersPage key="students" group="students" />,
+  parents: <SchoolGuardiansPage />,
   gate: <GatePage />,
 }
 
@@ -65,9 +70,14 @@ export const routes = [
       path: to.slice(1),
       element: <PendingPage title={label} />,
     })),
+    { path: 'help', element: <HelpPage /> },
+    { path: 'help/services', element: <ServicesPage /> },
     ...(import.meta.env.DEV ? [designRoute] : []),
   ]),
   area('/me', <PersonalLayout />, [{ index: true, element: <ProfilePage /> }]),
+  area('/children', <PersonalLayout />, [{ index: true, element: <ChildrenPage /> }]),
+  area('/guardians', <PersonalLayout />, [{ index: true, element: <MyGuardiansPage /> }]),
+  area('/help/services/parent', <PersonalLayout />, [{ index: true, element: <RequestChildPage /> }]),
   area('/platform', <PlatformLayout />, pending(platformNav)),
   area('/school/:schoolId', <SchoolLayout />, [
     ...withReady(SCHOOL_PAGES, schoolNav),

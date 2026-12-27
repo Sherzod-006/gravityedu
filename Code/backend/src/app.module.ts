@@ -6,6 +6,7 @@ import { createValidationPipe } from './common/validation/validation.pipe.js';
 import { validateEnv } from './config/env.js';
 import { HealthController } from './health/health.controller.js';
 import { AuthModule } from './modules/auth/auth.module.js';
+import { GuardiansModule } from './modules/guardians/guardians.module.js';
 import { ReportingModule } from './modules/reporting/reporting.module.js';
 import { SchoolsModule } from './modules/schools/schools.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
@@ -17,6 +18,7 @@ import { PrismaModule } from './prisma/prisma.module.js';
     AuthModule,
     SchoolsModule,
     ReportingModule,
+    GuardiansModule,
   ],
   controllers: [HealthController],
   providers: [

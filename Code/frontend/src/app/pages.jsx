@@ -7,10 +7,14 @@ import { useActivityTexts } from '../features/activity/texts.js'
 import { MyPresence } from '../features/attendance/components/MyPresence.jsx'
 import { PresentNow } from '../features/attendance/components/PresentNow.jsx'
 import { SchoolCard } from '../features/attendance/components/SchoolCard.jsx'
+import { useSession } from '../features/auth/api.js'
 import { ProfileView } from '../features/auth/components/ProfileView.jsx'
+import { ParentNotice } from '../features/guardians/components/Notices.jsx'
+import { GuardiansPage } from '../features/guardians/pages/GuardiansPage.jsx'
 import { PreferencesCard } from '../features/preferences/components/PreferencesCard.jsx'
 import { usePreferencesTexts } from '../features/preferences/texts.js'
 import { SchoolStatistics } from '../features/reporting/components/SchoolStatistics.jsx'
+import { useMySchools, useMySchoolsQuery } from '../features/schools/api.js'
 import { MyRoles } from '../features/schools/components/MyRoles.jsx'
 import { DashboardPage } from '../features/schools/pages/DashboardPage.jsx'
 import { MemberPage } from '../features/schools/pages/MemberPage.jsx'
@@ -18,13 +22,24 @@ import { useLanguage } from '../lib/i18n.js'
 import { BRAND, useTexts } from '../lib/texts.js'
 import styles from './pages.module.css'
 
+/** `isNew` ro‘yxat kelgach aniqlanadi: xodimga yangi foydalanuvchi eslatmasi bir lahza ham chiqmasin. */
+function HomeNotice() {
+  return <ParentNotice isNew={useMySchoolsQuery().data?.items.length === 0} />
+}
+
+export function MyGuardiansPage() {
+  return <GuardiansPage isStudent={useMySchools().some(({ roles }) => roles.includes('STUDENT'))} />
+}
+
 export function HomePage() {
   const texts = useTexts()
+  const user = useSession().data?.user
   return (
     <div className={styles.home}>
       <title>{BRAND}</title>
       <h1 className={styles.display}>{texts.home.title}</h1>
       <p className={styles.lead}>{texts.home.lead}</p>
+      {user && <HomeNotice />}
     </div>
   )
 }
