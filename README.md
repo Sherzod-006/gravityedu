@@ -94,6 +94,16 @@ Rasmlar GitHub mavzuingizga qarab yorug‘ yoki qorong‘i bo‘ladi. Interfeys 
 </details>
 
 <details>
+<summary><b>Shaxsiy profil</b></summary>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/profile-dark.png">
+  <img src="docs/images/profile-light.png" alt="Shaxsiy profil" width="100%">
+</picture>
+
+</details>
+
+<details>
 <summary><b>Dizayn tizimi</b></summary>
 
 <picture>

@@ -94,6 +94,16 @@ The images follow your GitHub theme, light or dark. The interface is available i
 </details>
 
 <details>
+<summary><b>Personal profile</b></summary>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/profile-dark.png">
+  <img src="docs/images/profile-light.png" alt="Personal profile" width="100%">
+</picture>
+
+</details>
+
+<details>
 <summary><b>Design system</b></summary>
 
 <picture>

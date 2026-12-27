@@ -94,6 +94,16 @@ flowchart LR
 </details>
 
 <details>
+<summary><b>Личный профиль</b></summary>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/profile-dark.png">
+  <img src="docs/images/profile-light.png" alt="Личный профиль" width="100%">
+</picture>
+
+</details>
+
+<details>
 <summary><b>Дизайн-система</b></summary>
 
 <picture>
