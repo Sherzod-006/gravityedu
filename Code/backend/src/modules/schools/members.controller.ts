@@ -79,7 +79,7 @@ export class MembersController {
     const roles = member.roles.map(({ roleCode }) => roleCode);
     return {
       ...member,
-      presence: await this.presence.mine(schoolId, member.id, roles),
+      presence: await this.presence.ofMember(schoolId, member.id, roles),
     };
   }
 

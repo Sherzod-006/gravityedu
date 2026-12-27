@@ -8,19 +8,30 @@ test.beforeEach(({ page }) => mockCabinet(page))
 const enterAs = (page, ...roles) =>
   page.route('**/api/schools/*/workspace', (route) => route.fulfill({ json: { ...SCHOOL, roles } }))
 
-test('o‘quvchi kartasida chiroq turniketdan keyin o‘zi yonadi', async ({ page }) => {
+test('bosh sahifa navbaridagi chiroq turniketdan keyin o‘zi yonadi, kabinetda yo‘q', async ({ page }) => {
   await enterAs(page, 'STUDENT')
-  let presence = { present: false, changedAt: null }
-  await page.route('**/api/schools/*/my-presence', (route) => route.fulfill({ json: { presence } }))
+  let presence = { present: false, changedAt: null, school: null }
+  await page.route('**/api/auth/session', (route) => route.fulfill({ json: { user: USER } }))
+  await page.route('**/api/me/presence', (route) => route.fulfill({ json: { presence } }))
+  await page.goto('/')
+  const banner = page.getByRole('banner')
+  const light = (text) => banner.getByText(text, { exact: true }).locator('xpath=preceding-sibling::span')
+  const look = (text) =>
+    light(text).evaluate((node) => {
+      const { backgroundColor, animationName } = getComputedStyle(node)
+      return { color: backgroundColor, blinks: animationName !== 'none' }
+    })
+  await expect(banner.getByText('Maktabda emas')).toBeVisible()
+  const off = await look('Maktabda emas')
+  presence = { ...presence, present: true }
+  await expect(banner.getByText('Maktabda', { exact: true })).toBeVisible({ timeout: 8000 })
+  const on = await look('Maktabda')
+  expect([off.blinks, on.blinks]).toEqual([false, true])
+  expect(on.color).not.toBe(off.color)
+
   await page.goto('/school/demo')
-  const card = page.getByRole('region', { name: 'Maktab kartasi' })
-  await expect(card.getByRole('status')).toHaveText('Maktabda emas')
-  await expect(card).toContainText('4827 1935')
-  const at = new Date(2026, 11, 27, 9, 5).toISOString()
-  presence = { present: true, changedAt: at }
-  await expect(card.getByRole('status')).toHaveText('Maktabda, soat 09:05 da keldi', { timeout: 8000 })
-  presence = { present: false, changedAt: at }
-  await expect(card.getByRole('status')).toHaveText('Maktabda emas, soat 09:05 da ketdi', { timeout: 8000 })
+  await expect(page.getByRole('region', { name: 'Maktab kartasi' })).toContainText('4827 1935')
+  await expect(page.getByText(/^Maktabda/)).toHaveCount(0)
 })
 
 test('kartadagi QR kod o‘qiladi va ID ni beradi', async ({ page }) => {

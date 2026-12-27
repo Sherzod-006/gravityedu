@@ -45,10 +45,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-.presence span {
-  font-size: var(--text-section);
-}
-
 .hint {
   color: var(--muted);
   font-size: var(--text-caption);

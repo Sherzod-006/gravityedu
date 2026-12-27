@@ -31,6 +31,9 @@
   right: 0.25rem;
   bottom: 0.25rem;
   display: flex;
+  --light-size: 0.75rem;
+
+  padding: 2px;
   background: var(--surface);
   border-radius: 50%;
 }
@@ -71,6 +74,7 @@
 
   .presence {
     position: static;
+    padding: 0;
     background: none;
   }
 

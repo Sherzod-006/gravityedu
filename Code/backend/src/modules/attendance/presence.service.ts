@@ -129,8 +129,8 @@ export class PresenceService {
     };
   }
 
-  /** Kirgan shaxsning o‘zi. Karta berilmaydigan rolda `null`. */
-  async mine(
+  /** Bitta a’zoning shu maktabdagi holati. Karta berilmaydigan rolda `null`. */
+  async ofMember(
     schoolId: string,
     personId: string,
     roles: readonly RoleCode[],

@@ -4,20 +4,12 @@ import { pollEvery } from '../../lib/poll.js'
 
 const path = (schoolId, rest) => `/schools/${encodeURIComponent(schoolId)}/${rest}`
 
-/** Kirgan shaxsning o‘zi maktabdami. Turniketdan o‘tgach chiroq bir necha soniyada o‘zgaradi. */
-export const useMyPresence = (schoolId) =>
-  useQuery({
-    queryKey: ['schools', schoolId, 'my-presence'],
-    queryFn: ({ signal }) => api(path(schoolId, 'my-presence'), { signal }),
-    refetchInterval: pollEvery(5000),
-  })
-
-/** Istalgan maktabida: navbar va profil uchun. Kartasi yo‘q odamda `null`. */
+/** Istalgan maktabida: bosh sahifa navbari va profil uchun. Turniketdan o‘tgach bir necha soniyada o‘zgaradi. Kartasi yo‘q odamda `null`. */
 export const useWhereabouts = () =>
   useQuery({
     queryKey: ['whereabouts'],
     queryFn: ({ signal }) => api('/me/presence', { signal }),
-    refetchInterval: pollEvery(10_000),
+    refetchInterval: pollEvery(5000),
   })
 
 /** Hozir maktabda nechta odam bor. */
@@ -35,7 +27,7 @@ export function usePass(schoolId) {
     mutationFn: (code) => api(path(schoolId, 'gate-passages'), { method: 'POST', body: { code } }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['whereabouts'] })
-      for (const key of ['my-presence', 'presence', 'members']) {
+      for (const key of ['presence', 'members']) {
         queryClient.invalidateQueries({ queryKey: ['schools', schoolId, key] })
       }
     },

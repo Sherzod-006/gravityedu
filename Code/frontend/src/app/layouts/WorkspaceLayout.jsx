@@ -1,7 +1,6 @@
 import { NavLink, Outlet, ScrollRestoration } from 'react-router'
 import { Icon } from '../../components/Icon.jsx'
 import { IconButton } from '../../components/IconButton.jsx'
-import { MyPresence } from '../../features/attendance/components/MyPresence.jsx'
 import { AccountControl } from '../../features/auth/components/AccountControl.jsx'
 import { ProfileReminder } from '../../features/auth/components/ProfileReminder.jsx'
 import { cx } from '../../lib/cx.js'
@@ -51,7 +50,7 @@ export function WorkspaceLayout({ base, context, role, groups, outletContext }) 
         <div className={styles.headerActions}>
           <WorkspaceSwitcher />
           <LanguageSwitcher />
-          <AccountControl presence={<MyPresence />} />
+          <AccountControl />
           <MenuButton
             ref={menuButtonRef}
             open={menuOpen}

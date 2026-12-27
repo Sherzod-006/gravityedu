@@ -103,9 +103,6 @@ export async function mockCabinet(page) {
   await page.route(/\/api\/schools\/[^/]+\/members\/\d+$/, (route) =>
     route.fulfill({ json: { ...MEMBER, presence: { present: true, changedAt: null } } }),
   )
-  await page.route('**/api/schools/*/my-presence', (route) =>
-    route.fulfill({ json: { presence: { present: true, changedAt: '2026-12-27T04:05:00.000Z' } } }),
-  )
   await page.route('**/api/schools/*/presence', (route) => route.fulfill({ json: PRESENT }))
   await page.route('**/api/schools/*/members?*', (route) =>
     route.fulfill({ json: { items: [MEMBER], nextCursor: null } }),

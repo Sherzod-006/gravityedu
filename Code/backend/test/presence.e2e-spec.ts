@@ -74,7 +74,12 @@ describe('Turniket va maktabda borlik (e2e)', () => {
   const tap = (person: { publicId: string }, as = admin) =>
     call('post', '/gate-passages', as).send({ code: person.publicId });
   const mine = async (person: Person) =>
-    (await call('get', '/my-presence', person).expect(200)).body.presence;
+    (
+      await request(app.getHttpServer())
+        .get('/me/presence')
+        .set('Cookie', person.cookie)
+        .expect(200)
+    ).body.presence;
   /** Oldingi o‘tishlarni vaqtda orqaga suradi: takror himoyasi ish bermasin. */
   const wait = async (ms = 60_000) => {
     for (const { id, occurredAt } of await prisma.gatePassage.findMany()) {
@@ -88,7 +93,10 @@ describe('Turniket va maktabda borlik (e2e)', () => {
   it('kirganda belgi yonadi, chiqqanda o‘chadi, tarix qoladi', async () => {
     const pupil = await register('Bola');
     await join(pupil, 'STUDENT');
-    expect(await mine(pupil)).toEqual({ present: false, changedAt: null });
+    expect(await mine(pupil)).toMatchObject({
+      present: false,
+      changedAt: null,
+    });
 
     // Bir tegishda ikki marta o‘qilgan karta va parallel so‘rovlar bitta o‘tish.
     const taps = await Promise.all([tap(pupil), tap(pupil), tap(pupil)]);
@@ -100,7 +108,7 @@ describe('Turniket va maktabda borlik (e2e)', () => {
       });
     }
     expect(await prisma.gatePassage.count()).toBe(1);
-    expect(await mine(pupil)).toEqual({
+    expect(await mine(pupil)).toMatchObject({
       present: true,
       changedAt: taps[0].body.occurredAt,
     });
@@ -126,7 +134,10 @@ describe('Turniket va maktabda borlik (e2e)', () => {
         occurredAt: new Date(startOfToday().getTime() - 1),
       },
     });
-    expect(await mine(pupil)).toEqual({ present: false, changedAt: null });
+    expect(await mine(pupil)).toMatchObject({
+      present: false,
+      changedAt: null,
+    });
     expect((await tap(pupil)).body.direction).toBe('IN');
   });
 
@@ -171,9 +182,8 @@ describe('Turniket va maktabda borlik (e2e)', () => {
     // O‘quvchi o‘zini o‘zi belgilay olmaydi va umumiy sonlarni ko‘rmaydi.
     await tap(pupil, pupil).expect(403);
     await call('get', '/presence', pupil).expect(403);
-    await call('get', '/my-presence', stranger).expect(403);
     await request(app.getHttpServer())
-      .get(`/schools/${schoolId}/my-presence`)
+      .get(`/schools/${schoolId}/presence`)
       .expect(401);
     expect(await prisma.gatePassage.count()).toBe(0);
   });

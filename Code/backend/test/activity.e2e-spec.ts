@@ -72,8 +72,6 @@ describe('Faoliyat tarixi (e2e)', () => {
 
   const tap = (person: { publicId: string }, as = admin) =>
     call('post', '/gate-passages', as).send({ code: person.publicId });
-  const mine = async (person: Person) =>
-    (await call('get', '/my-presence', person).expect(200)).body.presence;
   /** Oldingi o‘tishlarni vaqtda orqaga suradi: takror himoyasi ish bermasin. */
   const wait = async (ms = 60_000) => {
     for (const { id, occurredAt } of await prisma.gatePassage.findMany()) {
