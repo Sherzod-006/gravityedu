@@ -5,6 +5,9 @@ import { StateView } from '../components/StateView.jsx'
 import { LogoutButton } from '../features/auth/components/LogoutButton.jsx'
 import { PasswordCard } from '../features/auth/components/PasswordCard.jsx'
 import { ProfileCard } from '../features/auth/components/ProfileCard.jsx'
+import { SessionsCard } from '../features/auth/components/SessionsCard.jsx'
+import { PreferencesCard } from '../features/preferences/components/PreferencesCard.jsx'
+import { MyRolesCard } from '../features/schools/components/MyRolesCard.jsx'
 import { useLanguage } from '../lib/i18n.js'
 import { BRAND, useTexts } from '../lib/texts.js'
 import styles from './pages.module.css'
@@ -26,7 +29,10 @@ export function ProfilePage() {
     <>
       <PageHeader title={shell.profile} />
       <ProfileCard />
+      <MyRolesCard />
+      <PreferencesCard />
       <PasswordCard />
+      <SessionsCard />
       <div>
         <LogoutButton />
       </div>

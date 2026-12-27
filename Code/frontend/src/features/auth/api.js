@@ -31,18 +31,48 @@ export const useEnter = () =>
     api(`/auth/${mode}`, { method: 'POST', body: values }),
   )
 
-/** Ism o‘zgaradi, sessiya va boshqa kesh o‘z joyida qoladi. */
-export function useRename() {
+/** Ism yoki email o‘zgaradi, sessiya va boshqa kesh o‘z joyida qoladi. */
+function useProfileMutation(mutationFn) {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (values) => api('/me', { method: 'PATCH', body: values }),
+    mutationFn,
     onSuccess: (session) => queryClient.setQueryData(SESSION_KEY, session),
   })
 }
 
-export const useChangePassword = () =>
-  useMutation({
-    mutationFn: (values) => api('/me/password', { method: 'POST', body: values }),
+export const useRename = () =>
+  useProfileMutation((values) => api('/me', { method: 'PATCH', body: values }))
+
+export const useChangeEmail = () =>
+  useProfileMutation((values) => api('/me/email', { method: 'POST', body: values }))
+
+const DEVICES_KEY = ['devices']
+
+/** Hisob ochiq turgan joylar, eng yangisi birinchi. */
+export const useDeviceSessions = () =>
+  useQuery({
+    queryKey: DEVICES_KEY,
+    queryFn: ({ signal }) => api('/me/sessions', { signal }),
   })
+
+/** `id` berilmasa joriysidan boshqa hammasi yopiladi. */
+export function useCloseSessions() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (id) => api(id ? `/me/sessions/${id}` : '/me/sessions', { method: 'DELETE' }),
+    onSuccess: (sessions) => queryClient.setQueryData(DEVICES_KEY, sessions),
+  })
+}
+
+/** Parol almashganda server boshqa seanslarni yopadi. */
+export function useChangePassword() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (values) => api('/me/password', { method: 'POST', body: values }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: DEVICES_KEY })
+    },
+  })
+}
 
 export const useLogout = () => useSessionMutation(() => api('/auth/logout', { method: 'POST' }))

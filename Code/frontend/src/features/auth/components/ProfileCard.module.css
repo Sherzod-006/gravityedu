@@ -26,13 +26,13 @@
   max-width: 28rem;
 }
 
-.nameRow {
+.row {
   display: flex;
   align-items: center;
   gap: var(--space-1);
 }
 
-.nameRow h2 {
+.row > :first-child {
   min-width: 0;
   overflow-wrap: anywhere;
 }

@@ -3,6 +3,7 @@ import { useLanguage } from '../../lib/i18n.js'
 export const schoolsDictionary = {
   uz: {
     mine: 'Kabinetlarim',
+    myRoles: 'Rollarim',
     workspaces: 'Kabinetlar',
     morning: (name) => `Xayrli tong, ${name}!`,
     day: (name) => `Xayrli kun, ${name}!`,
@@ -12,8 +13,6 @@ export const schoolsDictionary = {
     nothingFound: 'Bunday bo‘lim topilmadi',
     clearSearch: 'Qidiruvni tozalash',
     soon: 'Tez orada',
-    none: 'Sizda hali maktab kabineti yo‘q',
-    noneHint: 'Maktab rolingizni tasdiqlagach, kabinet shu yerda chiqadi.',
     denied: 'Bu kabinetga ruxsatingiz yo‘q',
     deniedHint: 'Kabinet faqat maktab a’zolariga ochiladi. Rol kerak bo‘lsa, maktabingizga murojaat qiling.',
     roles: {
@@ -29,6 +28,7 @@ export const schoolsDictionary = {
   },
   ru: {
     mine: 'Мои кабинеты',
+    myRoles: 'Мои роли',
     workspaces: 'Кабинеты',
     morning: (name) => `Доброе утро, ${name}!`,
     day: (name) => `Добрый день, ${name}!`,
@@ -38,8 +38,6 @@ export const schoolsDictionary = {
     nothingFound: 'Такого раздела нет',
     clearSearch: 'Очистить поиск',
     soon: 'Скоро',
-    none: 'У вас пока нет кабинета школы',
-    noneHint: 'Он появится здесь, когда школа подтвердит вашу роль.',
     denied: 'У вас нет доступа к этому кабинету',
     deniedHint: 'Кабинет открыт только участникам школы. Если вам нужна роль, обратитесь в школу.',
     roles: {
@@ -55,6 +53,7 @@ export const schoolsDictionary = {
   },
   en: {
     mine: 'My workspaces',
+    myRoles: 'My roles',
     workspaces: 'Workspaces',
     morning: (name) => `Good morning, ${name}!`,
     day: (name) => `Good afternoon, ${name}!`,
@@ -64,8 +63,6 @@ export const schoolsDictionary = {
     nothingFound: 'No matching section',
     clearSearch: 'Clear search',
     soon: 'Coming soon',
-    none: 'You don’t have a school workspace yet',
-    noneHint: 'It will appear here once a school confirms your role.',
     denied: 'You don’t have access to this workspace',
     deniedHint: 'Only members of the school can open it. If you need a role, contact your school.',
     roles: {
@@ -82,5 +79,3 @@ export const schoolsDictionary = {
 }
 
 export const useSchoolsTexts = () => schoolsDictionary[useLanguage()]
-
-export const roleNames = (t, roles) => roles.map((role) => t.roles[role] ?? role).join(', ')

@@ -5,7 +5,9 @@ import { AppException } from '../../common/errors/app.exception.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { PeopleService } from '../people/people.service.js';
 import type {
+  ChangeEmailDto,
   ChangePasswordDto,
+  DeviceSessionDto,
   LoginDto,
   RegisterDto,
   UserDto,
@@ -32,6 +34,20 @@ const toUser = ({ email, person }: AccountWithPerson): UserDto => ({
   email,
 });
 
+/** Email yagonaligi buzilsa tushunarli xato, boshqa holda asl xato. */
+function emailTaken(error: unknown): unknown {
+  if (
+    !(error instanceof Prisma.PrismaClientKnownRequestError) ||
+    error.code !== 'P2002'
+  ) {
+    return error;
+  }
+  const message = 'Bu email bilan hisob ochilgan.';
+  return new AppException(HttpStatus.CONFLICT, 'EMAIL_TAKEN', message, {
+    email: [message],
+  });
+}
+
 @Injectable()
 export class AuthService {
   // Hisob topilmaganda ham parol tekshiriladi: javob vaqti email borligini oshkor qilmaydi.
@@ -54,16 +70,7 @@ export class AuthService {
         return this.openSession(tx, account);
       });
     } catch (error) {
-      if (
-        error instanceof Prisma.PrismaClientKnownRequestError &&
-        error.code === 'P2002'
-      ) {
-        const message = 'Bu email bilan hisob ochilgan. Tizimga kiring.';
-        throw new AppException(HttpStatus.CONFLICT, 'EMAIL_TAKEN', message, {
-          email: [message],
-        });
-      }
-      throw error;
+      throw emailTaken(error);
     }
   }
 
@@ -95,20 +102,7 @@ export class AuthService {
     token: string | undefined,
     dto: ChangePasswordDto,
   ): Promise<void> {
-    const account = await this.prisma.account.findUniqueOrThrow({
-      where: { personId },
-    });
-    if (!(await verifyPassword(dto.currentPassword, account.passwordHash))) {
-      const message = 'Hozirgi parol noto‘g‘ri.';
-      throw new AppException(
-        HttpStatus.BAD_REQUEST,
-        'WRONG_PASSWORD',
-        message,
-        {
-          currentPassword: [message],
-        },
-      );
-    }
+    const account = await this.confirmPassword(personId, dto.currentPassword);
     const passwordHash = await hashPassword(dto.newPassword);
     await this.prisma.$transaction([
       this.prisma.account.update({
@@ -122,6 +116,52 @@ export class AuthService {
         },
       }),
     ]);
+  }
+
+  async changeEmail(personId: string, dto: ChangeEmailDto): Promise<UserDto> {
+    const { id } = await this.confirmPassword(personId, dto.currentPassword);
+    try {
+      const account = await this.prisma.account.update({
+        where: { id },
+        data: { email: dto.email },
+        include: { person: true },
+      });
+      return toUser(account);
+    } catch (error) {
+      throw emailTaken(error);
+    }
+  }
+
+  /** Amaldagi sessiyalar, eng yangisi birinchi. */
+  async listSessions(
+    personId: string,
+    token: string | undefined,
+  ): Promise<DeviceSessionDto[]> {
+    const sessions = await this.prisma.session.findMany({
+      where: { account: { personId }, expiresAt: { gt: new Date() } },
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+    });
+    const current = hashToken(token ?? '');
+    return sessions.map(({ id, createdAt, tokenHash }) => ({
+      id,
+      createdAt,
+      current: tokenHash === current,
+    }));
+  }
+
+  /** Faqat o‘z sessiyasini yopadi. `id` berilmasa joriysidan boshqa hammasini. */
+  async closeSessions(
+    personId: string,
+    token: string | undefined,
+    id?: string,
+  ): Promise<void> {
+    await this.prisma.session.deleteMany({
+      where: {
+        id,
+        account: { personId },
+        tokenHash: { not: hashToken(token ?? '') },
+      },
+    });
   }
 
   async logout(token: string | undefined): Promise<void> {
@@ -138,6 +178,28 @@ export class AuthService {
       include: { account: { include: { person: true } } },
     });
     return session && toUser(session.account);
+  }
+
+  private async confirmPassword(
+    personId: string,
+    password: string,
+  ): Promise<AccountWithPerson> {
+    const account = await this.prisma.account.findUniqueOrThrow({
+      where: { personId },
+      include: { person: true },
+    });
+    if (!(await verifyPassword(password, account.passwordHash))) {
+      const message = 'Hozirgi parol noto‘g‘ri.';
+      throw new AppException(
+        HttpStatus.BAD_REQUEST,
+        'WRONG_PASSWORD',
+        message,
+        {
+          currentPassword: [message],
+        },
+      );
+    }
+    return account;
   }
 
   private async openSession(

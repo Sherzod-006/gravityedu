@@ -63,3 +63,20 @@ export class ChangePasswordDto {
   @MaxLength(128, { message: 'Parol 128 ta belgidan oshmasin.' })
   newPassword: string;
 }
+
+export class ChangeEmailDto {
+  @Transform(normalizeEmail)
+  @IsEmail({}, { message: 'Email manzilini to‘g‘ri kiriting.' })
+  email: string;
+
+  @IsString({ message: 'Hozirgi parolni kiriting.' })
+  @IsNotEmpty({ message: 'Hozirgi parolni kiriting.' })
+  @MaxLength(128, { message: 'Parol 128 ta belgidan oshmasin.' })
+  currentPassword: string;
+}
+
+export interface DeviceSessionDto {
+  id: string;
+  createdAt: Date;
+  current: boolean;
+}

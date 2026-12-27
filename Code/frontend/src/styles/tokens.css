@@ -2,18 +2,18 @@
 :root {
   color-scheme: light dark;
 
-  --background: #f5f6f8;
-  --surface: #ffffff;
-  --text: #16191f;
-  --muted: #5b6472;
-  --primary: #1f5fbf;
-  --on-primary: #ffffff;
-  --success: #1b7a43;
-  --warning: #8f5600;
-  --danger: #b8302a;
-  --on-danger: #ffffff;
-  --border: #d5dae1; /* ajratuvchi chiziq */
-  --border-control: #7c8696; /* input chegarasi, 3:1 */
+  --background: light-dark(#f5f6f8, #101318);
+  --surface: light-dark(#ffffff, #1a1e25);
+  --text: light-dark(#16191f, #eceff3);
+  --muted: light-dark(#5b6472, #a3acb9);
+  --primary: light-dark(#1f5fbf, #7fb0f5);
+  --on-primary: light-dark(#ffffff, #0e1a2b);
+  --success: light-dark(#1b7a43, #6ccb92);
+  --warning: light-dark(#8f5600, #e5b05a);
+  --danger: light-dark(#b8302a, #f2938c);
+  --on-danger: light-dark(#ffffff, #2b0e0c);
+  --border: light-dark(#d5dae1, #2f3641); /* ajratuvchi chiziq */
+  --border-control: light-dark(#7c8696, #7a8494); /* input chegarasi, 3:1 */
 
   /* Hosila ranglar: ikkala mavzuda asosiylaridan hisoblanadi. */
   --primary-hover: color-mix(in srgb, var(--primary) 86%, var(--text));
@@ -54,19 +54,11 @@
   }
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #101318;
-    --surface: #1a1e25;
-    --text: #eceff3;
-    --muted: #a3acb9;
-    --primary: #7fb0f5;
-    --on-primary: #0e1a2b;
-    --success: #6ccb92;
-    --warning: #e5b05a;
-    --danger: #f2938c;
-    --on-danger: #2b0e0c;
-    --border: #2f3641;
-    --border-control: #7a8494;
-  }
+/* Profilda tanlangan mavzu. Tanlanmasa qurilmaniki ishlaydi. */
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
 }

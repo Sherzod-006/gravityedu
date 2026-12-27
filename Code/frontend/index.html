@@ -5,6 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <!-- Logotip tasdiqlangach favicon qo‘shiladi -->
     <link rel="icon" href="data:," />
+    <script>
+      // Tanlangan mavzu birinchi chizilishdan oldin (lib/theme.js): sahifa miltillamaydi.
+      try {
+        const theme = localStorage.getItem('gravityedu-theme')
+        if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme
+      } catch {}
+    </script>
     <title>GravityEdu</title>
   </head>
   <body>

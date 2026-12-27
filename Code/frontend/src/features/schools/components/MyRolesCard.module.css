@@ -1,0 +1,9 @@
+.list {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.school {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}

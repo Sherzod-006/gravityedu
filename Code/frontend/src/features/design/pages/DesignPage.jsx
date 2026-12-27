@@ -9,6 +9,7 @@ import { Dialog } from '../../../components/Dialog.jsx'
 import { SelectField, TextareaField, TextField } from '../../../components/Field.jsx'
 import { IconButton } from '../../../components/IconButton.jsx'
 import { PageHeader } from '../../../components/PageHeader.jsx'
+import { SegmentedControl } from '../../../components/SegmentedControl.jsx'
 import { StateView } from '../../../components/StateView.jsx'
 import { Status } from '../../../components/Status.jsx'
 import { Table } from '../../../components/Table.jsx'
@@ -67,6 +68,33 @@ function Section({ title, children }) {
       <h2>{title}</h2>
       {children}
     </section>
+  )
+}
+
+function SegmentedDemo() {
+  const [view, setView] = useState('table')
+  const [period, setPeriod] = useState('week')
+  return (
+    <>
+      <SegmentedControl
+        label="Ko‘rinishi"
+        value={view}
+        onChange={setView}
+        options={[
+          { value: 'table', label: 'Jadval', icon: 'checklist' },
+          { value: 'cards', label: 'Kartalar', icon: 'dashboard' },
+        ]}
+      />
+      <SegmentedControl
+        label="Davr"
+        value={period}
+        onChange={setPeriod}
+        options={[
+          { value: 'week', label: 'Hafta' },
+          { value: 'month', label: 'Oy' },
+        ]}
+      />
+    </>
   )
 }
 
@@ -254,6 +282,10 @@ export function DesignPage() {
           <IconButton icon="logout" label="Chiqish" variant="outlined" />
           <IconButton icon="menu" label="Yuklanmoqda" variant="outlined" loading />
         </div>
+      </Section>
+
+      <Section title="Tanlagich">
+        <SegmentedDemo />
       </Section>
 
       <Section title="Forma">

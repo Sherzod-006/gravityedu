@@ -4,8 +4,8 @@ import { StateView } from '../../components/StateView.jsx'
 import { useSession } from '../../features/auth/api.js'
 import { RequireSession } from '../../features/auth/components/RequireSession.jsx'
 import { useWorkspace } from '../../features/schools/api.js'
+import { RoleBadges } from '../../features/schools/components/RoleBadges.jsx'
 import { AccessDenied } from '../../features/schools/pages/AccessDenied.jsx'
-import { roleNames, useSchoolsTexts } from '../../features/schools/texts.js'
 import { useTexts } from '../../lib/texts.js'
 import { platformNav, schoolNav } from '../navigation.js'
 import { PublicLayout } from './PublicLayout.jsx'
@@ -27,7 +27,6 @@ export function PlatformLayout() {
 }
 
 function SchoolWorkspace() {
-  const t = useSchoolsTexts()
   const { common } = useTexts()
   const { schoolId } = useParams()
   const session = useSession()
@@ -59,7 +58,7 @@ function SchoolWorkspace() {
     <WorkspaceLayout
       base={`/school/${schoolId}`}
       context={data.school.name}
-      role={roleNames(t, data.roles)}
+      role={<RoleBadges roles={data.roles} />}
       groups={schoolNav}
       outletContext={{ user: session.data.user, roles: data.roles, groups: schoolNav }}
     />

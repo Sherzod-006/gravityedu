@@ -8,6 +8,7 @@ import { useChangePassword } from '../api.js'
 import { createSchemas } from '../schema.js'
 import { useAuthTexts } from '../texts.js'
 import { useInlineEdit } from '../use-inline-edit.js'
+import { InlineForm } from './InlineForm.jsx'
 import { PasswordField } from './PasswordField.jsx'
 import styles from './ProfileCard.module.css'
 
@@ -37,14 +38,7 @@ function PasswordForm({ onDone }) {
   }
 
   return (
-    <form
-      className={styles.form}
-      onSubmit={handleSubmit(save)}
-      onKeyDown={(event) => {
-        if (event.key === 'Escape' && !isSubmitting) onDone()
-      }}
-      noValidate
-    >
+    <InlineForm onSubmit={handleSubmit(save)} onCancel={onDone} isSubmitting={isSubmitting}>
       <PasswordField
         label={t.currentPassword}
         autoComplete="current-password"
@@ -58,15 +52,7 @@ function PasswordForm({ onDone }) {
         error={errors.newPassword?.message}
         {...register('newPassword')}
       />
-      <div className={styles.actions}>
-        <Button type="submit" variant="primary" loading={isSubmitting}>
-          {t.save}
-        </Button>
-        <Button disabled={isSubmitting} onClick={onDone}>
-          {t.cancel}
-        </Button>
-      </div>
-    </form>
+    </InlineForm>
   )
 }
 

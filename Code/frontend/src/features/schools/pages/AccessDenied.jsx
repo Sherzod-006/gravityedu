@@ -7,7 +7,6 @@ export function AccessDenied() {
   return (
     <>
       <PageHeader title={t.denied} description={t.deniedHint} />
-      <h2>{t.mine}</h2>
       <MySchools />
     </>
   )

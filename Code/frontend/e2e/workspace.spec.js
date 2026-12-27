@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
-import { mockCabinet, USER } from './support/mocks.js'
+import { DEVICES, mockCabinet, USER } from './support/mocks.js'
 
 // Bu testlar backendsiz ishlaydi.
 test.beforeEach(({ page }) => mockCabinet(page))
@@ -68,6 +68,101 @@ test('profilda parol almashtiriladi va hisobdan chiqiladi', async ({ page }) => 
 
   await main.getByRole('button', { name: 'Hisobdan chiqish' }).click()
   await expect(page.locator('h1')).toHaveText('Davom etish uchun kiring')
+})
+
+test('profilda email parol bilan almashtiriladi', async ({ page }) => {
+  await page.route('**/api/me/email', (route) => {
+    const { email, currentPassword } = route.request().postDataJSON()
+    const fail = (status, code, message) => route.fulfill({ status, json: { code, message } })
+    if (currentPassword !== 'parolim') return fail(400, 'WRONG_PASSWORD', 'Hozirgi parol noto‘g‘ri.')
+    if (email === 'band@example.com') return fail(409, 'EMAIL_TAKEN', 'Bu email bilan hisob ochilgan.')
+    return route.fulfill({ json: { user: { ...USER, email } } })
+  })
+  await page.goto('/me')
+  const main = page.getByRole('main')
+  const edit = main.getByRole('button', { name: 'Emailni almashtirish' })
+  await edit.click()
+  const email = main.getByLabel('Yangi email')
+  const password = main.getByLabel('Tasdiqlash uchun parol')
+  await expect(email).toBeFocused()
+  await email.fill('xato@')
+  await page.keyboard.press('Enter')
+  await expect(main.getByText('Email to‘liq emas')).toBeVisible()
+  await email.fill('band@example.com')
+  await password.fill('xato')
+  await page.keyboard.press('Enter')
+  await expect(main.getByText('Hozirgi parol noto‘g‘ri.')).toBeVisible()
+  await expect(password).toBeFocused()
+  await password.fill('parolim')
+  await page.keyboard.press('Enter')
+  await expect(main.getByText('Bu email bilan hisob ochilgan.')).toBeVisible()
+  await expect(email).toBeFocused()
+  await email.fill('yangi@example.com')
+  await page.keyboard.press('Enter')
+  await expect(main.getByText('yangi@example.com')).toBeVisible()
+  await expect(edit).toBeFocused()
+})
+
+test('profilda seanslar birma-bir va birdan yopiladi', async ({ page }) => {
+  let items = DEVICES
+  let fail = true
+  await page.route('**/api/me/sessions{,/*}', (route) => {
+    const id = new URL(route.request().url()).pathname.split('/')[4]
+    if (route.request().method() === 'DELETE') {
+      if (fail) return route.fulfill({ status: 500, json: {} })
+      items = items.filter((item) => item.current || (id && item.id !== id))
+    }
+    return route.fulfill({ json: { items, nextCursor: null } })
+  })
+  await page.goto('/me')
+  const main = page.getByRole('main')
+  const close = main.getByRole('button', { name: /^Seansni yopish/ })
+  await expect(main.getByText('Shu qurilma')).toHaveCount(1)
+  await expect(close).toHaveCount(2)
+  await close.first().click()
+  await expect(page.getByText('Kutilmagan xato')).toBeVisible()
+  await expect(close).toHaveCount(2)
+  fail = false
+  await close.first().click()
+  await expect(close).toHaveCount(1)
+  await expect(main.getByRole('heading', { name: 'Faol seanslar' })).toBeFocused()
+  await main.getByRole('button', { name: 'Boshqa hammasini yopish' }).click()
+  await expect(close).toHaveCount(0)
+  await expect(main.getByText('Shu qurilma')).toBeVisible()
+  await expect(main.getByRole('button', { name: 'Boshqa hammasini yopish' })).toHaveCount(0)
+})
+
+test('mavzu va til profilda tanlanadi va saqlanadi', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' })
+  await page.goto('/me')
+  const background = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor)
+  const light = await background()
+  const main = page.getByRole('main')
+  await main.getByRole('radio', { name: 'Qurilmadagidek' }).focus()
+  await page.keyboard.press('ArrowRight')
+  await expect(main.getByRole('radio', { name: 'Yorug‘' })).toBeChecked()
+  await page.keyboard.press('ArrowRight')
+  await expect(main.getByRole('radio', { name: 'Qorong‘i' })).toBeChecked()
+  const dark = await background()
+  expect(dark).not.toBe(light)
+  const { violations } = await new AxeBuilder({ page }).analyze()
+  expect(violations.map(({ id }) => id)).toEqual([])
+
+  await main.getByRole('radio', { name: 'Русский' }).check()
+  await page.reload()
+  await expect(page.locator('h1')).toHaveText('Личный профиль')
+  await expect(main.getByRole('radio', { name: 'Тёмная' })).toBeChecked()
+  expect(await background()).toBe(dark)
+  await main.getByRole('radio', { name: 'Как на устройстве' }).check()
+  expect(await background()).toBe(light)
+})
+
+test('profilda rollar maktabi bilan ko‘rinadi', async ({ page }) => {
+  await page.goto('/me')
+  const roles = page.getByRole('list', { name: 'Rollarim' })
+  await expect(roles).toContainText('12-M')
+  await expect(roles).toContainText('O‘qituvchi, Direktor')
+  await expect(roles.locator('svg')).toHaveCount(2)
 })
 
 test('boshqaruv panelida bo‘lim qidiriladi', async ({ page }) => {

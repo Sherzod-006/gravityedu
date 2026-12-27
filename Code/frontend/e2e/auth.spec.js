@@ -93,9 +93,11 @@ test('maktab kabineti avval kirishni so‘raydi, keyin shu sahifani ochadi', asy
   await expect(page.locator('h1')).toHaveText('Davom etish uchun kiring')
 })
 
-test('begona maktab kabineti ochilmaydi', async ({ page }) => {
+test('begona maktab kabineti ochilmaydi, roli yo‘q odamga kabinetlar ko‘rinmaydi', async ({ page }) => {
   await page.route('**/api/auth/session', (route) => route.fulfill({ json: { user: USER } }))
-  await page.route('**/api/me/schools', (route) => route.fulfill({ json: { items: [] } }))
+  await page.route('**/api/me/{schools,sessions}', (route) =>
+    route.fulfill({ json: { items: [], nextCursor: null } }),
+  )
   await page.route('**/api/schools/*/workspace', (route) =>
     route.fulfill({ status: 403, json: { code: 'SCHOOL_ACCESS_DENIED', message: '-' } }),
   )
@@ -104,7 +106,17 @@ test('begona maktab kabineti ochilmaydi', async ({ page }) => {
   await expect(page.getByRole('link', { name: 'Davomat' })).toHaveCount(0)
   const { violations } = await new AxeBuilder({ page }).analyze()
   expect(violations.map(({ id }) => id)).toEqual([])
-  await expect(page.getByText('Sizda hali maktab kabineti yo‘q')).toBeVisible()
+
+  // Roli yo‘q odamga kabinetga oid hech narsa ko‘rinmaydi.
+  for (const path of ['/school/begona/students', '/me']) {
+    const loaded = page.waitForResponse('**/api/me/schools')
+    await page.goto(path)
+    await loaded
+    await expect(page.getByRole('group', { name: 'Hisob' })).toBeVisible()
+    await expect(page.locator('h1')).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Kabinetlar' })).toHaveCount(0)
+    await expect(page.getByText(/Kabinetlarim|Rollarim/)).toHaveCount(0)
+  }
 })
 
 for (const action of ['o‘qish', 'saqlash']) {
@@ -117,12 +129,12 @@ for (const action of ['o‘qish', 'saqlash']) {
     await page.route('**/api/auth/session', (route) =>
       route.fulfill({ json: { user: expired ? null : USER } }),
     )
-    await page.route('**/api/me/schools', reject)
+    const empty = (route) => route.fulfill({ json: { items: [], nextCursor: null } })
+    await page.route('**/api/me/schools', action === 'o‘qish' ? reject : empty)
+    await page.route('**/api/me/sessions', empty)
     await page.route('**/api/me', reject)
     await page.goto('/me')
-    if (action === 'o‘qish') {
-      await page.getByRole('button', { name: 'Kabinetlar' }).click()
-    } else {
+    if (action === 'saqlash') {
       await page.getByRole('button', { name: 'Ismni tahrirlash' }).click()
       await page.getByLabel('Ism va familiya').fill('Yangi Ism')
       await page.keyboard.press('Enter')

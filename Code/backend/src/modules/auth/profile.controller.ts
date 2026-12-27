@@ -1,7 +1,12 @@
 import {
   Body,
   Controller,
+  Delete,
+  Get,
+  Header,
   HttpCode,
+  Param,
+  ParseUUIDPipe,
   Patch,
   Post,
   Req,
@@ -12,12 +17,19 @@ import { PeopleService } from '../people/people.service.js';
 import { AuthService } from './auth.service.js';
 import { readSessionToken } from './session-cookie.js';
 import {
+  ChangeEmailDto,
   ChangePasswordDto,
+  type DeviceSessionDto,
   ProfileDto,
   type SessionDto,
   type UserDto,
 } from './auth.dto.js';
 import { CurrentUser, SessionGuard } from './session.guard.js';
+
+interface SessionListDto {
+  items: DeviceSessionDto[];
+  nextCursor: null;
+}
 
 /** Kirgan shaxs faqat o‘z profilini o‘zgartiradi: kimligi sessiyadan olinadi. */
 @Controller('me')
@@ -47,5 +59,55 @@ export class ProfileController {
     const token = readSessionToken(request);
     await this.auth.changePassword(user.personId, token, dto);
     return { user };
+  }
+
+  @Post('email')
+  @HttpCode(200)
+  async changeEmail(
+    @CurrentUser() user: UserDto,
+    @Body() dto: ChangeEmailDto,
+  ): Promise<SessionDto> {
+    return { user: await this.auth.changeEmail(user.personId, dto) };
+  }
+
+  @Get('sessions')
+  @Header('Cache-Control', 'no-store')
+  sessions(
+    @CurrentUser() user: UserDto,
+    @Req() request: Request,
+  ): Promise<SessionListDto> {
+    return this.listSessions(user, request);
+  }
+
+  /** Joriysidan boshqa hamma sessiyani yopadi. */
+  @Delete('sessions')
+  async closeOthers(
+    @CurrentUser() user: UserDto,
+    @Req() request: Request,
+  ): Promise<SessionListDto> {
+    await this.auth.closeSessions(user.personId, readSessionToken(request));
+    return this.listSessions(user, request);
+  }
+
+  /** Takror so‘rov ham, begona `id` ham hech narsani o‘zgartirmaydi. */
+  @Delete('sessions/:id')
+  async closeOne(
+    @CurrentUser() user: UserDto,
+    @Req() request: Request,
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<SessionListDto> {
+    await this.auth.closeSessions(user.personId, readSessionToken(request), id);
+    return this.listSessions(user, request);
+  }
+
+  private async listSessions(
+    user: UserDto,
+    request: Request,
+  ): Promise<SessionListDto> {
+    const token = readSessionToken(request);
+    return {
+      items: await this.auth.listSessions(user.personId, token),
+      nextCursor: null,
+    };
   }
 }

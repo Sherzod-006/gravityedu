@@ -176,4 +176,80 @@ describe('Kirish (e2e)', () => {
     await login(USER.password).expect(401);
     await login('yangi-parol').expect(200);
   });
+
+  it('emailni parol bilan almashtiradi', async () => {
+    const cookie = cookieOf(await post('/auth/register', USER));
+    await post('/auth/register', { ...USER, email: 'band@example.com' });
+    const change = (email: string, currentPassword = USER.password) =>
+      post('/me/email', { email, currentPassword }).set('Cookie', cookie);
+
+    const wrong = await change('yangi@example.com', 'xato-parol').expect(400);
+    expect(wrong.body.code).toBe('WRONG_PASSWORD');
+    const taken = await change('Band@example.com').expect(409);
+    expect(taken.body.code).toBe('EMAIL_TAKEN');
+    await change('xato').expect(400);
+    expect((await session(cookie)).email).toBe(USER.email);
+
+    const { body } = await change(' Yangi@Example.com ').expect(200);
+    expect(body.user.email).toBe('yangi@example.com');
+    const login = { password: USER.password };
+    await post('/auth/login', { ...login, email: USER.email }).expect(401);
+    await post('/auth/login', { ...login, email: body.user.email }).expect(200);
+  });
+
+  it('seanslarni ko‘rsatadi va faqat o‘zinikini yopadi', async () => {
+    const first = cookieOf(await post('/auth/register', USER));
+    const enter = async () =>
+      cookieOf(
+        await post('/auth/login', {
+          email: USER.email,
+          password: USER.password,
+        }),
+      );
+    const second = await enter();
+    const third = await enter();
+    const other = cookieOf(
+      await post('/auth/register', { ...USER, email: 'boshqa@example.com' }),
+    );
+    const list = async (cookie: string) =>
+      (
+        await request(app.getHttpServer())
+          .get('/me/sessions')
+          .set('Cookie', cookie)
+          .expect(200)
+      ).body.items;
+    const close = (path: string, cookie = first) =>
+      request(app.getHttpServer())
+        .delete(`/me/sessions${path}`)
+        .set('Cookie', cookie);
+
+    const mine = await list(first);
+    expect(mine.map((item: { current: boolean }) => item.current)).toEqual([
+      false,
+      false,
+      true,
+    ]);
+    expect(Object.keys(mine[0]).toSorted()).toEqual([
+      'createdAt',
+      'current',
+      'id',
+    ]);
+
+    // Begona, joriy va noto‘g‘ri `id` hech narsani yopmaydi.
+    await close(`/${mine[0].id}`, other).expect(200);
+    await close(`/${mine[2].id}`).expect(200);
+    await close('/xato').expect(400);
+    expect(await list(first)).toHaveLength(3);
+
+    const { body } = await close(`/${mine[0].id}`).expect(200);
+    expect(body.items).toHaveLength(2);
+    expect(await session(third)).toBeNull();
+    expect(await session(second)).not.toBeNull();
+
+    await close('').expect(200);
+    expect(await session(second)).toBeNull();
+    expect(await session(first)).not.toBeNull();
+    expect(await session(other)).not.toBeNull();
+    await close('', '').expect(401);
+  });
 });

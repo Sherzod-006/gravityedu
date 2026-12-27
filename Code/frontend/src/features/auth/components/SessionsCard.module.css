@@ -1,0 +1,34 @@
+.heading:focus {
+  outline: none;
+}
+
+.hint {
+  max-width: var(--reading-width);
+  color: var(--muted);
+}
+
+.sessions {
+  display: grid;
+}
+
+.session {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: calc(var(--control-size) + 2 * var(--space-2));
+  padding-block: var(--space-2);
+}
+
+.session + .session {
+  border-top: 1px solid var(--border);
+}
+
+.icon {
+  flex: none;
+  color: var(--muted);
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+}

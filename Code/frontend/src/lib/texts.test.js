@@ -1,6 +1,7 @@
 import { afterEach, expect, it, vi } from 'vitest'
 import * as navigation from '../app/navigation.js'
 import { authDictionary } from '../features/auth/texts.js'
+import { preferencesDictionary } from '../features/preferences/texts.js'
 import { schoolsDictionary } from '../features/schools/texts.js'
 import { api } from './http.js'
 import { LANGUAGES, setLanguage } from './i18n.js'
@@ -21,6 +22,7 @@ const codes = LANGUAGES.map(({ code }) => code)
 it('kalitlar uchala tilda bir xil', () => {
   for (const code of codes) {
     expect(keys(authDictionary[code])).toEqual(keys(authDictionary.uz))
+    expect(keys(preferencesDictionary[code])).toEqual(keys(preferencesDictionary.uz))
     expect(keys(schoolsDictionary[code])).toEqual(keys(schoolsDictionary.uz))
     expect(keys(withoutCodes(dictionary[code]))).toEqual(keys(withoutCodes(dictionary.uz)))
   }

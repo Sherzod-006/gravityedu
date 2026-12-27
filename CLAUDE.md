@@ -159,10 +159,10 @@ Code/backend/
 ```text
 Code/frontend/src/
 ├── app/            # routes.jsx, navigation.js, providers.jsx, layouts/
-├── components/     # Button, Field, Table, Card, Dialog, Toast, StateView, Status, PageHeader
+├── components/     # Button, Field, Table, Card, Dialog, SegmentedControl, Toast, StateView, Status, PageHeader
 ├── features/<modul>/
 │   ├── pages/  ├── components/  └── api.js
-├── lib/            # http.js (api, ApiError), texts.js, cx.js
+├── lib/            # http.js (api, ApiError), texts.js, theme.js, format.js, cx.js
 └── styles/         # tokens.css, base.css
 ```
 
@@ -172,6 +172,7 @@ Code/frontend/src/
 - `components/` biznes mantiqni bilmaydi. Feature boshqa feature’ning ichki fayllarini import qilmaydi.
 - Tanlangan maktab URL’da tursin (`/school/:schoolId/...`), shunda havola va yangilash to‘g‘ri ishlaydi. **[Taklif]**
 - Menyuni rolga qarab yashirish faqat qulaylik. Himoya backendda.
+- Rolni `RoleBadges` bilan (belgi va nom), vaqtni `formatDateTime` bilan ko‘rsat.
 - Decimal stringni ko‘rsatish uchun formatla, frontendda ball yoki credit hisoblama. **[Taklif]**
 - Interfeys uch tilda: o‘zbek (standart), rus, ingliz. Komponentda matn yozma: umumiysi `lib/texts.js` (`useTexts`), modulniki `features/<modul>/texts.js`, menyu `navigation.js` da. Yangi server xato kodini `errors.codes` ga ruscha va inglizcha qo‘sh. `/design` faqat o‘zbekcha.
 
@@ -204,6 +205,7 @@ Tokenlar manbasi — `Code/frontend/src/styles/tokens.css`, quyida asosiylari. K
   --radius-control: 8px;  --radius-card: 12px;
   --motion: 150ms ease-out;
 }
+/* Faylda `light-dark()` bilan yozilgan, profilda tanlangan mavzu `data-theme` orqali ustun. */
 @media (prefers-color-scheme: dark) {
   :root {
     --background: #101318;  --surface: #1A1E25;

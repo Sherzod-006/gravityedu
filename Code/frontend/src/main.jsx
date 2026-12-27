@@ -6,6 +6,7 @@ import { Providers } from './app/providers.jsx'
 import { routes } from './app/routes.jsx'
 import './styles/tokens.css'
 import './styles/base.css'
+import './lib/theme.js'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

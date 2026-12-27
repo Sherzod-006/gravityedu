@@ -6,7 +6,8 @@ import { Icon } from '../../../components/Icon.jsx'
 import { PageHeader } from '../../../components/PageHeader.jsx'
 import { StateView } from '../../../components/StateView.jsx'
 import { useLanguage } from '../../../lib/i18n.js'
-import { roleNames, useSchoolsTexts } from '../texts.js'
+import { RoleBadges } from '../components/RoleBadges.jsx'
+import { useSchoolsTexts } from '../texts.js'
 import styles from './DashboardPage.module.css'
 
 function greeting(t, hour) {
@@ -39,7 +40,7 @@ export function DashboardPage() {
     <>
       <PageHeader
         title={greeting(t, new Date().getHours())(user.fullName)}
-        description={roleNames(t, roles)}
+        description={<RoleBadges roles={roles} />}
       />
       <TextField
         type="search"

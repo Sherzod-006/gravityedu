@@ -1,36 +1,18 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router'
-import { Button } from '../../components/Button.jsx'
 import { Icon } from '../../components/Icon.jsx'
-import { StateView } from '../../components/StateView.jsx'
 import { useSession } from '../../features/auth/api.js'
 import { useMySchools } from '../../features/schools/api.js'
-import { roleNames, useSchoolsTexts } from '../../features/schools/texts.js'
-import { useTexts } from '../../lib/texts.js'
+import { RoleBadges } from '../../features/schools/components/RoleBadges.jsx'
+import { useSchoolsTexts } from '../../features/schools/texts.js'
 import styles from './WorkspaceSwitcher.module.css'
 
-function Workspaces({ onSelect }) {
+function Workspaces({ schools, onSelect }) {
   const t = useSchoolsTexts()
-  const { common } = useTexts()
   const { pathname } = useLocation()
-  const { data, isPending, error, refetch } = useMySchools()
-
-  if (isPending) return <StateView type="loading" />
-  if (!data) {
-    return (
-      <StateView
-        type="error"
-        title={error.message}
-        action={<Button onClick={() => refetch()}>{common.retry}</Button>}
-      />
-    )
-  }
-  if (data.items.length === 0) {
-    return <StateView type="empty" title={t.none} description={t.noneHint} />
-  }
   return (
     <ul aria-label={t.mine}>
-      {data.items.map(({ school, roles }) => {
+      {schools.map(({ school, roles }) => {
         const to = `/school/${school.id}`
         const current = pathname === to || pathname.startsWith(`${to}/`)
         return (
@@ -42,7 +24,9 @@ function Workspaces({ onSelect }) {
               onClick={onSelect}
             >
               <span className={styles.name}>{school.name}</span>
-              <span className={styles.roles}>{roleNames(t, roles)}</span>
+              <span className={styles.roles}>
+                <RoleBadges roles={roles} />
+              </span>
               {current && <Icon name="success" className={styles.check} />}
             </Link>
           </li>
@@ -52,10 +36,9 @@ function Workspaces({ onSelect }) {
   )
 }
 
-/** Navbardagi kabinetlar: tugma ro‘yxatni ochib-yopadi. Faqat tizimga kirganlarga ko‘rinadi. */
-export function WorkspaceSwitcher() {
+function Switcher() {
   const t = useSchoolsTexts()
-  const user = useSession().data?.user
+  const schools = useMySchools()
   const { key } = useLocation()
   // Ochilgan sahifadan chiqilganda o‘zi yopiladi.
   const [openedAt, setOpenedAt] = useState(null)
@@ -73,7 +56,7 @@ export function WorkspaceSwitcher() {
     return () => document.removeEventListener('pointerdown', onPointerDown)
   }, [open])
 
-  if (!user) return null
+  if (schools.length === 0) return null
   return (
     <div
       ref={ref}
@@ -102,9 +85,14 @@ export function WorkspaceSwitcher() {
       </button>
       {open && (
         <div className={styles.panel}>
-          <Workspaces onSelect={close} />
+          <Workspaces schools={schools} onSelect={close} />
         </div>
       )}
     </div>
   )
+}
+
+/** Navbardagi kabinetlar: tugma ro‘yxatni ochib-yopadi. Faqat maktab roli berilgan odamga ko‘rinadi. */
+export function WorkspaceSwitcher() {
+  return useSession().data?.user ? <Switcher /> : null
 }

@@ -171,7 +171,7 @@ for (const [code, texts] of Object.entries(LANGUAGES)) {
       // `/design` faqat ishlab chiqishda ochiladi va tarjima qilinmaydi.
       if (code === 'ru' && path !== '/design') {
         const main = await page.locator('main').innerText()
-        expect(main.replace('GravityEdu', '').replace(USER.fullName, '').replace(USER.email, ''), path).not.toMatch(/[a-z]{3}/i)
+        expect(main.replace('GravityEdu', '').replace(USER.fullName, '').replace(USER.email, '').replace('English', '').replace('O‘zbekcha', ''), path).not.toMatch(/[a-z]{3}/i)
       }
     }
   })
