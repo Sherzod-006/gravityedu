@@ -39,10 +39,43 @@ function Field({ label, hint, error, optional, id, className, children }) {
 
 // Qolgan proplar (jumladan React Hook Form `register` natijasi) elementga o‘tadi.
 
-export function TextField({ label, hint, error, optional, id, className, type = 'text', ...rest }) {
+/** `prefix` — maydon oldidagi matn (masalan, `+998`), `suffix` — oxiridagi belgi yoki tugma. */
+export function TextField({
+  label,
+  hint,
+  error,
+  optional,
+  id,
+  className,
+  type = 'text',
+  prefix,
+  suffix,
+  ...rest
+}) {
   return (
     <Field {...{ label, hint, error, optional, id, className }}>
-      {(control) => <input {...rest} {...control} type={type} />}
+      {(control) => {
+        if (prefix === undefined && suffix === undefined) {
+          return <input {...rest} {...control} type={type} />
+        }
+        const prefixId = `${control.id}-prefix`
+        return (
+          <div className={styles.group}>
+            {prefix && (
+              <span id={prefixId} className={styles.prefix}>
+                {prefix}
+              </span>
+            )}
+            <input
+              {...rest}
+              {...control}
+              type={type}
+              aria-describedby={cx(prefix && prefixId, control['aria-describedby']) || undefined}
+            />
+            {suffix}
+          </div>
+        )
+      }}
     </Field>
   )
 }

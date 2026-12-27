@@ -51,6 +51,10 @@
   text-decoration: none;
 }
 
+.headerAction {
+  margin-inline-start: auto;
+}
+
 .context {
   order: 1;
   flex-basis: 100%;

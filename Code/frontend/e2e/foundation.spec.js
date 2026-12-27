@@ -131,12 +131,12 @@ test('birinchi Tab mazmunga o‘tish havolasini ko‘rsatadi', async ({ page }) 
   await expect(page.locator('main')).toBeFocused()
 })
 
-test('bosh sahifa navbarida faqat logotip bor', async ({ page }) => {
+test('bosh sahifa navbarida faqat logotip va kirish tugmasi bor', async ({ page }) => {
   for (const width of [375, 1280]) {
     await page.setViewportSize({ width, height: 800 })
     await page.goto('/')
     await expect(page.locator('h1')).toBeVisible()
     await expect(page.getByRole('banner').getByRole('link')).toHaveText(['GravityEdu'])
-    await expect(page.getByRole('banner').getByRole('button')).toHaveCount(0)
+    await expect(page.getByRole('banner').getByRole('button')).toHaveText(['Kirish'])
   }
 })

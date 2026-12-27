@@ -3,7 +3,8 @@
 Suhbatda qabul qilingan qarorlar. Eng yangisi yuqorida.
 
 ## 2026-12-27
-- **Bosh sahifa navbari** (foydalanuvchi qarori). Ochiq sahifalar navbarida faqat logotip qoladi, bo‘lim tugmalari va menyu olib tashlandi. Yo‘llar saqlangan.
+- **Kirish oynasi** (foydalanuvchi qarori). Navbarda asosiy rangdagi bitta "Kirish" tugmasi, u kirish va ro‘yxatdan o‘tish almashadigan oynani ochadi. Telefon (+998) va parol — vaqtinchalik taklif, kirish usuli va hisob modeli hali tasdiqlanmagan. Forma hozircha hech narsa yubormaydi.
+- **Bosh sahifa navbari** (foydalanuvchi qarori). Ochiq sahifalar navbarida logotip va "Kirish" tugmasi qoladi, bo‘lim tugmalari va menyu olib tashlandi. Yo‘llar saqlangan.
 - **Avval bitta maktab** (foydalanuvchi qarori). Tartib: o‘qituvchilar → sinflar → o‘quvchilar → butun maktab → ko‘p maktabli platforma. `schoolId` boshidan saqlanadi. Bu qaror `Plan/06-roadmap` va BUILD-GUIDE dagi ketma-ketlikdan ustun.
 - **Kod noldan quriladi** (foydalanuvchi qarori). Eski `GravityEd` kodi olinmaydi, undan faqat `Plan/` ko‘chirildi.
 - **Texnik poydevor.** Prisma sxemasi hozircha modelsiz: har model o‘z moduli bilan qo‘shiladi. Mahalliy baza — Docker’dagi PostgreSQL 18, testlar alohida `gravityedu_test` bazasida.

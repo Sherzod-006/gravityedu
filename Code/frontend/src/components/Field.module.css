@@ -51,6 +51,45 @@ textarea.control {
   cursor: not-allowed;
 }
 
+/* Oldida yoki oxirida qo‘shimchasi bor maydon: chegara va fokus butun guruhga tegishli. */
+.group {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  background: var(--surface);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-control);
+  transition: border-color var(--motion);
+}
+
+.group:hover {
+  border-color: var(--text);
+}
+
+.group:has(.control:focus-visible) {
+  outline: 3px solid var(--primary);
+}
+
+.group:has(.control[aria-invalid='true']) {
+  border-color: var(--danger);
+  box-shadow: inset 0 0 0 1px var(--danger);
+}
+
+.group .control {
+  flex: 1;
+  min-width: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  outline: none;
+}
+
+.prefix {
+  flex: none;
+  padding-inline-start: var(--space-3);
+  color: var(--muted);
+}
+
 .error {
   display: flex;
   gap: var(--space-1);

@@ -1,4 +1,5 @@
 import { Link, Outlet, ScrollRestoration } from 'react-router'
+import { AuthButton } from '../../features/auth/components/AuthButton.jsx'
 import { texts } from '../../lib/texts.js'
 import styles from './Shell.module.css'
 import { Brand, SkipLink } from './ShellParts.jsx'
@@ -12,6 +13,7 @@ export function PublicLayout() {
       <SkipLink />
       <header className={styles.header}>
         <Brand />
+        <AuthButton className={styles.headerAction} />
       </header>
       <main id="main" ref={mainRef} tabIndex={-1} className={styles.main}>
         <Outlet />

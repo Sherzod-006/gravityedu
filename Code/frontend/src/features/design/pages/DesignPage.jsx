@@ -115,6 +115,7 @@ function DemoForm() {
         {...register('region')}
       />
       <SelectField label="Tuman" options={[]} />
+      <TextField label="Telefon" optional prefix="+998" placeholder="90 123 45 67" />
       <TextareaField label="Izoh" optional {...register('note')} />
       <TextField label="Ariza raqami" value="Yuborilgach beriladi" disabled readOnly />
       <div className={styles.row}>

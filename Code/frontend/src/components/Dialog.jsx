@@ -5,7 +5,7 @@ import { Icon } from './Icon.jsx'
 
 /**
  * Brauzerning modal `<dialog>` elementi: fokusni ichida ushlaydi, Esc bilan yopiladi
- * va yopilganda fokusni ochgan elementga qaytaradi.
+ * va yopilganda fokusni ochgan elementga qaytaradi. Boshlang‘ich fokus: `data-autofocus`.
  */
 export function Dialog({ open, title, onClose, actions, children }) {
   const ref = useRef(null)
@@ -15,6 +15,8 @@ export function Dialog({ open, title, onClose, actions, children }) {
     const dialog = ref.current
     if (!open) return undefined
     dialog.showModal()
+    // Aks holda brauzer birinchi elementni (yopish tugmasini) fokuslaydi.
+    dialog.querySelector('[data-autofocus]')?.focus()
     return () => dialog.close()
   }, [open])
 
